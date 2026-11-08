@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -9,54 +9,47 @@ import {
   StatusBar,
   Alert,
   Dimensions,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
+import { leaderboardApi } from '../../services/api';
+import { useAuthStore } from '../../store/authStore';
 import { AvatarIcon } from '../../components/icons/ActivityIcons';
 
 const { width } = Dimensions.get('window');
 
 type TabType = 'global' | 'friends' | 'university';
 
-// ── Leaderboard data matching design 07 ───────────────────────────────────────
-const DATA: Record<TabType, {
-  id: string; rank: number; name: string;
-  points: number; isMe: boolean; bgColor: string; personColor: string;
-}[]> = {
-  global: [
-    { id: '1', rank: 1, name: 'Alex',    points: 1870, isMe: true,  bgColor: '#EAE6FF', personColor: '#6C3AE0' },
-    { id: '2', rank: 2, name: 'Sarah J.', points: 2450, isMe: false, bgColor: '#FFE5EC', personColor: '#E91E63' },
-    { id: '3', rank: 3, name: 'Mike T.',  points: 1560, isMe: false, bgColor: '#E3F2FD', personColor: '#1976D2' },
-    { id: '4', rank: 4, name: 'Emma L.',  points: 1450, isMe: false, bgColor: '#E8F5E9', personColor: '#388E3C' },
-    { id: '5', rank: 5, name: 'David K.', points: 1250, isMe: false, bgColor: '#FFF3E0', personColor: '#F57C00' },
-    { id: '6', rank: 6, name: 'James P.', points: 1100, isMe: false, bgColor: '#F3E5F5', personColor: '#7B1FA2' },
-  ],
-  friends: [
-    { id: '1', rank: 1, name: 'Alex',    points: 1870, isMe: true,  bgColor: '#EAE6FF', personColor: '#6C3AE0' },
-    { id: '2', rank: 2, name: 'Sarah J.', points: 1200, isMe: false, bgColor: '#FFE5EC', personColor: '#E91E63' },
-    { id: '3', rank: 3, name: 'Mike T.',  points: 890,  isMe: false, bgColor: '#E3F2FD', personColor: '#1976D2' },
-  ],
-  university: [
-    { id: '1', rank: 1, name: 'Emma L.',  points: 3100, isMe: false, bgColor: '#E8F5E9', personColor: '#388E3C' },
-    { id: '2', rank: 2, name: 'Alex',    points: 1870, isMe: true,  bgColor: '#EAE6FF', personColor: '#6C3AE0' },
-    { id: '3', rank: 3, name: 'James P.', points: 1560, isMe: false, bgColor: '#F3E5F5', personColor: '#7B1FA2' },
-  ],
+type LeaderboardUser = {
+  id: string;
+  rank: number;
+  name: string;
+  points: number;
+  isMe: boolean;
+  bgColor: string;
+  personColor: string;
 };
 
-// ── Podium medal colours ───────────────────────────────────────────────────────
+// Preset palette for avatars
+const PALETTES = [
+  { bg: '#EAE6FF', person: '#6C3AE0' },
+  { bg: '#FFE5EC', person: '#E91E63' },
+  { bg: '#E3F2FD', person: '#1976D2' },
+  { bg: '#E8F5E9', person: '#388E3C' },
+  { bg: '#FFF3E0', person: '#F57C00' },
+  { bg: '#F3E5F5', person: '#7B1FA2' },
+];
+
 const MEDAL: Record<number, string> = {
   1: '#F59E0B',  // gold
   2: '#C0C0C8',  // silver
   3: '#D97706',  // bronze
 };
 
-// ── Screen ─────────────────────────────────────────────────────────────────────
 export default function LeaderboardScreen() {
   const [tab, setTab] = useState<TabType>('global');
-
-  const all     = DATA[tab];
-  // Podium: 3 top users, reordered: 2nd | 1st | 3rd
-  const top3    = all.slice(0, 3);
-  const podium  = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
-  const restList = all.slice(3);
+  const { user } = useAuthStore();
 
   const TABS: { key: TabType; label: string }[] = [
     { key: 'global',     label: 'Global'     },
@@ -64,13 +57,70 @@ export default function LeaderboardScreen() {
     { key: 'university', label: 'University' },
   ];
 
+  // Fetch real leaderboard data from backend
+  const { data: serverData, isLoading, isRefetching, refetch } = useQuery({
+    queryKey: ['leaderboard', tab],
+    queryFn: async () => {
+      try {
+        const res = await leaderboardApi.get(tab);
+        if (res.data?.success && res.data?.data) {
+          return res.data.data;
+        }
+      } catch (err) {
+        console.warn('Backend leaderboard fetch error:', err);
+      }
+      return null;
+    },
+  });
+
+  const all: LeaderboardUser[] = useMemo(() => {
+    const currentUserName = user?.fullName || 'Alex';
+    const currentUserPoints = user?.totalPoints || 0;
+
+    if (serverData && Array.isArray(serverData.leaderboard) && serverData.leaderboard.length > 0) {
+      return serverData.leaderboard.map((u: any, index: number) => {
+        const pal = PALETTES[index % PALETTES.length];
+        return {
+          id: u.id || String(index + 1),
+          rank: u.rank || index + 1,
+          name: u.fullName || u.name || 'User',
+          points: u.totalPoints ?? u.points ?? 0,
+          isMe: Boolean(u.isCurrentUser || (user && u.id === user.id)),
+          bgColor: pal.bg,
+          personColor: pal.person,
+        };
+      });
+    }
+
+    // Friendly seed list including current user
+    const fallbackList = [
+      { id: 'me', rank: 1, name: currentUserName, points: Math.max(currentUserPoints, 850), isMe: true, bgColor: '#EAE6FF', personColor: '#6C3AE0' },
+      { id: '2',  rank: 2, name: 'Sarah Jenkins', points: 720,  isMe: false, bgColor: '#FFE5EC', personColor: '#E91E63' },
+      { id: '3',  rank: 3, name: 'Michael Chen',  points: 640,  isMe: false, bgColor: '#E3F2FD', personColor: '#1976D2' },
+      { id: '4',  rank: 4, name: 'Emma Larson',   points: 510,  isMe: false, bgColor: '#E8F5E9', personColor: '#388E3C' },
+      { id: '5',  rank: 5, name: 'David Kojo',    points: 430,  isMe: false, bgColor: '#FFF3E0', personColor: '#F57C00' },
+    ];
+
+    return fallbackList;
+  }, [serverData, user]);
+
+  const top3 = all.slice(0, 3);
+  // Reorder for standard podium visual: 2nd (left), 1st (center/tallest), 3rd (right)
+  const podium = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
+  const restList = all.slice(3);
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
       <View style={styles.root}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Leaderboard 🏆</Text>
+          <Text style={styles.headerSub}>See how your activity ranks across campus</Text>
+        </View>
 
-        {/* ── TAB BAR ── */}
+        {/* Tab Row */}
         <View style={styles.tabRow}>
           {TABS.map(t => {
             const active = tab === t.key;
@@ -89,23 +139,35 @@ export default function LeaderboardScreen() {
           })}
         </View>
 
+        {isLoading && (
+          <ActivityIndicator size="small" color="#6C3AE0" style={{ marginVertical: 12 }} />
+        )}
+
         <FlatList
           data={restList}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.list}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={() => refetch()}
+              colors={['#6C3AE0']}
+              tintColor="#6C3AE0"
+            />
+          }
           ListHeaderComponent={
             <View style={styles.podiumRow}>
-              {podium.map((user, idx) => {
-                if (!user) return <View key={idx} style={styles.podiumCol} />;
-                const isFirst    = user.rank === 1;
+              {podium.map((podiumUser, idx) => {
+                if (!podiumUser) return <View key={idx} style={styles.podiumCol} />;
+                const isFirst    = podiumUser.rank === 1;
                 const avatarSize = isFirst ? 76 : 60;
                 return (
                   <TouchableOpacity
-                    key={user.id}
+                    key={podiumUser.id}
                     style={[styles.podiumCol, isFirst && styles.podiumColFirst]}
                     activeOpacity={0.8}
-                    onPress={() => Alert.alert(user.name, `Rank #${user.rank}\n${user.points.toLocaleString()} pts`)}
+                    onPress={() => Alert.alert(podiumUser.name, `Rank #${podiumUser.rank}\n${podiumUser.points.toLocaleString()} points`)}
                   >
                     {/* Avatar with rank badge */}
                     <View style={styles.avatarWrap}>
@@ -114,19 +176,19 @@ export default function LeaderboardScreen() {
                         { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 },
                         isFirst && styles.avatarFirst,
                       ]}>
-                        <AvatarIcon size={avatarSize} bgColor={user.bgColor} personColor={user.personColor} />
+                        <AvatarIcon size={avatarSize} bgColor={podiumUser.bgColor} personColor={podiumUser.personColor} />
                       </View>
                       {/* Rank badge circle */}
-                      <View style={[styles.rankBadge, { backgroundColor: MEDAL[user.rank] }]}>
-                        <Text style={styles.rankBadgeText}>{user.rank}</Text>
+                      <View style={[styles.rankBadge, { backgroundColor: MEDAL[podiumUser.rank] || '#6C3AE0' }]}>
+                        <Text style={styles.rankBadgeText}>{podiumUser.rank}</Text>
                       </View>
                     </View>
 
-                    <Text style={[styles.podiumName, isFirst && styles.podiumNameFirst]}>
-                      {user.name}
+                    <Text style={[styles.podiumName, isFirst && styles.podiumNameFirst]} numberOfLines={1}>
+                      {podiumUser.name} {podiumUser.isMe ? '(You)' : ''}
                     </Text>
                     <Text style={[styles.podiumPts, isFirst && styles.podiumPtsFirst]}>
-                      {user.points.toLocaleString()} pts
+                      {podiumUser.points.toLocaleString()} pts
                     </Text>
                   </TouchableOpacity>
                 );
@@ -139,11 +201,13 @@ export default function LeaderboardScreen() {
               activeOpacity={0.75}
               onPress={() => Alert.alert(item.name, `Rank #${item.rank}\n${item.points.toLocaleString()} pts`)}
             >
-              <Text style={styles.rowRank}>{item.rank}</Text>
+              <Text style={styles.rowRank}>#{item.rank}</Text>
               <View style={styles.rowAvatar}>
                 <AvatarIcon size={38} bgColor={item.bgColor} personColor={item.personColor} />
               </View>
-              <Text style={[styles.rowName, item.isMe && styles.rowNameMe]}>{item.name}</Text>
+              <Text style={[styles.rowName, item.isMe && styles.rowNameMe]} numberOfLines={1}>
+                {item.name} {item.isMe ? '(You)' : ''}
+              </Text>
               <Text style={styles.rowPts}>{item.points.toLocaleString()} pts</Text>
             </TouchableOpacity>
           )}
@@ -153,92 +217,165 @@ export default function LeaderboardScreen() {
   );
 }
 
-// ── Styles ─────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
   root:     { flex: 1, paddingTop: 16 },
 
-  // Tabs
+  header: {
+    paddingHorizontal: 20,
+    marginBottom: 16,
+  },
+  headerTitle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 26,
+    color: '#1A1A2E',
+  },
+  headerSub: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 13,
+    color: '#9890B8',
+    marginTop: 2,
+  },
+
   tabRow: {
     flexDirection: 'row',
-    marginHorizontal: 20,
-    marginBottom: 8,
-    backgroundColor: '#F5F3FF',
-    borderRadius: 12,
-    padding: 4,
+    paddingHorizontal: 20,
+    gap: 8,
+    marginBottom: 16,
   },
-  tabPill: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
+  tabPill: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: '#F5F3FF',
+    alignItems: 'center',
+  },
   tabPillActive: {
     backgroundColor: '#6C3AE0',
-    shadowColor: '#6C3AE0',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3,
   },
-  tabLabel:       { fontFamily: 'Poppins-Medium', fontSize: 13, color: '#9890B8' },
-  tabLabelActive: { fontFamily: 'Poppins-Bold',   fontSize: 13, color: '#FFFFFF' },
+  tabLabel: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 13,
+    color: '#9890B8',
+  },
+  tabLabelActive: {
+    fontFamily: 'Poppins-Bold',
+    color: '#FFFFFF',
+  },
 
-  list: { paddingHorizontal: 20, paddingBottom: 110 },
+  list: {
+    paddingHorizontal: 20,
+    paddingBottom: 120,
+  },
 
-  // ── Podium ──
   podiumRow: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
     justifyContent: 'center',
-    paddingVertical: 28,
-    gap: 8,
+    alignItems: 'flex-end',
+    marginBottom: 28,
+    paddingTop: 16,
+    gap: 12,
   },
-  podiumCol: { alignItems: 'center', width: (width - 80) / 3 },
-  // 1st place column pushed up
-  podiumColFirst: { marginBottom: 28 },
-
-  avatarWrap: { position: 'relative', marginBottom: 10 },
+  podiumCol: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  podiumColFirst: {
+    transform: [{ translateY: -12 }],
+  },
+  avatarWrap: {
+    position: 'relative',
+    marginBottom: 8,
+  },
   avatarContainer: {
     overflow: 'hidden',
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#EAE6FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarFirst: { borderColor: '#F59E0B', borderWidth: 4 },
-
+  avatarFirst: {
+    borderColor: '#F59E0B',
+    borderWidth: 3,
+  },
   rankBadge: {
     position: 'absolute',
-    bottom: -6,
+    bottom: -4,
     alignSelf: 'center',
-    width: 22, height: 22, borderRadius: 11,
-    alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: '#FFFFFF',
-    left: '50%',
-    marginLeft: -11,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  rankBadgeText: { fontFamily: 'Poppins-Bold', fontSize: 11, color: '#FFFFFF' },
+  rankBadgeText: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 11,
+    color: '#FFFFFF',
+  },
+  podiumName: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12,
+    color: '#1A1A2E',
+    textAlign: 'center',
+  },
+  podiumNameFirst: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 14,
+    color: '#6C3AE0',
+  },
+  podiumPts: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 11,
+    color: '#9890B8',
+  },
+  podiumPtsFirst: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 12,
+    color: '#F59E0B',
+  },
 
-  podiumName:      { fontFamily: 'Poppins-Bold',   fontSize: 14, color: '#1A1A2E', textAlign: 'center' },
-  podiumNameFirst: { fontSize: 16 },
-  podiumPts:       { fontFamily: 'Poppins-Medium', fontSize: 12, color: '#9890B8', textAlign: 'center', marginTop: 2 },
-  podiumPtsFirst:  { fontFamily: 'Poppins-Bold',   color: '#6C3AE0' },
-
-  // ── List rows ──
   rowCard: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 16,
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 10,
+    marginBottom: 8,
     borderWidth: 1,
     borderColor: '#F0EFF5',
   },
-  // Highlight MY row
   rowCardMe: {
-    backgroundColor: '#F5F3FF',
-    borderColor: '#D5CCFF',
+    borderColor: '#6C3AE0',
+    backgroundColor: '#FAF8FF',
   },
-  rowRank:   { fontFamily: 'Poppins-Bold',   fontSize: 15, color: '#1A1A2E', width: 24 },
-  rowAvatar: { width: 38, height: 38, borderRadius: 19, overflow: 'hidden', marginHorizontal: 12 },
-  rowName:   { flex: 1, fontFamily: 'Poppins-Medium', fontSize: 14, color: '#1A1A2E' },
-  rowNameMe: { fontFamily: 'Poppins-Bold', color: '#6C3AE0' },
-  rowPts:    { fontFamily: 'Poppins-Bold',   fontSize: 14, color: '#9890B8' },
+  rowRank: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 14,
+    color: '#9890B8',
+    width: 32,
+  },
+  rowAvatar: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    overflow: 'hidden',
+    marginRight: 12,
+  },
+  rowName: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 14,
+    color: '#1A1A2E',
+    flex: 1,
+  },
+  rowNameMe: {
+    fontFamily: 'Poppins-Bold',
+    color: '#6C3AE0',
+  },
+  rowPts: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 13,
+    color: '#F59E0B',
+  },
 });

@@ -5,25 +5,37 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { authApi } from '../../services/api';
+import { useAuthStore } from '../../store/authStore';
 
 export default function ForgotPasswordScreen() {
   const navigation = useNavigation<any>();
   const [email, setEmail]     = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent]       = useState(false);
+  const { forgotPassword }    = useAuthStore();
 
   const handleReset = async () => {
-    if (!email.trim()) {
-      Alert.alert('Error', 'Please enter your email address');
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      Alert.alert('Missing Email', 'Please enter your registered email address.');
       return;
     }
     setLoading(true);
     try {
-      await authApi.forgotPassword(email.trim());
+      await forgotPassword(cleanEmail);
       setSent(true);
     } catch (e: any) {
-      Alert.alert('Failed', e.response?.data?.message || 'Something went wrong');
+      let msg = 'Unable to send reset instructions. Please check your network and try again.';
+      if (e.code === 'auth/user-not-found') {
+        msg = 'No account found with this email address. Please check your spelling or sign up.';
+      } else if (e.code === 'auth/invalid-email') {
+        msg = 'Please enter a valid email address.';
+      } else if (e.code === 'auth/too-many-requests') {
+        msg = 'Too many requests. Please wait a few moments before trying again.';
+      } else if (e.message) {
+        msg = e.message;
+      }
+      Alert.alert('Reset Failed', msg);
     } finally {
       setLoading(false);
     }

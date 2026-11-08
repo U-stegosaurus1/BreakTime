@@ -60,15 +60,20 @@ export const getProfile = async (req: AuthRequest, res: Response, next: NextFunc
 
 export const updateProfile = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { fullName, university, avatarUrl, fcmToken } = req.body;
+    const { fullName, university, avatarUrl, fcmToken, bio, avatarColor } = req.body;
     const userId = req.user!.userId;
     
-    await db.collection('users').doc(userId).update({
-      fullName,
-      university,
-      avatarUrl,
-      fcmToken
-    });
+    const updates: Record<string, any> = {};
+    if (fullName !== undefined) updates.fullName = fullName;
+    if (university !== undefined) updates.university = university;
+    if (avatarUrl !== undefined) updates.avatarUrl = avatarUrl;
+    if (fcmToken !== undefined) updates.fcmToken = fcmToken;
+    if (bio !== undefined) updates.bio = bio;
+    if (avatarColor !== undefined) updates.avatarColor = avatarColor;
+
+    if (Object.keys(updates).length > 0) {
+      await db.collection('users').doc(userId).update(updates);
+    }
 
     const updatedDoc = await db.collection('users').doc(userId).get();
     const data = updatedDoc.data()!;
@@ -80,7 +85,13 @@ export const updateProfile = async (req: AuthRequest, res: Response, next: NextF
         email: data.email,
         fullName: data.fullName,
         university: data.university,
-        avatarUrl: data.avatarUrl
+        avatarUrl: data.avatarUrl,
+        bio: data.bio,
+        avatarColor: data.avatarColor,
+        level: data.level,
+        xp: data.xp,
+        totalPoints: data.totalPoints,
+        currentStreak: data.currentStreak,
       }
     });
   } catch (err) {

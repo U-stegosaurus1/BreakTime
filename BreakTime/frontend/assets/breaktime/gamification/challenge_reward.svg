@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F59E0B"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs>
+<rect width="900" height="500" rx="44" fill="white"/>
+<rect x="32" y="32" width="836" height="436" rx="34" fill="url(#g)"/>
+<circle cx="190" cy="250" r="115" fill="white" opacity=".16"/>
+<text x="190" y="285" text-anchor="middle" font-size="100" font-family="Arial, sans-serif">🏆</text>
+<text x="390" y="205" font-size="46" font-weight="800" fill="white" font-family="Arial, sans-serif">+100 XP</text>
+<text x="390" y="255" font-size="25" fill="white" opacity=".92" font-family="Arial, sans-serif">Challenge reward</text>
+<rect x="390" y="305" width="390" height="24" rx="12" fill="white" opacity=".25"/>
+<rect x="390" y="305" width="280" height="24" rx="12" fill="white"/>
+<text x="390" y="375" font-size="22" fill="white" font-family="Arial, sans-serif">Keep going — your next reward is close!</text>
+</svg>

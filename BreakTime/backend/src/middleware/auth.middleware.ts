@@ -16,19 +16,46 @@ export const authenticate = async (req: AuthRequest, _res: Response, next: NextF
 
     // Verify Firebase ID Token
     const decoded = await firebaseAdmin.auth().verifyIdToken(token);
+    const email = decoded.email || '';
+    const uid = decoded.uid;
 
-    // Look up user in Firestore by email
+    // 1. Direct lookup by Firebase UID doc ID
+    const userRef = db.collection('users').doc(uid);
+    const directDoc = await userRef.get();
+
+    if (directDoc.exists) {
+      req.user = { userId: uid, email, firebaseUid: uid };
+      return next();
+    }
+
+    // 2. Fallback lookup by email
     const usersSnapshot = await db.collection('users')
-      .where('email', '==', decoded.email)
+      .where('email', '==', email)
       .limit(1)
       .get();
 
-    if (usersSnapshot.empty) {
-      throw new AppError('User not found in database', 404);
+    if (!usersSnapshot.empty) {
+      const userDoc = usersSnapshot.docs[0];
+      req.user = { userId: userDoc.id, email, firebaseUid: uid };
+      return next();
     }
 
-    const userDoc = usersSnapshot.docs[0];
-    req.user = { userId: userDoc.id, email: decoded.email!, firebaseUid: decoded.uid };
+    // 3. Auto-provision Firestore user doc for valid Firebase user
+    const fullName = (decoded as any).name || email.split('@')[0] || 'User';
+    await userRef.set({
+      email,
+      fullName,
+      level: 1,
+      xp: 0,
+      totalPoints: 0,
+      currentStreak: 0,
+      longestStreak: 0,
+      createdAt: new Date(),
+      lastActiveDate: new Date(),
+      firebaseUid: uid,
+    });
+
+    req.user = { userId: uid, email, firebaseUid: uid };
     next();
   } catch (error: any) {
     if (error.statusCode) return next(error);

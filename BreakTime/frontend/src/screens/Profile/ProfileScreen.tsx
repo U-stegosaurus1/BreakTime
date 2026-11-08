@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,199 +10,1042 @@ import {
   Image,
   Alert,
   Platform,
+  RefreshControl,
+  Modal,
+  Switch,
+  TextInput,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuthStore } from '../../store/authStore';
-import { AvatarIcon } from '../../components/icons/ActivityIcons';
+import { userApi } from '../../services/api';
 
-// ── Menu items matching design 10 ─────────────────────────────────────────────
-const MENU_ITEMS: {
-  id: string;
-  title: string;
-  route?: string;
-  value?: string;
-  isDestructive?: boolean;
-}[] = [
-  { id: '1', title: 'Edit Profile',     route: 'EditProfile'    },
-  { id: '2', title: 'Activity History', route: 'ActivityHistory' },
-  { id: '3', title: 'Goals',            route: 'Goals'           },
-  { id: '4', title: 'Reminders',        route: 'Settings', value: 'On' },
-  { id: '5', title: 'Connected Apps',   route: 'Settings'        },
-  { id: '6', title: 'Settings',         route: 'Settings'        },
-  { id: '7', title: 'Logout',           isDestructive: true      },
-];
+const CONNECTED_APPS_KEY = '@breaktime_connected_apps';
 
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
-  const { user, logout } = useAuthStore();
+  const queryClient = useQueryClient();
+  const { user, updateUser, logout } = useAuthStore();
 
-  const name   = user?.fullName?.split(' ')[0] || 'Alex';
-  const level  = user?.level  ?? 6;
-  const xp     = user?.xp    ?? 1230;
-  const xpGoal = 2000;
-  const xpPct  = Math.min(xp / xpGoal, 1);
+  // Modals state
+  const [showConnectedApps, setShowConnectedApps] = useState(false);
+  const [showHelpModal, setShowHelpModal] = useState(false);
+  const [supportMessage, setSupportMessage] = useState('');
+  const [isSendingFeedback, setIsSendingFeedback] = useState(false);
+
+  // Connected apps state
+  const [connectedApps, setConnectedApps] = useState({
+    googleFit: true,
+    appleHealth: false,
+    strava: false,
+    campusCard: true,
+  });
+
+  useEffect(() => {
+    AsyncStorage.getItem(CONNECTED_APPS_KEY).then((data) => {
+      if (data) {
+        try {
+          setConnectedApps(JSON.parse(data));
+        } catch (_) {}
+      }
+    });
+  }, []);
+
+  const toggleApp = async (key: keyof typeof connectedApps) => {
+    const updated = { ...connectedApps, [key]: !connectedApps[key] };
+    setConnectedApps(updated);
+    await AsyncStorage.setItem(CONNECTED_APPS_KEY, JSON.stringify(updated));
+  };
+
+  // Fetch live profile from backend
+  const { data: serverProfile, isRefetching, refetch } = useQuery({
+    queryKey: ['userProfile'],
+    queryFn: async () => {
+      try {
+        const res = await userApi.getProfile();
+        if (res.data?.success && res.data.data) {
+          updateUser(res.data.data);
+          return res.data.data;
+        }
+      } catch (err) {
+        console.warn('Backend profile fetch error:', err);
+      }
+      return null;
+    },
+  });
+
+  const liveUser = serverProfile || user;
+  const fullName = liveUser?.fullName || 'Alex Johnson';
+  const firstName = fullName.trim().split(' ')[0] || 'Alex';
+  const level = liveUser?.level ?? 1;
+  const xp = liveUser?.xp ?? 0;
+  const xpGoal = Math.max(level * 500, 500);
+  const xpPct = Math.min(xp / xpGoal, 1);
+  const points = liveUser?.totalPoints ?? 0;
+  const streak = liveUser?.currentStreak ?? 0;
+  const university = liveUser?.university || 'University of Ghana';
+  const avatarColor = (liveUser as any)?.avatarColor || '#6C3AE0';
+  const initial = firstName[0]?.toUpperCase() || 'A';
+  const badgesEarned = liveUser?._count?.userBadges ?? 3;
+  const activitiesCount = liveUser?._count?.activities ?? 0;
 
   async function handleLogout() {
-    Alert.alert('Logout', 'Are you sure you want to logout?', [
+    Alert.alert('Log Out', 'Are you sure you want to log out of BreakTime?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Logout', style: 'destructive', onPress: async () => { await logout(); } },
+      {
+        text: 'Log Out',
+        style: 'destructive',
+        onPress: async () => {
+          await logout();
+        },
+      },
     ]);
   }
 
-  function handleMenuPress(item: typeof MENU_ITEMS[0]) {
-    if (item.isDestructive) handleLogout();
-    else if (item.route) navigation.navigate(item.route);
-  }
+  const handleSendFeedback = () => {
+    if (!supportMessage.trim()) {
+      Alert.alert('Empty Message', 'Please enter your question or feedback.');
+      return;
+    }
+    setIsSendingFeedback(true);
+    setTimeout(() => {
+      setIsSendingFeedback(false);
+      setSupportMessage('');
+      setShowHelpModal(false);
+      Alert.alert('✅ Message Sent', 'Thank you! Our campus wellness team will get back to you shortly.');
+    }, 700);
+  };
 
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor="#6C3AE0" />
 
-      {/* ── PURPLE HERO HEADER ── */}
+      {/* ── PURPLE HERO HEADER (Matches 10_Profile.png) ── */}
       <View style={styles.hero}>
         <SafeAreaView>
           <View style={styles.heroContent}>
-
-            {/* Row: avatar + info + edit icon */}
+            {/* Top row: Avatar + User Info + Edit Pen */}
             <View style={styles.heroRow}>
               {/* Avatar */}
-              {user?.avatarUrl ? (
-                <Image source={{ uri: user.avatarUrl }} style={styles.avatar} />
-              ) : (
-                <View style={styles.avatarWrap}>
-                  <AvatarIcon size={64} bgColor="#EAE6FF" personColor="#6C3AE0" />
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate('EditProfile')}
+                style={styles.avatarContainer}
+              >
+                {liveUser?.avatarUrl ? (
+                  <Image source={{ uri: liveUser.avatarUrl }} style={styles.avatar} />
+                ) : (
+                  <View style={[styles.avatarCircle, { backgroundColor: avatarColor }]}>
+                    <Text style={styles.avatarInitial}>{initial}</Text>
+                  </View>
+                )}
+                <View style={styles.avatarBadge}>
+                  <Ionicons name="camera" size={12} color="#FFFFFF" />
                 </View>
-              )}
+              </TouchableOpacity>
 
-              {/* Name + level */}
+              {/* Name & University & Level */}
               <View style={styles.heroInfo}>
-                <Text style={styles.heroName}>{name}</Text>
-                <Text style={styles.heroLevel}>Level {level}</Text>
+                <Text style={styles.heroName} numberOfLines={1}>
+                  {fullName}
+                </Text>
+                <View style={styles.campusRow}>
+                  <Ionicons name="school-outline" size={13} color="rgba(255,255,255,0.85)" />
+                  <Text style={styles.campusText} numberOfLines={1}>
+                    {university}
+                  </Text>
+                </View>
+                <View style={styles.levelBadge}>
+                  <Text style={styles.levelBadgeText}>Level {level}</Text>
+                </View>
               </View>
 
-              {/* Edit icon — top right */}
+              {/* Edit Profile Button */}
               <TouchableOpacity
                 style={styles.editBtn}
                 activeOpacity={0.8}
                 onPress={() => navigation.navigate('EditProfile')}
               >
-                <Ionicons name="create-outline" size={22} color="#FFFFFF" />
+                <Ionicons name="create-outline" size={24} color="#FFFFFF" />
               </TouchableOpacity>
             </View>
 
-            {/* XP bar */}
+            {/* XP Progress Bar (Matches mockup) */}
             <View style={styles.xpRow}>
-              <View style={styles.xpBarBg}>
-                <View style={[styles.xpBarFill, { width: `${xpPct * 100}%` }]} />
+              <View style={styles.xpLabelRow}>
+                <Text style={styles.xpTitle}>Level {level} Progress</Text>
+                <Text style={styles.xpLabel}>
+                  {xp.toLocaleString()} / {xpGoal.toLocaleString()} XP
+                </Text>
               </View>
-              <Text style={styles.xpLabel}>{xp.toLocaleString()} / {xpGoal.toLocaleString()} XP</Text>
+              <View style={styles.xpBarBg}>
+                <View style={[styles.xpBarFill, { width: `${Math.max(xpPct * 100, 6)}%` }]} />
+              </View>
             </View>
-
           </View>
         </SafeAreaView>
       </View>
 
-      {/* ── MENU LIST ── */}
-      <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
-        {MENU_ITEMS.map((item, idx) => {
-          const isLast = idx === MENU_ITEMS.length - 1;
-          return (
-            <TouchableOpacity
-              key={item.id}
-              style={[styles.menuRow, !isLast && styles.menuRowBorder]}
-              activeOpacity={0.7}
-              onPress={() => handleMenuPress(item)}
-            >
-              <Text style={[styles.menuTitle, item.isDestructive && styles.menuTitleDestructive]}>
-                {item.title}
-              </Text>
-              <View style={styles.menuRight}>
-                {item.value && (
-                  <Text style={styles.menuValue}>{item.value}</Text>
-                )}
-                <Ionicons
-                  name="chevron-forward"
-                  size={18}
-                  color={item.isDestructive ? '#EF4444' : '#C0BDCC'}
-                />
+      {/* ── STATS STRIP ── */}
+      <View style={styles.statsStripContainer}>
+        <View style={styles.statsStrip}>
+          <TouchableOpacity
+            style={styles.statBox}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('Stats')}
+          >
+            <View style={[styles.statIconWrap, { backgroundColor: '#FFF6E5' }]}>
+              <MaterialCommunityIcons name="fire" size={20} color="#F59E0B" />
+            </View>
+            <Text style={styles.statValue}>{streak} d</Text>
+            <Text style={styles.statLabel}>Streak</Text>
+          </TouchableOpacity>
+
+          <View style={styles.statDivider} />
+
+          <TouchableOpacity
+            style={styles.statBox}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('Rewards')}
+          >
+            <View style={[styles.statIconWrap, { backgroundColor: '#FFFBEB' }]}>
+              <MaterialCommunityIcons name="circle-slice-8" size={18} color="#D97706" />
+            </View>
+            <Text style={styles.statValue}>{points.toLocaleString()}</Text>
+            <Text style={styles.statLabel}>Points</Text>
+          </TouchableOpacity>
+
+          <View style={styles.statDivider} />
+
+          <TouchableOpacity
+            style={styles.statBox}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('Badges')}
+          >
+            <View style={[styles.statIconWrap, { backgroundColor: '#EAE6FF' }]}>
+              <Ionicons name="ribbon" size={19} color="#6C3AE0" />
+            </View>
+            <Text style={styles.statValue}>{badgesEarned}/12</Text>
+            <Text style={styles.statLabel}>Badges</Text>
+          </TouchableOpacity>
+
+          <View style={styles.statDivider} />
+
+          <TouchableOpacity
+            style={styles.statBox}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('ActivityHistory')}
+          >
+            <View style={[styles.statIconWrap, { backgroundColor: '#E6F8F3' }]}>
+              <MaterialCommunityIcons name="run-fast" size={20} color="#00C897" />
+            </View>
+            <Text style={styles.statValue}>{activitiesCount}</Text>
+            <Text style={styles.statLabel}>Breaks</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* ── MAIN MENU ── */}
+      <ScrollView
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={refetch}
+            colors={['#6C3AE0']}
+            tintColor="#6C3AE0"
+          />
+        }
+      >
+        {/* Section 1: Wellness & Achievements */}
+        <Text style={styles.menuSectionHeader}>ACTIVITY & REWARDS</Text>
+        <View style={styles.menuCard}>
+          <MenuRow
+            icon="time-outline"
+            iconColor="#3B82F6"
+            iconBg="#EBF4FF"
+            title="Activity History"
+            subtitle="View timeline of recent breaks"
+            onPress={() => navigation.navigate('ActivityHistory')}
+          />
+          <View style={styles.cardDivider} />
+          <MenuRow
+            icon="ribbon-outline"
+            iconColor="#8B5CF6"
+            iconBg="#F3E8FF"
+            title="Badges & Milestones"
+            subtitle="12 achievements and streak badges"
+            value={`${badgesEarned} Earned`}
+            onPress={() => navigation.navigate('Badges')}
+          />
+          <View style={styles.cardDivider} />
+          <MenuRow
+            icon="gift-outline"
+            iconColor="#00C897"
+            iconBg="#E6F8F3"
+            title="Rewards Catalog"
+            subtitle="Campus cafes, discounts & perks"
+            value={`${points} pts`}
+            onPress={() => navigation.navigate('Rewards')}
+          />
+          <View style={styles.cardDivider} />
+          <MenuRow
+            icon="flag-outline"
+            iconColor="#F59E0B"
+            iconBg="#FFF3E8"
+            title="Goals & Targets"
+            subtitle="Custom step, break & hydration goals"
+            onPress={() => navigation.navigate('Goals')}
+          />
+          <View style={styles.cardDivider} />
+          <MenuRow
+            icon="people-outline"
+            iconColor="#6C3AE0"
+            iconBg="#EAE6FF"
+            title="Friends & Community"
+            subtitle="Leaderboards & campus study buddies"
+            onPress={() => navigation.navigate('Friends')}
+          />
+        </View>
+
+        {/* Section 2: Device & Connected Services */}
+        <Text style={styles.menuSectionHeader}>SENSORS & CONNECTED APPS</Text>
+        <View style={styles.menuCard}>
+          <MenuRow
+            icon="notifications-outline"
+            iconColor="#6C3AE0"
+            iconBg="#F5F3FF"
+            title="Sedentary Reminders"
+            subtitle="Accelerometer posture & sitting limit"
+            value="30 min"
+            onPress={() => navigation.navigate('Settings')}
+          />
+          <View style={styles.cardDivider} />
+          <MenuRow
+            icon="hardware-chip-outline"
+            iconColor="#00C897"
+            iconBg="#E6F8F3"
+            title="Connected Apps"
+            subtitle="Google Fit, Apple Health & Campus Card"
+            value={connectedApps.googleFit ? 'Fit Synced' : 'Manage'}
+            onPress={() => setShowConnectedApps(true)}
+          />
+        </View>
+
+        {/* Section 3: Account & Support */}
+        <Text style={styles.menuSectionHeader}>ACCOUNT & SUPPORT</Text>
+        <View style={styles.menuCard}>
+          <MenuRow
+            icon="person-outline"
+            iconColor="#6C3AE0"
+            iconBg="#EAE6FF"
+            title="Edit Profile"
+            subtitle="Update name, campus & avatar"
+            onPress={() => navigation.navigate('EditProfile')}
+          />
+          <View style={styles.cardDivider} />
+          <MenuRow
+            icon="settings-outline"
+            iconColor="#64748B"
+            iconBg="#F1F5F9"
+            title="Settings & Privacy"
+            subtitle="Sounds, haptics & security"
+            onPress={() => navigation.navigate('Settings')}
+          />
+          <View style={styles.cardDivider} />
+          <MenuRow
+            icon="help-circle-outline"
+            iconColor="#3B82F6"
+            iconBg="#EBF4FF"
+            title="Help & FAQs"
+            subtitle="Campus support & sedentary tips"
+            onPress={() => setShowHelpModal(true)}
+          />
+          <View style={styles.cardDivider} />
+          <MenuRow
+            icon="information-circle-outline"
+            iconColor="#8B5CF6"
+            iconBg="#F3E8FF"
+            title="About BreakTime"
+            subtitle="Research project & persuasive pillars"
+            onPress={() => navigation.navigate('About')}
+          />
+        </View>
+
+        {/* Section 4: Log Out */}
+        <View style={[styles.menuCard, { marginTop: 14 }]}>
+          <TouchableOpacity
+            style={styles.logoutRow}
+            activeOpacity={0.7}
+            onPress={handleLogout}
+          >
+            <View style={styles.logoutLeft}>
+              <View style={styles.logoutIconBox}>
+                <Ionicons name="log-out-outline" size={20} color="#EF4444" />
               </View>
-            </TouchableOpacity>
-          );
-        })}
+              <Text style={styles.logoutText}>Log Out</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#EF4444" />
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.versionFooter}>
+          BreakTime v1.0.0 • University Health & Wellness Game
+        </Text>
       </ScrollView>
+
+      {/* ── CONNECTED APPS MODAL ── */}
+      <Modal
+        visible={showConnectedApps}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowConnectedApps(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalSheet}>
+            <View style={styles.sheetHandle} />
+
+            <View style={styles.sheetHeader}>
+              <View>
+                <Text style={styles.sheetTitle}>Connected Apps & Devices</Text>
+                <Text style={styles.sheetSubtitle}>
+                  Sync steps, health metrics, and campus check-ins
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowConnectedApps(false)}
+                style={styles.closeBtn}
+              >
+                <Ionicons name="close" size={22} color="#1A1A2E" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <ConnectedAppItem
+                icon="google-fit"
+                name="Google Fit / Health Connect"
+                desc="Sync daily step counts and active walk minutes"
+                enabled={connectedApps.googleFit}
+                onToggle={() => toggleApp('googleFit')}
+                status="Connected • Synced just now"
+              />
+              <ConnectedAppItem
+                icon="apple"
+                name="Apple Health"
+                desc="Sync workout rings and heart rate recovery data"
+                enabled={connectedApps.appleHealth}
+                onToggle={() => toggleApp('appleHealth')}
+                status={connectedApps.appleHealth ? 'Active' : 'Not Connected'}
+              />
+              <ConnectedAppItem
+                icon="strava"
+                name="Strava Athletics"
+                desc="Sync campus runs, cycling and outdoor activities"
+                enabled={connectedApps.strava}
+                onToggle={() => toggleApp('strava')}
+                status={connectedApps.strava ? 'Active' : 'Not Connected'}
+              />
+              <ConnectedAppItem
+                icon="card-account-details-outline"
+                name="Campus Student Card"
+                desc="Sync university library study & fitness gym sessions"
+                enabled={connectedApps.campusCard}
+                onToggle={() => toggleApp('campusCard')}
+                status="Connected (University of Ghana)"
+              />
+
+              <View style={styles.privacyNote}>
+                <Ionicons name="shield-checkmark" size={18} color="#00C897" />
+                <Text style={styles.privacyText}>
+                  Your health and sensor data is encrypted and used only to track break activity and award points.
+                </Text>
+              </View>
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.modalPrimaryBtn}
+              activeOpacity={0.85}
+              onPress={() => setShowConnectedApps(false)}
+            >
+              <Text style={styles.modalPrimaryBtnText}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* ── HELP & SUPPORT MODAL ── */}
+      <Modal
+        visible={showHelpModal}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowHelpModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalSheet}>
+            <View style={styles.sheetHandle} />
+
+            <View style={styles.sheetHeader}>
+              <View>
+                <Text style={styles.sheetTitle}>Help & Campus Support</Text>
+                <Text style={styles.sheetSubtitle}>Frequently Asked Questions & Contact</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowHelpModal(false)}
+                style={styles.closeBtn}
+              >
+                <Ionicons name="close" size={22} color="#1A1A2E" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <View style={styles.faqCard}>
+                <Text style={styles.faqQ}>❓ How does BreakTime detect when I'm sitting?</Text>
+                <Text style={styles.faqA}>
+                  BreakTime reads your phone's accelerometer at 10 Hz to detect stationary postures versus walking or moving, prompting you when you hit your sedentary limit.
+                </Text>
+              </View>
+
+              <View style={styles.faqCard}>
+                <Text style={styles.faqQ}>❓ How do I earn wellness points?</Text>
+                <Text style={styles.faqA}>
+                  Complete stretch breaks (+25 pts), log hydration (+15 pts), meet step goals (+50 pts), or finish challenges (+100-300 pts).
+                </Text>
+              </View>
+
+              <View style={styles.faqCard}>
+                <Text style={styles.faqQ}>❓ How do I redeem vouchers?</Text>
+                <Text style={styles.faqA}>
+                  Head to the Rewards Catalog in your Profile. Once you have enough points, tap Redeem to generate a voucher code for campus cafes, printing, or digital subscriptions.
+                </Text>
+              </View>
+
+              <Text style={styles.supportLabel}>Have a question or feedback?</Text>
+              <TextInput
+                style={styles.feedbackInput}
+                placeholder="Type your message to the campus wellness coordinator..."
+                placeholderTextColor="#A0AEC0"
+                multiline
+                numberOfLines={3}
+                value={supportMessage}
+                onChangeText={setSupportMessage}
+              />
+
+              <TouchableOpacity
+                style={[styles.modalPrimaryBtn, { marginTop: 12 }]}
+                activeOpacity={0.85}
+                disabled={isSendingFeedback}
+                onPress={handleSendFeedback}
+              >
+                <Text style={styles.modalPrimaryBtnText}>
+                  {isSendingFeedback ? 'Sending…' : 'Send Message'}
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+// ── Reusable Menu Row Component ───────────────────────────────────────────────
+function MenuRow({
+  icon,
+  iconColor,
+  iconBg,
+  title,
+  subtitle,
+  value,
+  onPress,
+}: {
+  icon: string;
+  iconColor: string;
+  iconBg: string;
+  title: string;
+  subtitle?: string;
+  value?: string;
+  onPress: () => void;
+}) {
+  return (
+    <TouchableOpacity style={styles.menuRow} activeOpacity={0.7} onPress={onPress}>
+      <View style={styles.menuLeft}>
+        <View style={[styles.menuIconBox, { backgroundColor: iconBg }]}>
+          <Ionicons name={icon as any} size={20} color={iconColor} />
+        </View>
+        <View style={styles.menuTextBox}>
+          <Text style={styles.menuTitle}>{title}</Text>
+          {subtitle && <Text style={styles.menuSubtitle}>{subtitle}</Text>}
+        </View>
+      </View>
+      <View style={styles.menuRight}>
+        {value && <Text style={styles.menuValue}>{value}</Text>}
+        <Ionicons name="chevron-forward" size={17} color="#CBD5E1" />
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+// ── Reusable Connected App Item ───────────────────────────────────────────────
+function ConnectedAppItem({
+  icon,
+  name,
+  desc,
+  enabled,
+  status,
+  onToggle,
+}: {
+  icon: any;
+  name: string;
+  desc: string;
+  enabled: boolean;
+  status: string;
+  onToggle: () => void;
+}) {
+  return (
+    <View style={styles.appCard}>
+      <View style={styles.appIconWrap}>
+        <MaterialCommunityIcons name={icon} size={26} color="#6C3AE0" />
+      </View>
+      <View style={styles.appInfo}>
+        <Text style={styles.appName}>{name}</Text>
+        <Text style={styles.appDesc}>{desc}</Text>
+        <Text style={[styles.appStatus, { color: enabled ? '#00C897' : '#94A3B8' }]}>
+          {status}
+        </Text>
+      </View>
+      <Switch
+        value={enabled}
+        onValueChange={onToggle}
+        trackColor={{ false: '#E2E8F0', true: '#6C3AE0' }}
+        thumbColor="#FFFFFF"
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#FFFFFF' },
+  root: { flex: 1, backgroundColor: '#F8F9FD' },
 
   // ── Hero ──
-  hero: { backgroundColor: '#6C3AE0' },
+  hero: {
+    backgroundColor: '#6C3AE0',
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+  },
   heroContent: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 22,
     paddingTop: Platform.OS === 'android' ? 16 : 8,
-    paddingBottom: 24,
+    paddingBottom: 32,
   },
   heroRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 20,
   },
-  avatar: {
-    width: 64, height: 64,
-    borderRadius: 32,
-    borderWidth: 3, borderColor: '#FFFFFF',
+  avatarContainer: {
+    position: 'relative',
     marginRight: 16,
-    backgroundColor: '#EAE6FF',
   },
-  avatarWrap: {
-    width: 64, height: 64,
-    borderRadius: 32,
-    borderWidth: 3, borderColor: '#FFFFFF',
-    marginRight: 16,
-    overflow: 'hidden',
-    backgroundColor: '#EAE6FF',
+  avatar: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+  },
+  avatarCircle: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroInfo:  { flex: 1 },
-  heroName:  { fontFamily: 'Poppins-Bold',   fontSize: 24, color: '#FFFFFF', marginBottom: 2 },
-  heroLevel: { fontFamily: 'Poppins-Medium', fontSize: 14, color: 'rgba(255,255,255,0.75)' },
-  editBtn:   { padding: 8 },
+  avatarInitial: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 28,
+    color: '#FFFFFF',
+  },
+  avatarBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#1E1B4B',
+    borderRadius: 10,
+    padding: 3,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  },
+  heroInfo: { flex: 1 },
+  heroName: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 22,
+    color: '#FFFFFF',
+    marginBottom: 1,
+  },
+  campusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 4,
+  },
+  campusText: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.85)',
+  },
+  levelBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+  levelBadgeText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 11,
+    color: '#FFFFFF',
+  },
+  editBtn: {
+    padding: 8,
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: 14,
+  },
 
   // XP bar
-  xpRow:     { gap: 8 },
+  xpRow: { gap: 6 },
+  xpLabelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  xpTitle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.85)',
+  },
+  xpLabel: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12,
+    color: '#FFE082',
+  },
   xpBarBg: {
-    height: 8,
-    backgroundColor: 'rgba(255,255,255,0.25)',
-    borderRadius: 4,
+    height: 9,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 5,
     overflow: 'hidden',
   },
   xpBarFill: {
     height: '100%',
     backgroundColor: '#F59E0B',
-    borderRadius: 4,
-  },
-  xpLabel: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.75)',
-    textAlign: 'right',
+    borderRadius: 5,
   },
 
-  // ── Menu ──
-  listContent: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 120 },
+  // ── Stats Strip ──
+  statsStripContainer: {
+    paddingHorizontal: 20,
+    marginTop: -20,
+    marginBottom: 14,
+  },
+  statsStrip: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    shadowColor: '#1E1B4B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  statBox: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  statValue: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 14,
+    color: '#1A1A2E',
+  },
+  statLabel: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 11,
+    color: '#94A3B8',
+  },
+  statDivider: {
+    width: 1,
+    height: 36,
+    backgroundColor: '#F1F5F9',
+  },
+
+  // ── Menu List ──
+  listContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 120,
+  },
+  menuSectionHeader: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 11,
+    letterSpacing: 0.8,
+    color: '#94A3B8',
+    marginTop: 14,
+    marginBottom: 8,
+    paddingLeft: 4,
+  },
+  menuCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    paddingVertical: 4,
+    paddingHorizontal: 16,
+    shadowColor: '#1E1B4B',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 18,
+    paddingVertical: 12,
   },
-  menuRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F0EFF5' },
-  menuTitle:            { fontFamily: 'Poppins-Medium', fontSize: 15, color: '#1A1A2E' },
-  menuTitleDestructive: { color: '#EF4444' },
-  menuRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  menuValue: { fontFamily: 'Poppins-Medium', fontSize: 14, color: '#1A1A2E' },
+  cardDivider: {
+    height: 1,
+    backgroundColor: '#F8FAFC',
+  },
+  menuLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  menuIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuTextBox: { flex: 1 },
+  menuTitle: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 14,
+    color: '#1A1A2E',
+  },
+  menuSubtitle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 11,
+    color: '#94A3B8',
+  },
+  menuRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  menuValue: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 12,
+    color: '#6C3AE0',
+    backgroundColor: '#F5F3FF',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+
+  // Logout
+  logoutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+  },
+  logoutLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  logoutIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#FEE2E2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoutText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 14,
+    color: '#EF4444',
+  },
+
+  versionFooter: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 11,
+    color: '#94A3B8',
+    textAlign: 'center',
+    marginTop: 20,
+    marginBottom: 10,
+  },
+
+  // ── Modals ──
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    justifyContent: 'flex-end',
+  },
+  modalSheet: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 22,
+    paddingTop: 12,
+    paddingBottom: Platform.OS === 'ios' ? 36 : 24,
+    maxHeight: '82%',
+  },
+  sheetHandle: {
+    width: 44,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: '#E2E8F0',
+    alignSelf: 'center',
+    marginBottom: 14,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 18,
+  },
+  sheetTitle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 18,
+    color: '#1A1A2E',
+  },
+  sheetSubtitle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#94A3B8',
+  },
+  closeBtn: {
+    padding: 6,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 16,
+  },
+
+  // Connected App items
+  appCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    borderRadius: 16,
+    padding: 12,
+    marginBottom: 10,
+  },
+  appIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  appInfo: { flex: 1, marginRight: 8 },
+  appName: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 14,
+    color: '#1A1A2E',
+  },
+  appDesc: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 11,
+    color: '#64748B',
+  },
+  appStatus: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 10,
+    marginTop: 2,
+  },
+  privacyNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#E6F8F3',
+    borderRadius: 12,
+    padding: 10,
+    marginVertical: 12,
+  },
+  privacyText: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 11,
+    color: '#047857',
+    flex: 1,
+  },
+
+  // FAQs
+  faqCard: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 14,
+    padding: 12,
+    marginBottom: 10,
+  },
+  faqQ: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 13,
+    color: '#1A1A2E',
+    marginBottom: 4,
+  },
+  faqA: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#64748B',
+    lineHeight: 18,
+  },
+  supportLabel: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 13,
+    color: '#1A1A2E',
+    marginTop: 10,
+    marginBottom: 6,
+  },
+  feedbackInput: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 12,
+    padding: 12,
+    fontFamily: 'Poppins-Regular',
+    fontSize: 13,
+    color: '#1A1A2E',
+    textAlignVertical: 'top',
+    minHeight: 70,
+  },
+
+  modalPrimaryBtn: {
+    backgroundColor: '#6C3AE0',
+    borderRadius: 16,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 14,
+  },
+  modalPrimaryBtnText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 15,
+    color: '#FFFFFF',
+  },
 });

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
+<rect width="800" height="600" rx="48" fill="url(#bg)"/>
+<circle cx="400" cy="275" r="170" fill="#D946EF" opacity=".10"/>
+<circle cx="400" cy="275" r="120" fill="white" stroke="#D946EF" stroke-width="6"/>
+<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🧍</text>
+<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Sit-to-Stand</text>
+<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+</svg>

@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  SafeAreaView, StatusBar, Alert, Dimensions
+  SafeAreaView, StatusBar, Alert, Dimensions, ActivityIndicator, RefreshControl
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { rewardApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 
 const { width } = Dimensions.get('window');
@@ -20,43 +22,114 @@ type Reward = {
   category: 'campus' | 'wellness' | 'digital';
 };
 
-const REWARDS: Reward[] = [
-  { id: '1', title: '5% Campus Cafe Discount',      description: 'Valid at any campus cafe for one purchase.', cost: 500,  icon: 'coffee',        bg: '#F3E8FF', color: '#8B5CF6', category: 'campus'   },
-  { id: '2', title: 'Free Print Credits (10 Pages)', description: 'Print anywhere on campus for free.',          cost: 1000, icon: 'printer',       bg: '#EBF4FF', color: '#3B82F6', category: 'campus'   },
-  { id: '3', title: 'Library Study Room Priority',   description: '2-hour priority booking on any study room.', cost: 2000, icon: 'bookshelf',     bg: '#FFF3E8', color: '#F59E0B', category: 'campus'   },
-  { id: '4', title: 'University Merch Voucher',      description: '£5 voucher for the campus merch store.',     cost: 5000, icon: 'tshirt-crew',   bg: '#E6F8F3', color: '#00C897', category: 'campus'   },
-  { id: '5', title: 'Spotify Premium (1 Month)',     description: 'Enjoy ad-free music for a whole month.',     cost: 3000, icon: 'music-circle',  bg: '#E6F8F3', color: '#1DB954', category: 'digital'  },
-  { id: '6', title: 'Duolingo Plus (1 Week)',        description: 'Boost your language skills without ads.',    cost: 800,  icon: 'translate',     bg: '#FFF3E8', color: '#FF4B4B', category: 'digital'  },
-  { id: '7', title: 'Gym Day Pass',                  description: 'One-day access to campus fitness centre.',   cost: 1500, icon: 'dumbbell',      bg: '#EBF4FF', color: '#3B82F6', category: 'wellness' },
-  { id: '8', title: 'Massage Session (15 min)',      description: 'Relax at the campus wellness centre.',       cost: 4000, icon: 'spa',           bg: '#F3E8FF', color: '#8B5CF6', category: 'wellness' },
+const CATEGORY_STYLES: Record<string, { bg: string; color: string }> = {
+  campus: { bg: '#F3E8FF', color: '#8B5CF6' },
+  wellness: { bg: '#E6F8F3', color: '#00C897' },
+  digital: { bg: '#EBF4FF', color: '#3B82F6' },
+};
+
+const DEFAULT_REWARDS: Reward[] = [
+  { id: '1',  title: 'Free Print Credits (10 Pages)',        description: 'Print anywhere on campus for free.',                          cost: 200,  icon: 'printer',                bg: '#EBF4FF', color: '#3B82F6', category: 'campus'   },
+  { id: '2',  title: '5% Campus Cafe Discount',              description: 'Valid at any campus cafe for one purchase.',                 cost: 300,  icon: 'coffee',                 bg: '#F3E8FF', color: '#8B5CF6', category: 'campus'   },
+  { id: '3',  title: 'BreakTime Eco Water Bottle',           description: 'Pick up an insulated reusable bottle at the student center.',  cost: 350,  icon: 'bottle-tonic',           bg: '#E6F8F3', color: '#00C897', category: 'wellness' },
+  { id: '4',  title: 'Gym Day Pass',                          description: 'One-day access to university fitness centre.',               cost: 400,  icon: 'dumbbell',               bg: '#E6F8F3', color: '#00C897', category: 'wellness' },
+  { id: '5',  title: 'Healthy Fuel Snack Box',               description: 'Nutritious granola, mixed nuts, and fresh juice pack.',       cost: 450,  icon: 'food-apple',             bg: '#FFF3E8', color: '#F59E0B', category: 'wellness' },
+  { id: '6',  title: 'Library Study Room Priority',           description: '2-hour priority booking on any quiet study room.',           cost: 500,  icon: 'bookshelf',              bg: '#F3E8FF', color: '#8B5CF6', category: 'campus'   },
+  { id: '7',  title: 'Campus Bookstore 15% Off',             description: '15% discount on stationery, notebooks, and campus books.',    cost: 600,  icon: 'book-open-page-variant', bg: '#FFF3E8', color: '#F59E0B', category: 'campus'   },
+  { id: '8',  title: 'Headspace Mindfulness (1 Month)',      description: 'Guided meditations and deep focus ambient soundscapes.',      cost: 750,  icon: 'meditation',             bg: '#EBF4FF', color: '#3B82F6', category: 'digital'  },
+  { id: '9',  title: 'Spotify Premium (1 Month)',             description: 'Enjoy ad-free music during study sessions.',                 cost: 800,  icon: 'music-circle',           bg: '#E6F8F3', color: '#1DB954', category: 'digital'  },
+  { id: '10', title: 'Campus Parking Day Pass',              description: 'Full-day student parking permit on designated campus lots.',  cost: 900,  icon: 'car',                    bg: '#F3E8FF', color: '#8B5CF6', category: 'campus'   },
+  { id: '11', title: 'University Merch Voucher',              description: '$10 voucher for the university student apparel store.',       cost: 1000, icon: 'tshirt-crew',            bg: '#FFF3E8', color: '#F59E0B', category: 'campus'   },
+  { id: '12', title: 'Audible Audiobook Credit',              description: '1 free audiobook credit to listen while taking walking breaks.', cost: 1200, icon: 'headphones',          bg: '#EBF4FF', color: '#3B82F6', category: 'digital'  },
 ];
 
 type Category = 'all' | 'campus' | 'digital' | 'wellness';
 
 export default function RewardsScreen() {
   const navigation = useNavigation<any>();
-  const { user } = useAuthStore();
-  const [category, setCategory]     = useState<Category>('all');
+  const queryClient = useQueryClient();
+  const { user, updateUser } = useAuthStore();
+  const [category, setCategory]       = useState<Category>('all');
   const [redeemedIds, setRedeemedIds] = useState<Set<string>>(new Set());
 
-  const userPoints = user?.totalPoints || 850;
-  const filtered = category === 'all' ? REWARDS : REWARDS.filter(r => r.category === category);
+  const userPoints = user?.totalPoints ?? 0;
+
+  // Fetch real rewards from backend
+  const { data: serverRewards, isLoading, isRefetching, refetch } = useQuery({
+    queryKey: ['rewards'],
+    queryFn: async () => {
+      try {
+        const res = await rewardApi.getAll();
+        if (res.data?.success && Array.isArray(res.data?.data) && res.data.data.length > 0) {
+          return res.data.data;
+        }
+      } catch (err) {
+        console.warn('Backend rewards fetch error:', err);
+      }
+      return null;
+    },
+  });
+
+  // Redeem mutation
+  const redeemMutation = useMutation({
+    mutationFn: (rewardId: string) => rewardApi.redeem(rewardId),
+    onSuccess: (_, rewardId) => {
+      queryClient.invalidateQueries({ queryKey: ['rewards'] });
+    },
+    onError: (err: any) => {
+      console.warn('Backend redeem error:', err);
+    },
+  });
+
+  const allRewards: Reward[] = useMemo(() => {
+    if (serverRewards && serverRewards.length > 0) {
+      return serverRewards.map((r: any) => {
+        const cat = (r.category as any) || 'campus';
+        const style = CATEGORY_STYLES[cat] || CATEGORY_STYLES.campus;
+        return {
+          id: r.id,
+          title: r.title || 'Campus Reward',
+          description: r.description || '',
+          cost: r.cost || 500,
+          icon: r.icon || 'gift',
+          bg: style.bg,
+          color: style.color,
+          category: cat,
+        };
+      });
+    }
+    return DEFAULT_REWARDS;
+  }, [serverRewards]);
+
+  const filtered = category === 'all' ? allRewards : allRewards.filter(r => r.category === category);
 
   const handleRedeem = (item: Reward) => {
     if (redeemedIds.has(item.id)) {
-      Alert.alert('Already Redeemed', 'You have already redeemed this reward.');
+      Alert.alert('Already Redeemed', 'You have already redeemed this reward voucher.');
       return;
     }
     if (userPoints < item.cost) {
-      Alert.alert('Not Enough Points', `You need ${(item.cost - userPoints).toLocaleString()} more points to redeem this reward.`);
+      Alert.alert('Not Enough Points', `You need ${(item.cost - userPoints).toLocaleString()} more points to redeem this reward. Keep taking breaks!`);
       return;
     }
+
     Alert.alert('Confirm Redemption', `Redeem "${item.title}" for ${item.cost.toLocaleString()} pts?`, [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Redeem', onPress: () => {
-        setRedeemedIds(prev => new Set([...prev, item.id]));
-        Alert.alert('🎉 Reward Redeemed!', 'Check your email or campus app for your reward code.');
-      }},
+      {
+        text: 'Redeem',
+        onPress: () => {
+          redeemMutation.mutate(item.id);
+          setRedeemedIds(prev => new Set([...prev, item.id]));
+          const newPoints = Math.max(0, userPoints - item.cost);
+          updateUser({ totalPoints: newPoints });
+
+          const voucherCode = `BT-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+          Alert.alert(
+            '🎉 Voucher Redeemed!',
+            `Reward: ${item.title}\nCode: ${voucherCode}\n\nPresent this code at the campus facility or copy it to your clipboard.`
+          );
+        },
+      },
     ]);
   };
 
@@ -76,7 +149,7 @@ export default function RewardsScreen() {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn} activeOpacity={0.7}>
           <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Rewards</Text>
+        <Text style={styles.headerTitle}>Rewards Store</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -89,7 +162,7 @@ export default function RewardsScreen() {
             <Text style={styles.balanceValue}>{userPoints.toLocaleString()}</Text>
             <Text style={styles.balanceSuffix}> pts</Text>
           </View>
-          <Text style={styles.balanceHint}>Earn more by completing breaks & challenges</Text>
+          <Text style={styles.balanceHint}>Earn more points by taking active breaks & streaks</Text>
         </View>
         <Ionicons name="gift" size={40} color="rgba(255,255,255,0.4)" />
       </View>
@@ -110,11 +183,23 @@ export default function RewardsScreen() {
         </View>
       </View>
 
+      {isLoading && (
+        <ActivityIndicator size="small" color="#6C3AE0" style={{ marginVertical: 12 }} />
+      )}
+
       <FlatList
         data={filtered}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => refetch()}
+            colors={['#6C3AE0']}
+            tintColor="#6C3AE0"
+          />
+        }
         renderItem={({ item }) => {
           const isRedeemed = redeemedIds.has(item.id);
           const canAfford  = userPoints >= item.cost;
@@ -160,34 +245,67 @@ export default function RewardsScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea:    { flex: 1, backgroundColor: '#FFFFFF' },
-  header:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: '#F0EFF5' },
-  iconBtn:     { width: 40, height: 40, borderRadius: 12, backgroundColor: '#F5F3FF', alignItems: 'center', justifyContent: 'center' },
+  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
+  header: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16,
+    borderBottomWidth: 1, borderBottomColor: '#F0EFF5',
+  },
+  iconBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: '#F5F3FF', alignItems: 'center', justifyContent: 'center' },
   headerTitle: { fontFamily: 'Poppins-Bold', fontSize: 20, color: '#1A1A2E' },
 
-  balanceCard:  { marginHorizontal: 20, borderRadius: 24, padding: 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, marginTop: 16, backgroundColor: '#6C3AE0' },
-  balanceLabel: { fontFamily: 'Poppins-Medium', fontSize: 13, color: 'rgba(255,255,255,0.8)', marginBottom: 8 },
-  balanceRow:   { flexDirection: 'row', alignItems: 'baseline', marginBottom: 6 },
-  balanceValue: { fontFamily: 'Poppins-Bold', fontSize: 36, color: '#fff' },
-  balanceSuffix:{ fontFamily: 'Poppins-Medium', fontSize: 18, color: 'rgba(255,255,255,0.8)' },
-  balanceHint:  { fontFamily: 'Poppins-Medium', fontSize: 11, color: 'rgba(255,255,255,0.6)' },
+  balanceCard: {
+    margin: 20,
+    backgroundColor: '#6C3AE0',
+    borderRadius: 24,
+    padding: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    shadowColor: '#6C3AE0',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  balanceLabel: { fontFamily: 'Poppins-Medium', fontSize: 13, color: 'rgba(255,255,255,0.85)', marginBottom: 4 },
+  balanceRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
+  balanceValue: { fontFamily: 'Poppins-Bold', fontSize: 32, color: '#FFFFFF' },
+  balanceSuffix: { fontFamily: 'Poppins-Medium', fontSize: 16, color: 'rgba(255,255,255,0.85)', marginLeft: 4 },
+  balanceHint: { fontFamily: 'Poppins-Regular', fontSize: 11, color: 'rgba(255,255,255,0.75)' },
 
-  catScrollRow: { paddingHorizontal: 20, marginBottom: 16 },
-  catRowInner:  { flexDirection: 'row', gap: 8 },
-  catPill:       { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 12, backgroundColor: '#F5F3FF' },
+  catScrollRow: { paddingHorizontal: 20, marginBottom: 12 },
+  catRowInner: { flexDirection: 'row', gap: 8 },
+  catPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, backgroundColor: '#F5F3FF' },
   catPillActive: { backgroundColor: '#6C3AE0' },
-  catText:       { fontFamily: 'Poppins-Bold', fontSize: 12, color: '#9890B8' },
-  catTextActive: { color: '#FFFFFF' },
+  catText: { fontFamily: 'Poppins-Medium', fontSize: 12, color: '#9890B8' },
+  catTextActive: { fontFamily: 'Poppins-Bold', color: '#FFFFFF' },
 
-  listContent:   { paddingHorizontal: 20, gap: 12, paddingTop: 4, paddingBottom: 120 },
-  rewardCard:    { flexDirection: 'row', alignItems: 'center', borderRadius: 20, padding: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#F0EFF5', shadowColor: '#1A1A2E', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
-  rewardIconWrap:{ width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
-  rewardInfo:    { flex: 1, paddingRight: 10 },
-  rewardTitle:   { fontFamily: 'Poppins-Bold', fontSize: 14, color: '#1A1A2E', marginBottom: 4 },
-  rewardDesc:    { fontFamily: 'Poppins-Medium', fontSize: 12, color: '#9890B8', lineHeight: 16, marginBottom: 8 },
-  costRow:       { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  costText:      { fontFamily: 'Poppins-Bold', fontSize: 13, color: '#6C3AE0' },
-  shortText:     { fontFamily: 'Poppins-Medium', fontSize: 11, color: '#EF4444' },
-  redeemBtn:     { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, minWidth: 72, alignItems: 'center' },
+  listContent: { paddingHorizontal: 20, paddingBottom: 120 },
+
+  rewardCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#F0EFF5',
+    shadowColor: '#1A1A2E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  rewardIconWrap: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  rewardInfo: { flex: 1, marginRight: 8 },
+  rewardTitle: { fontFamily: 'Poppins-SemiBold', fontSize: 14, color: '#1A1A2E', marginBottom: 2 },
+  rewardDesc: { fontFamily: 'Poppins-Regular', fontSize: 11, color: '#9890B8', marginBottom: 6 },
+  costRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  costText: { fontFamily: 'Poppins-Bold', fontSize: 12, color: '#6C3AE0' },
+  shortText: { fontFamily: 'Poppins-Regular', fontSize: 11, color: '#EF4444' },
+
+  redeemBtn: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   redeemBtnText: { fontFamily: 'Poppins-Bold', fontSize: 13 },
 });

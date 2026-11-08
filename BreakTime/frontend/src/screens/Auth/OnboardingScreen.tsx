@@ -10,7 +10,11 @@ import {
   FlatList,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import OnboardingIllustration from '../../components/illustrations/OnboardingIllustration';
+import {
+  TrophyIllustration,
+  BadgesIllustration,
+  ActiveIllustration,
+} from '../../components/illustrations/OnboardingIllustration';
 
 const { width } = Dimensions.get('window');
 
@@ -20,54 +24,64 @@ const SLIDES = [
     id: '1',
     title: 'Take Breaks. Level Up!',
     subtitle: 'Short breaks improve your health,\nfocus, and productivity.',
+    illustration: 'trophy' as const,
   },
   {
     id: '2',
     title: 'Earn Points & Badges',
     subtitle: 'Complete challenges and unlock\nexclusive rewards and achievements.',
+    illustration: 'badges' as const,
   },
   {
     id: '3',
     title: 'Stay Active All Day',
     subtitle: 'Quick exercises keep you energized\nand focused throughout the day.',
+    illustration: 'active' as const,
   },
 ];
 
+type IllustrationKey = typeof SLIDES[number]['illustration'];
+
+// Map illustration keys to components
+function SlideIllustration({ type, size }: { type: IllustrationKey; size: number }) {
+  switch (type) {
+    case 'trophy':
+      return <TrophyIllustration width={size} height={size} />;
+    case 'badges':
+      return <BadgesIllustration width={size} height={size} />;
+    case 'active':
+      return <ActiveIllustration width={size} height={size} />;
+  }
+}
+
 // ── Single slide component ─────────────────────────────────────────────────────
 function Slide({ item }: { item: typeof SLIDES[0] }) {
+  const illustrationSize = width * 0.82;
   return (
-    <View style={slide.container}>
-      {/* Illustration area — SVG illustration */}
-      <View style={slide.illustrationArea}>
-        <OnboardingIllustration width={260} height={260} />
-      </View>
+    <View style={slideStyles.container}>
+      {/* Title first — matching design layout */}
+      <Text style={slideStyles.title}>{item.title}</Text>
 
-      {/* Text */}
-      <Text style={slide.title}>{item.title}</Text>
-      <Text style={slide.subtitle}>{item.subtitle}</Text>
+      {/* Subtitle */}
+      <Text style={slideStyles.subtitle}>{item.subtitle}</Text>
+
+      {/* Unique SVG illustration per slide */}
+      <View style={slideStyles.illustrationArea}>
+        <SlideIllustration type={item.illustration} size={illustrationSize} />
+      </View>
     </View>
   );
 }
 
-const slide = StyleSheet.create({
+const slideStyles = StyleSheet.create({
   container: {
     width,
     paddingHorizontal: 28,
     alignItems: 'center',
   },
-  illustrationArea: {
-    width: '100%',
-    height: 300,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#F5F3FF',
-    borderRadius: 24,
-    marginBottom: 36,
-    overflow: 'hidden',
-  },
   title: {
     fontFamily: 'Poppins-Bold',
-    fontSize: 24,
+    fontSize: 26,
     color: '#1A1A2E',
     textAlign: 'center',
     marginBottom: 12,
@@ -78,6 +92,11 @@ const slide = StyleSheet.create({
     color: '#9890B8',
     textAlign: 'center',
     lineHeight: 24,
+    marginBottom: 8,
+  },
+  illustrationArea: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
@@ -119,7 +138,7 @@ export default function OnboardingScreen() {
         contentContainerStyle={{ paddingTop: 48 }}
       />
 
-      {/* Dot indicators — active = filled purple pill, inactive = small grey dot */}
+      {/* Dot indicators */}
       <View style={styles.dotsRow}>
         {SLIDES.map((_, idx) => (
           <View

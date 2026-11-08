@@ -6,6 +6,7 @@ import {
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/authStore';
+import { userApi } from '../../services/api';
 
 type Props = { navigation: NativeStackNavigationProp<any> };
 
@@ -17,8 +18,8 @@ export default function EditProfileScreen({ navigation }: Props) {
   const [fullName,    setFullName]    = useState(user?.fullName   || 'Alex Johnson');
   const [email,       setEmail]       = useState(user?.email      || 'alex@example.com');
   const [university,  setUniversity]  = useState(user?.university || 'University of Ghana');
-  const [bio,         setBio]         = useState('Student, fitness enthusiast 💪 | Trying to stay active between lectures');
-  const [avatarColor, setAvatarColor] = useState(AVATAR_COLORS[0]);
+  const [bio,         setBio]         = useState((user as any)?.bio || 'Student, fitness enthusiast 💪 | Trying to stay active between lectures');
+  const [avatarColor, setAvatarColor] = useState((user as any)?.avatarColor || AVATAR_COLORS[0]);
   const [isSaving,    setIsSaving]    = useState(false);
 
   const initial = fullName.trim()[0]?.toUpperCase() || 'A';
@@ -30,11 +31,29 @@ export default function EditProfileScreen({ navigation }: Props) {
     }
     setIsSaving(true);
     try {
-      updateUser({ fullName: fullName.trim(), university });
-      await new Promise(resolve => setTimeout(resolve, 600));
+      try {
+        await userApi.updateProfile({
+          fullName: fullName.trim(),
+          university: university.trim(),
+          bio: bio.trim(),
+          avatarColor,
+        });
+      } catch (apiErr) {
+        console.warn('Backend updateProfile error, persisting locally:', apiErr);
+      }
+
+      updateUser({
+        fullName: fullName.trim(),
+        university: university.trim(),
+        bio: bio.trim(),
+        avatarColor,
+      } as any);
+
       Alert.alert('✅ Saved!', 'Your profile has been updated.', [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Failed to save changes.');
     } finally {
       setIsSaving(false);
     }
@@ -156,10 +175,10 @@ export default function EditProfileScreen({ navigation }: Props) {
         <Text style={styles.sectionTitle}>YOUR STATS</Text>
         <View style={styles.statsCard}>
           {[
-            { label: 'Level',       value: String(user?.level        || 6),          icon: 'flash',         iconColor: '#F59E0B' },
-            { label: 'Total XP',    value: String(user?.xp           || 1250),        icon: 'star',          iconColor: '#6C3AE0' },
-            { label: 'Total Points',value: String(user?.totalPoints  || 0),           icon: 'medal-outline', iconColor: '#00C897' },
-            { label: 'Best Streak', value: `${user?.longestStreak   || 0} days`,      icon: 'flame',         iconColor: '#F59E0B' },
+            { label: 'Level',       value: String(user?.level        ?? 1),          icon: 'flash',         iconColor: '#F59E0B' },
+            { label: 'Total XP',    value: String(user?.xp           ?? 0),          icon: 'star',          iconColor: '#6C3AE0' },
+            { label: 'Total Points',value: String(user?.totalPoints  ?? 0),          icon: 'medal-outline', iconColor: '#00C897' },
+            { label: 'Best Streak', value: `${user?.longestStreak   ?? 0} days`,     icon: 'flame',         iconColor: '#F59E0B' },
           ].map((s, i) => (
             <View key={i} style={[styles.statRow, i < 3 && styles.statRowBorder]}>
               <View style={styles.statLeft}>

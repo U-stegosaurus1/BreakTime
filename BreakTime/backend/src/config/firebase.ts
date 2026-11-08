@@ -1,34 +1,73 @@
 import admin from 'firebase-admin';
+import path from 'path';
+import fs from 'fs';
 
-// Initialize Firebase Admin with service account credentials from environment variables
-// Note: In a production environment, it's safer to use a service account JSON file
-// For this template, you must set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY in .env
+// Initialize Firebase Admin with a local service-account file or environment credentials.
 
-export function initFirebaseAdmin() {
-  if (admin.apps.length === 0) {
-    try {
-      const projectId = process.env.FIREBASE_PROJECT_ID;
-      const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-      const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+export function initFirebaseAdmin(): boolean {
+  if (admin.apps.length > 0) return true;
 
-      if (!projectId || !clientEmail || !privateKey) {
-        console.warn('⚠️ Firebase Admin missing credentials in .env! Firebase Auth will not work properly.');
-        return;
+  try {
+    const projectId = process.env.FIREBASE_PROJECT_ID || 'breaktime-5776f';
+
+    let credential: admin.credential.Credential | null = null;
+    const possiblePaths = [
+      path.resolve(__dirname, '../../firebase-service-account.json'),
+      path.resolve(__dirname, '../../../firebase-service-account.json'),
+      path.resolve(process.cwd(), 'firebase-service-account.json'),
+      path.resolve(process.cwd(), 'backend/firebase-service-account.json'),
+    ];
+
+    const localSaPath = possiblePaths.find((p) => fs.existsSync(p));
+
+    if (localSaPath) {
+      try {
+        const sa = JSON.parse(fs.readFileSync(localSaPath, 'utf8'));
+        if (sa.project_id && sa.private_key && sa.client_email) {
+          credential = admin.credential.cert(sa);
+        }
+      } catch (e) {
+        console.warn('Could not parse local firebase-service-account.json:', e);
       }
-
-      admin.initializeApp({
-        credential: admin.credential.cert({
-          projectId,
-          clientEmail,
-          privateKey,
-        }),
-      });
-      console.log('🔥 Firebase Admin Initialized Successfully');
-    } catch (error) {
-      console.error('❌ Firebase Admin Initialization Error:', error);
     }
+
+    if (!credential) {
+      if (process.env.GOOGLE_APPLICATION_CREDENTIALS && fs.existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)) {
+        credential = admin.credential.applicationDefault();
+      } else {
+        const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+        const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+
+        if (!clientEmail || !privateKey || clientEmail.includes('YOUR_') || privateKey.includes('YOUR_')) {
+          console.warn('No valid Firebase credentials found in environment or local file.');
+          return false;
+        }
+
+        credential = admin.credential.cert({ projectId, clientEmail, privateKey });
+      }
+    }
+
+    admin.initializeApp({
+      credential,
+      projectId,
+    });
+    console.log('🔥 Firebase Admin Initialized Successfully');
+    return true;
+  } catch (error) {
+    console.error('❌ Firebase Admin Initialization Error:', error);
+    return false;
   }
 }
 
 export const firebaseAdmin = admin;
-export const db = admin.firestore();
+export const db = new Proxy({} as ReturnType<typeof admin.firestore>, {
+  get(_target, property) {
+    if (admin.apps.length === 0 && !initFirebaseAdmin()) {
+      throw new Error('Firebase Admin must be configured before using Firestore.');
+    }
+
+    const firestore = admin.firestore();
+    const value = firestore[property as keyof typeof firestore];
+    return typeof value === 'function' ? value.bind(firestore) : value;
+  },
+});

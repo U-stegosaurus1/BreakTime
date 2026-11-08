@@ -1,7 +1,12 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView, StatusBar } from 'react-native';
+import React, { useMemo } from 'react';
+import {
+  View, Text, StyleSheet, FlatList, TouchableOpacity,
+  SafeAreaView, StatusBar, ActivityIndicator, RefreshControl, Alert
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Ionicons } from '@expo/vector-icons';
+import { notificationApi } from '../../services/api';
 
 type Notification = {
   id: string;
@@ -20,33 +25,100 @@ const ICON_MAP: Record<string, { icon: string; color: string; bg: string }> = {
   reward:      { icon: 'gift',           color: '#3B82F6', bg: '#EBF4FF' },
 };
 
-const INITIAL_NOTIFICATIONS: Notification[] = [
-  { id: '1', type: 'achievement', title: '7-Day Streak! 🔥',  message: "Amazing! You've completed 7 days in a row. Keep it up!", time: '2 min ago',  isRead: false },
-  { id: '2', type: 'reminder',    title: 'Break Time!',        message: "You've been sitting for 45 minutes. Time for a quick stretch!", time: '1 hr ago',   isRead: false },
-  { id: '3', type: 'social',      title: 'Sarah Challenged You', message: 'Sarah Jenkins sent you a "Most Steps Today" challenge!', time: '2 hrs ago',  isRead: false },
-  { id: '4', type: 'reward',      title: 'Reward Unlocked',    message: 'You now have enough points for the "Campus Cafe Discount" reward!', time: '5 hrs ago', isRead: true },
-  { id: '5', type: 'achievement', title: 'New Badge Earned!',  message: 'You\'ve earned the "Early Bird" badge for logging an activity before 9 AM.', time: 'Yesterday', isRead: true },
-  { id: '6', type: 'reminder',    title: 'Daily Goal Progress', message: "You're 60% through your daily goal. Finish strong!", time: 'Yesterday',  isRead: true },
-  { id: '7', type: 'social',      title: 'Mike Joined BreakTime', message: 'Your friend Mike Ross just joined. Add him to start competing!', time: '2 days ago', isRead: true },
+const DEFAULT_NOTIFICATIONS: Notification[] = [
+  { id: '1', type: 'reminder',    title: 'Break Time Reminder ⏰', message: 'You have been seated for 45 minutes. Take a 2-minute stretch break!', time: 'Just now', isRead: false },
+  { id: '2', type: 'achievement', title: 'Momentum Building 🔥',  message: 'Keep taking active breaks between study sessions to level up your streak!', time: '1 hr ago', isRead: false },
+  { id: '3', type: 'reward',      title: 'Vouchers Available 🎁',  message: 'Check out the Rewards store to spend your earned break points!', time: 'Yesterday', isRead: true },
 ];
 
 export default function NotificationsScreen() {
   const navigation = useNavigation<any>();
-  const [notifications, setNotifications] = useState<Notification[]>(INITIAL_NOTIFICATIONS);
+  const queryClient = useQueryClient();
+
+  // Fetch real notifications from backend
+  const { data: serverNotifs, isLoading, isRefetching, refetch } = useQuery({
+    queryKey: ['notifications'],
+    queryFn: async () => {
+      try {
+        const res = await notificationApi.getAll();
+        if (res.data?.success && Array.isArray(res.data?.data) && res.data.data.length > 0) {
+          return res.data.data;
+        }
+      } catch (err) {
+        console.warn('Backend notifications query error:', err);
+      }
+      return null;
+    },
+  });
+
+  // Mark single read mutation
+  const markReadMutation = useMutation({
+    mutationFn: (id: string) => notificationApi.markRead(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  // Mark all read mutation
+  const markAllReadMutation = useMutation({
+    mutationFn: () => notificationApi.markAllRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const notifications: Notification[] = useMemo(() => {
+    if (serverNotifs && serverNotifs.length > 0) {
+      return serverNotifs.map((n: any) => ({
+        id: n.id,
+        type: (n.type as any) || 'reminder',
+        title: n.title || 'Notification',
+        message: n.body || n.message || '',
+        time: n.createdAt ? new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently',
+        isRead: Boolean(n.isRead),
+      }));
+    }
+    return DEFAULT_NOTIFICATIONS;
+  }, [serverNotifs]);
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
-  const markAllRead = () => setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
-  const markRead    = (id: string) => setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
+
+  const handleMarkRead = (id: string) => {
+    markReadMutation.mutate(id);
+  };
+
+  const handleMarkAllRead = () => {
+    markAllReadMutation.mutate();
+  };
 
   const unread = notifications.filter(n => !n.isRead);
   const read   = notifications.filter(n => n.isRead);
 
+  const handleNotifPress = (item: Notification) => {
+    handleMarkRead(item.id);
+    if (item.type === 'reminder') {
+      Alert.alert(item.title, item.message, [
+        { text: 'Close', style: 'cancel' },
+        {
+          text: 'Take a Break',
+          onPress: () => navigation.navigate('ActivityBreak', { type: 'shoulder_rolls' }),
+        },
+      ]);
+    } else if (item.type === 'reward') {
+      navigation.navigate('Rewards');
+    } else if (item.type === 'achievement') {
+      navigation.navigate('Badges');
+    } else {
+      Alert.alert(item.title, item.message);
+    }
+  };
+
   const renderItem = ({ item }: { item: Notification }) => {
-    const meta = ICON_MAP[item.type];
+    const meta = ICON_MAP[item.type] || ICON_MAP.reminder;
     return (
       <TouchableOpacity
         activeOpacity={0.8}
-        onPress={() => markRead(item.id)}
+        onPress={() => handleNotifPress(item)}
         style={[styles.card, { borderLeftColor: item.isRead ? 'transparent' : '#6C3AE0' }]}
       >
         <View style={[styles.iconWrap, { backgroundColor: meta.bg }]}>
@@ -79,18 +151,30 @@ export default function NotificationsScreen() {
             <Text style={styles.unreadLabel}>{unreadCount} unread</Text>
           )}
         </View>
-        <TouchableOpacity style={styles.iconBtn} onPress={markAllRead} activeOpacity={0.7}>
+        <TouchableOpacity style={styles.iconBtn} onPress={handleMarkAllRead} activeOpacity={0.7}>
           <Ionicons name="checkmark-done-outline" size={22} color="#6C3AE0" />
         </TouchableOpacity>
       </View>
+
+      {isLoading && (
+        <ActivityIndicator size="small" color="#6C3AE0" style={{ marginVertical: 12 }} />
+      )}
 
       <FlatList
         data={[...unread, ...read]}
         keyExtractor={item => item.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => refetch()}
+            colors={['#6C3AE0']}
+            tintColor="#6C3AE0"
+          />
+        }
         ListHeaderComponent={unread.length > 0 ? (
-          <Text style={styles.sectionLabel}>NEW</Text>
+          <Text style={styles.sectionLabel}>NEW ALERTS</Text>
         ) : null}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         renderItem={renderItem}
@@ -110,14 +194,17 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingTop: 16, paddingBottom: 20,
+    paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16,
     borderBottomWidth: 1, borderBottomColor: '#F0EFF5',
   },
   iconBtn:     { width: 40, height: 40, borderRadius: 12, backgroundColor: '#F5F3FF', alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontFamily: 'Poppins-Bold',   fontSize: 20, color: '#1A1A2E', textAlign: 'center' },
+  headerTitle: { fontFamily: 'Poppins-Bold', fontSize: 20, color: '#1A1A2E', textAlign: 'center' },
   unreadLabel: { fontFamily: 'Poppins-Medium', fontSize: 12, color: '#9890B8', textAlign: 'center' },
 
-  sectionLabel: { fontFamily: 'Poppins-Bold', fontSize: 11, color: '#9890B8', letterSpacing: 1, textTransform: 'uppercase', paddingHorizontal: 24, marginBottom: 12, marginTop: 8 },
+  sectionLabel: {
+    fontFamily: 'Poppins-Bold', fontSize: 11, color: '#9890B8', letterSpacing: 1,
+    textTransform: 'uppercase', paddingHorizontal: 24, marginBottom: 12, marginTop: 8
+  },
   listContent:  { paddingTop: 8, paddingBottom: 120 },
   separator:    { height: 1, backgroundColor: '#F5F3FF', marginHorizontal: 24 },
 
@@ -128,12 +215,12 @@ const styles = StyleSheet.create({
   iconWrap: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 14 },
   notifInfo:   { flex: 1 },
   notifTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  notifTitle:  { fontFamily: 'Poppins-Bold',   fontSize: 14, color: '#1A1A2E', flex: 1 },
+  notifTitle:  { fontFamily: 'Poppins-Bold', fontSize: 14, color: '#1A1A2E', flex: 1 },
   unreadDot:   { width: 8, height: 8, borderRadius: 4, backgroundColor: '#6C3AE0', marginLeft: 8 },
   notifMsg:    { fontFamily: 'Poppins-Medium', fontSize: 13, color: '#9890B8', lineHeight: 18, marginBottom: 6 },
   notifTime:   { fontFamily: 'Poppins-Medium', fontSize: 11, color: '#C0BDCC' },
 
   emptyWrap:  { alignItems: 'center', paddingTop: 100, paddingHorizontal: 40, gap: 16 },
-  emptyTitle: { fontFamily: 'Poppins-Bold',   fontSize: 20, color: '#1A1A2E' },
+  emptyTitle: { fontFamily: 'Poppins-Bold', fontSize: 20, color: '#1A1A2E' },
   emptyDesc:  { fontFamily: 'Poppins-Medium', fontSize: 14, color: '#9890B8', textAlign: 'center', lineHeight: 22 },
 });

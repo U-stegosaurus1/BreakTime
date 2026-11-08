@@ -53,3 +53,28 @@ export const markAllRead = async (req: AuthRequest, res: Response, next: NextFun
     next(err);
   }
 };
+
+export const createNotification = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const { title, body, type, data } = req.body;
+    const userId = req.user!.userId;
+
+    const notifRef = await db.collection('notifications').add({
+      userId,
+      title: title || 'BreakTime Alert',
+      body: body || 'Time to stretch and move!',
+      type: type || 'sedentary_alert',
+      data: data || {},
+      isRead: false,
+      createdAt: new Date(),
+    });
+
+    res.status(201).json({
+      success: true,
+      data: { id: notifRef.id, message: 'Notification created' },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+

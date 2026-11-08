@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,8 +8,9 @@ import {
   SafeAreaView,
   Dimensions,
   StatusBar,
+  RefreshControl,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/authStore';
 import { useActivityStore } from '../../store/activityStore';
@@ -21,6 +22,8 @@ import {
   FireIcon,
   CoinIcon,
 } from '../../components/icons/ActivityIcons';
+import { EXERCISES } from '../../constants/exercises';
+import { sedentaryEngine, type SedentaryState } from '../../services/sedentaryEngine';
 
 const { width } = Dimensions.get('window');
 
@@ -72,43 +75,80 @@ const ring = StyleSheet.create({
 export default function HomeScreen() {
   const navigation = useNavigation<any>();
   const { user } = useAuthStore();
-  const { goals, todayStats, fetchDashboardData } = useActivityStore();
+  const { goals, todayStats, isLoading, fetchDashboardData } = useActivityStore();
+  const [refreshing, setRefreshing] = useState(false);
+  const [sedentaryState, setSedentaryState] = useState<SedentaryState>(() => sedentaryEngine.getState());
 
   useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
+    const unsubscribe = sedentaryEngine.subscribe((state) => {
+      setSedentaryState(state);
+    });
+    return unsubscribe;
+  }, []);
+
+  const sittingMin = Math.floor(sedentaryState.accumulatedSittingSeconds / 60);
+  const limitMin = sedentaryState.sedentaryLimitMinutes;
+  const remainingMin = Math.max(0, limitMin - sittingMin);
+  const sedentaryProgressPct = Math.min(100, Math.round((sittingMin / limitMin) * 100));
+
+  const isLimitReached = sedentaryState.status === 'limit_reached' || sittingMin >= limitMin;
+  const isMoving = sedentaryState.status === 'moving';
+  const isDeskInactive = sedentaryState.isStationaryOnSurface || sedentaryState.status === 'uncertain';
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchDashboardData();
+    }, [fetchDashboardData])
+  );
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchDashboardData();
+    setRefreshing(false);
+  };
 
   const firstName = user?.fullName?.split(' ')[0] || 'Alex';
 
-  const breaksGoal  = goals.find(g => g.type === 'breaks')?.targetValue         || 3;
-  const stepsGoal   = goals.find(g => g.type === 'steps')?.targetValue          || 3000;
-  const activeGoal  = goals.find(g => g.type === 'active_minutes')?.targetValue || 15;
+  const breaksGoal  = goals.find(g => g.type === 'breaks')?.targetValue         ?? 3;
+  const stepsGoal   = goals.find(g => g.type === 'steps')?.targetValue          ?? 3000;
+  const activeGoal  = goals.find(g => g.type === 'active_minutes')?.targetValue ?? 15;
 
-  const breaks  = todayStats.breaksTaken   || 0;
-  const steps   = todayStats.stepsWalked   || 1250;
-  const active  = todayStats.activeMinutes || 6;
-  const streak  = user?.currentStreak      || 7;
-  const points  = user?.totalPoints        || 850;
+  const breaks  = todayStats.breaksTaken   ?? 0;
+  const steps   = todayStats.stepsWalked   ?? 0;
+  const active  = todayStats.activeMinutes ?? 0;
+  const streak  = user?.currentStreak      ?? 0;
+  const points  = user?.totalPoints        ?? 0;
 
   const progressPct = useMemo(() => {
-    const bp = Math.min(breaks / breaksGoal, 1);
-    const sp = Math.min(steps  / stepsGoal,  1);
-    const ap = Math.min(active / activeGoal,  1);
-    return Math.round(((bp + sp + ap) / 3) * 100) || 40;
+    const bp = breaksGoal > 0 ? Math.min(breaks / breaksGoal, 1) : 0;
+    const sp = stepsGoal > 0 ? Math.min(steps  / stepsGoal,  1) : 0;
+    const ap = activeGoal > 0 ? Math.min(active / activeGoal,  1) : 0;
+    return Math.round(((bp + sp + ap) / 3) * 100);
   }, [breaks, steps, active, breaksGoal, stepsGoal, activeGoal]);
 
-  const nextActivities = [
-    { title: 'Stretch Break', duration: '5 min', icon: 'yoga'         as const, type: 'stretch', iconColor: '#6C3AE0' },
-    { title: 'Active Walk',   duration: '3 min', icon: 'shoe-sneaker' as const, type: 'steps',   iconColor: '#00C897' },
-    { title: 'Water Break',   duration: '1 min', icon: 'water'        as const, type: 'water',   iconColor: '#3B82F6' },
-  ];
-  const nextUp = nextActivities[breaks % nextActivities.length];
+  const nextExercise = EXERCISES[breaks % EXERCISES.length] || EXERCISES[0];
+  const nextUp = {
+    title: nextExercise.title,
+    duration: nextExercise.recommendedDuration || nextExercise.durationDisplay,
+    icon: (nextExercise.icon || 'yoga') as any,
+    type: nextExercise.id,
+    iconColor: nextExercise.color || '#6C3AE0',
+  };
+  const encouragement = points >= 1000
+    ? 'You are crushing your momentum. Keep the streak alive!'
+    : points >= 500
+      ? 'Nice work — a few more breaks will unlock your next badge.'
+      : 'Every small break counts. Keep moving for your next reward.';
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#6C3AE0']} tintColor="#6C3AE0" />}
+      >
 
         {/* ── GREETING ROW ── */}
         <View style={styles.greetingRow}>
@@ -126,6 +166,78 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* ── LIVE MONITORING INDICATOR CARD (Layer 1) ── */}
+        <View style={styles.monitorCard}>
+          <View style={styles.monitorHeader}>
+            <View style={styles.monitorStatusBadge}>
+              <View style={[styles.pulseDot, { backgroundColor: isLimitReached ? '#EF4444' : isMoving ? '#10B981' : '#6C3AE0' }]} />
+              <Text style={styles.monitorStatusText}>
+                {isLimitReached
+                  ? 'BREAK DUE NOW'
+                  : isMoving
+                  ? 'MOVEMENT DETECTED'
+                  : isDeskInactive
+                  ? 'LAPTOP / DESK INACTIVE'
+                  : 'SITTING MONITORED'}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={styles.limitPill} activeOpacity={0.7}>
+              <Ionicons name="timer-outline" size={13} color="#6C3AE0" />
+              <Text style={styles.limitPillText}>{limitMin}m limit</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.monitorBody}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.monitorTitle}>
+                {isLimitReached
+                  ? 'Time for a 2-min break! ⏰'
+                  : isMoving
+                  ? 'Great job keeping active! 🚶'
+                  : isDeskInactive
+                  ? 'Working at your desk'
+                  : 'Seated posture detected'}
+              </Text>
+              <Text style={styles.monitorSub}>
+                {isLimitReached
+                  ? 'Reached configured sitting limit'
+                  : isMoving
+                  ? 'Continuous movement resets your timer'
+                  : `${remainingMin} mins remaining until next break`}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[styles.monitorActionBtn, { backgroundColor: isLimitReached ? '#EF4444' : '#6C3AE0' }]}
+              onPress={() => navigation.navigate('ActivityBreak', { type: nextExercise.id })}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.monitorActionText}>{isLimitReached ? 'Take Break' : 'Quick Break'}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Progress bar toward sedentary limit */}
+          <View style={styles.monitorProgressBg}>
+            <View
+              style={[
+                styles.monitorProgressFill,
+                {
+                  width: `${sedentaryProgressPct}%`,
+                  backgroundColor: isLimitReached ? '#EF4444' : isMoving ? '#10B981' : '#6C3AE0',
+                },
+              ]}
+            />
+          </View>
+
+          <View style={styles.monitorFooter}>
+            <Text style={styles.monitorFootnote}>
+              {sittingMin}m of {limitMin}m sedentary
+            </Text>
+            <Text style={styles.monitorFootnote}>
+              10 Hz Live Sensor Analysis
+            </Text>
+          </View>
+        </View>
+
         {/* ── TODAY'S PROGRESS CARD ── */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
@@ -133,6 +245,10 @@ export default function HomeScreen() {
             <TouchableOpacity onPress={() => navigation.navigate('Stats')}>
               <Text style={styles.viewAllText}>View All</Text>
             </TouchableOpacity>
+          </View>
+
+          <View style={[styles.encouragementBox, { backgroundColor: '#F5F3FF' }]}>
+            <Text style={styles.encouragementText}>{encouragement}</Text>
           </View>
 
           <View style={styles.progressRow}>
@@ -195,7 +311,11 @@ export default function HomeScreen() {
 
         {/* ── NEXT UP ── */}
         <Text style={styles.sectionTitle}>Next Up</Text>
-        <View style={styles.card}>
+        <TouchableOpacity
+          style={styles.card}
+          activeOpacity={0.88}
+          onPress={() => navigation.navigate('ActivityBreak', { type: nextUp.type })}
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={styles.nextIcon}>
               <MaterialCommunityIcons name={nextUp.icon} size={26} color={nextUp.iconColor} />
@@ -206,15 +326,11 @@ export default function HomeScreen() {
               <Text style={styles.nextSub}>{nextUp.duration}</Text>
             </View>
 
-            <TouchableOpacity
-              style={styles.startBtn}
-              activeOpacity={0.85}
-              onPress={() => navigation.navigate('ActivityBreak', { type: nextUp.type })}
-            >
+            <View style={styles.startBtn}>
               <Text style={styles.startBtnText}>Start</Text>
-            </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        </TouchableOpacity>
 
         {/* ── QUICK ACTIONS ── */}
         <Text style={styles.sectionTitle}>Quick Actions</Text>
@@ -283,6 +399,18 @@ const styles = StyleSheet.create({
   cardHeader:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   cardTitle:   { fontFamily: 'Poppins-Bold',   fontSize: 16, color: '#1A1A2E' },
   viewAllText: { fontFamily: 'Poppins-Medium', fontSize: 13, color: '#6C3AE0' },
+  encouragementBox: {
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 14,
+  },
+  encouragementText: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 12,
+    color: '#3D3266',
+    lineHeight: 18,
+  },
 
   // Progress
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
@@ -339,4 +467,110 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   quickLabel:   { fontFamily: 'Poppins-Medium', fontSize: 12, color: '#1A1A2E' },
+
+  // Live Monitoring Indicator (Layer 1)
+  monitorCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 16,
+    borderWidth: 1.5,
+    borderColor: '#EAE6FF',
+    shadowColor: '#6C3AE0',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  monitorHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  monitorStatusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F5F3FF',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    gap: 6,
+  },
+  pulseDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  monitorStatusText: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 10,
+    color: '#6C3AE0',
+    letterSpacing: 0.5,
+  },
+  limitPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FAF9FF',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#EAE6FF',
+    gap: 4,
+  },
+  limitPillText: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 11,
+    color: '#6C3AE0',
+  },
+  monitorBody: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+    gap: 12,
+  },
+  monitorTitle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 15,
+    color: '#1A1A2E',
+    marginBottom: 2,
+  },
+  monitorSub: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12,
+    color: '#6B7280',
+  },
+  monitorActionBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  monitorActionText: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 12,
+    color: '#FFFFFF',
+  },
+  monitorProgressBg: {
+    height: 6,
+    backgroundColor: '#F3F4F6',
+    borderRadius: 3,
+    overflow: 'hidden',
+    marginBottom: 6,
+  },
+  monitorProgressFill: {
+    height: '100%',
+    borderRadius: 3,
+  },
+  monitorFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  monitorFootnote: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 10,
+    color: '#9CA3AF',
+  },
 });

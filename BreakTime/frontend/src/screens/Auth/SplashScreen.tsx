@@ -152,7 +152,7 @@ export default function SplashScreen() {
               transform: [{ translateY: slideAnim }],
             },
           ]}
-        >
+        > 
           {/* ── Logo Row: Crisp, sharp icon + typography ── */}
           <View style={[styles.logoContainer, isCompact && styles.logoContainerCompact]}>
             <View style={styles.logoRow}>

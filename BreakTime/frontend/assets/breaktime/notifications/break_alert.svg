@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EEF2FF"/><stop offset="1" stop-color="#F5F3FF"/></linearGradient></defs>
+<rect width="1000" height="600" rx="48" fill="url(#g)"/>
+<rect x="150" y="85" width="700" height="430" rx="38" fill="white" stroke="#E0E7FF" stroke-width="5"/>
+<circle cx="500" cy="175" r="52" fill="#FEF3C7"/><text x="500" y="202" text-anchor="middle" font-size="62">🔔</text>
+<text x="500" y="285" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">TIME FOR A BREAK</text>
+<text x="500" y="330" text-anchor="middle" font-size="24" fill="#5B5A73" font-family="Arial, sans-serif">You've been sedentary for 30 minutes.</text>
+<rect x="300" y="375" width="400" height="62" rx="31" fill="#6366F1"/>
+<text x="500" y="416" text-anchor="middle" font-size="24" font-weight="700" fill="white" font-family="Arial, sans-serif">TAKE BREAK</text>
+</svg>

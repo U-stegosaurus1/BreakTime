@@ -1,9 +1,12 @@
 import React from 'react';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Text, StyleSheet, View, Platform } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../theme/useTheme';
+
+export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 import { useAuthStore } from '../store/authStore';
 
@@ -83,11 +86,11 @@ function MainTabs() {
         tabBarStyle: styles.tabBar,
         tabBarIcon: ({ focused, color }) => {
           // Exact icons matching the design mockup
-          const iconMap: Record<string, string> = {
+          const iconMap: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> = {
             Home:        focused ? 'home'            : 'home-outline',
             Challenges:  focused ? 'trophy'          : 'trophy-outline',
             Play:        focused ? 'gamepad-variant' : 'gamepad-variant-outline',
-            Leaderboard: focused ? 'podium'          : 'podium',
+            Leaderboard: focused ? 'podium-gold'     : 'podium',
             Profile:     focused ? 'account-circle'  : 'account-circle-outline',
           };
 
@@ -98,12 +101,17 @@ function MainTabs() {
                 styles.playTabIcon,
                 { backgroundColor: focused ? '#6C3AE0' : '#EAE6FF' }
               ]}>
-                
+                <MaterialCommunityIcons
+                  name={focused ? 'gamepad-variant' : 'gamepad-variant-outline'}
+                  size={28}
+                  color={focused ? '#FFFFFF' : '#6C3AE0'}
+                />
               </View>
             );
           }
 
-          return ;
+          const iconName = iconMap[route.name] || 'circle';
+          return <MaterialCommunityIcons name={iconName} size={24} color={color} />;
         },
       })}
     >
@@ -137,7 +145,7 @@ export default function AppNavigator() {
   };
 
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer ref={navigationRef} theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'fade' }}>
         {!isAuthenticated ? (
           <>

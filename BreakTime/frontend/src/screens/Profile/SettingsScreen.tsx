@@ -6,8 +6,10 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { settingsApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import { sedentaryEngine } from '../../services/sedentaryEngine';
 
 type Props = { navigation: NativeStackNavigationProp<any> };
 
@@ -20,6 +22,8 @@ export default function SettingsScreen({ navigation }: Props) {
     dailyChallengeReminder: true,
     soundEnabled:           true,
     vibrationEnabled:       true,
+    breakReminders:         true,
+    breakReminderInterval:  30,
   };
 
   const { data: settings = defaultSettings, isLoading } = useQuery({
@@ -74,6 +78,61 @@ export default function SettingsScreen({ navigation }: Props) {
             <ActionRow icon="person-circle-outline" title="Edit Profile"      onPress={() => navigation.navigate('EditProfile')} />
             <View style={styles.divider} />
             <ActionRow icon="lock-closed-outline"   title="Change Password"   onPress={() => handleNotImplemented('Change Password')} />
+          </View>
+        </View>
+
+        {/* Sedentary Limits & Breaks */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Sedentary &amp; Break Limits</Text>
+          <View style={styles.card}>
+            <SettingRow
+              iconName="timer-outline"
+              title="Sedentary Break Alerts"
+              desc="Alert me when prolonged sitting is detected"
+              value={settings.breakReminders ?? true}
+              disabled={!settings.notificationsEnabled}
+              onToggle={() => toggleVal('breakReminders', settings.breakReminders ?? true)}
+            />
+            <View style={styles.divider} />
+            <View style={styles.limitContainer}>
+              <View style={styles.limitHeader}>
+                <Ionicons name="hourglass-outline" size={20} color="#6C3AE0" style={{ marginRight: 10 }} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.rowTitle}>Max Sitting Duration</Text>
+                  <Text style={styles.rowDesc}>Prompt a break after this continuous sedentary limit</Text>
+                </View>
+              </View>
+
+              <View style={styles.limitPillsRow}>
+                {[20, 30, 45, 60].map((mins) => {
+                  const currentMins = settings.breakReminderInterval || 30;
+                  const isSelected = currentMins === mins;
+                  return (
+                    <TouchableOpacity
+                      key={mins}
+                      activeOpacity={0.8}
+                      onPress={async () => {
+                        updateSettings({ breakReminderInterval: mins });
+                        await sedentaryEngine.setSedentaryLimit(mins);
+                      }}
+                      style={[
+                        styles.limitPill,
+                        isSelected && styles.limitPillActive,
+                      ]}
+                    >
+                      <Text style={[styles.limitPillText, isSelected && styles.limitPillTextActive]}>
+                        {mins} min
+                      </Text>
+                      {mins === 30 && (
+                        <Text style={[styles.recommendedTag, isSelected && styles.recommendedTagActive]}>
+                          Rec
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
           </View>
         </View>
 
@@ -219,6 +278,43 @@ const styles = StyleSheet.create({
 
   actionRow:   { flexDirection: 'row', alignItems: 'center', paddingVertical: 16 },
   actionTitle: { fontFamily: 'Poppins-Medium', fontSize: 15, color: '#1A1A2E' },
+
+  limitContainer: { paddingVertical: 14 },
+  limitHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
+  limitPillsRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
+  limitPill: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    backgroundColor: '#F7F6FC',
+    borderWidth: 1.5,
+    borderColor: '#EAE6F5',
+  },
+  limitPillActive: {
+    backgroundColor: '#6C3AE0',
+    borderColor: '#6C3AE0',
+  },
+  limitPillText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 13,
+    color: '#55516B',
+  },
+  limitPillTextActive: {
+    color: '#FFFFFF',
+    fontFamily: 'Poppins-Bold',
+  },
+  recommendedTag: {
+    fontSize: 8,
+    fontFamily: 'Poppins-Bold',
+    textTransform: 'uppercase',
+    color: '#8B5CF6',
+    marginTop: 1,
+  },
+  recommendedTagActive: {
+    color: '#FFFFFF',
+  },
 
   version: { textAlign: 'center', fontFamily: 'Poppins-Regular', fontSize: 11, color: '#9890B8', marginTop: 12, marginBottom: 24 },
 });

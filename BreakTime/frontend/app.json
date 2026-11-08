@@ -6,25 +6,36 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F7F7FA"
-    },
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.breaktime.app"
+      "bundleIdentifier": "com.breaktime.app",
+      "infoPlist": {
+        "NSMotionUsageDescription": "BreakTime uses motion sensors to detect sedentary sitting periods and prompt healthy movement breaks."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
-      "package": "com.breaktime.app"
+      "package": "com.breaktime",
+      "permissions": [
+        "NOTIFICATIONS",
+        "VIBRATE",
+        "ACTIVITY_RECOGNITION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.462203715552-l8d631ao5tdfpa3gul9pi3eucqub3bhs"
+        }
+      ]
+    ]
   }
 }

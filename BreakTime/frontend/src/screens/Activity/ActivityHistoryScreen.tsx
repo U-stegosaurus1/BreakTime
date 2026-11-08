@@ -8,6 +8,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BorderRadius, Shadow } from '../../theme';
 import { useTheme } from '../../theme/useTheme';
 import { activityApi } from '../../services/api';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 type Props = { navigation: NativeStackNavigationProp<any> };
 
@@ -25,9 +26,12 @@ export default function ActivityHistoryScreen({ navigation }: Props) {
     active_minutes: { icon: 'lightning-bolt', title: 'Active Time', color: '#EF4444', bgColor: isDarkMode ? '#2D1010' : '#FEE2E2' },
   };
 
-  const { data: logs = [], isLoading } = useQuery({
+  const { data: logs = [], isLoading, refetch } = useQuery({
     queryKey: ['activityHistory'],
-    queryFn: () => activityApi.getHistory(14).then(r => r.data.data).catch(() => []),
+    queryFn: async () => {
+      const response = await activityApi.getHistory(14);
+      return Array.isArray(response.data?.data) ? response.data.data : [];
+    },
   });
 
   const groupLogsByDate = (logsList: any[]) => {
@@ -53,15 +57,7 @@ export default function ActivityHistoryScreen({ navigation }: Props) {
     return d.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   };
 
-  // Use mock data if API returns empty
-  const mockLogs = [
-    { id: '1', activityType: 'STRETCH', value: 5, unit: 'min', loggedAt: new Date().toISOString(), pointsEarned: 25 },
-    { id: '2', activityType: 'WATER', value: 500, unit: 'ml', loggedAt: new Date(Date.now() - 3600000).toISOString(), pointsEarned: 10 },
-    { id: '3', activityType: 'STAIRS', value: 3, unit: 'flights', loggedAt: new Date(Date.now() - 86400000).toISOString(), pointsEarned: 20 },
-    { id: '4', activityType: 'STRETCH', value: 5, unit: 'min', loggedAt: new Date(Date.now() - 86400000 - 3600000).toISOString(), pointsEarned: 25 },
-  ];
-
-  const grouped = groupLogsByDate(logs.length ? logs : mockLogs);
+  const grouped = groupLogsByDate(logs);
 
   if (isLoading) {
     return (
@@ -78,7 +74,7 @@ export default function ActivityHistoryScreen({ navigation }: Props) {
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          
+          <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Activity History</Text>
         <View style={{ width: 40 }} />
@@ -91,16 +87,16 @@ export default function ActivityHistoryScreen({ navigation }: Props) {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
-            
+            <MaterialCommunityIcons name="history" size={64} color={isDarkMode ? '#6C3AE0' : '#D8D3F0'} />
             <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No activities logged yet</Text>
             <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>
               Get moving and start logging your progress to earn points and badges!
             </Text>
             <TouchableOpacity
               style={[styles.emptyBtn, { backgroundColor: colors.primary }]}
-              onPress={() => navigation.goBack()}
+              onPress={() => refetch()}
             >
-              <Text style={styles.emptyBtnText}>Back to Dashboard</Text>
+              <Text style={styles.emptyBtnText}>Refresh</Text>
             </TouchableOpacity>
           </View>
         }
@@ -122,10 +118,12 @@ export default function ActivityHistoryScreen({ navigation }: Props) {
                     ]}
                   >
                     <View style={[styles.iconWrap, { backgroundColor: meta.bgColor }]}>
-                      
+                      <MaterialCommunityIcons name={meta.icon as any} size={22} color={meta.color} />
                     </View>
                     <View style={styles.logInfo}>
-                      <Text style={[styles.logTitle, { color: colors.textPrimary }]}>{meta.title}</Text>
+                      <Text style={[styles.logTitle, { color: colors.textPrimary }]}>
+                        {log.notes || meta.title}
+                      </Text>
                       <Text style={[styles.logSub, { color: colors.textSecondary }]}>
                         {log.value} {log.unit}{time ? ` · ${time}` : ''}
                       </Text>

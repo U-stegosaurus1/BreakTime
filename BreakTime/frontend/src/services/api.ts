@@ -37,8 +37,8 @@ export default api;
 
 // Auth routes for backend interaction
 export const authApi = {
-  // Sync the newly created Firebase user with our Postgres database
-  register: (data: { email: string; fullName: string; university?: string }) =>
+  // Sync the newly created Firebase user with our backend database
+  register: (data: { email: string; fullName: string; university?: string; firebaseUid?: string }) =>
     api.post('/auth/register', data),
   // Optionally, if the backend needs to know when a login happens
   login: () => api.post('/auth/login'),
@@ -50,6 +50,7 @@ export const authApi = {
 export const userApi = {
   getProfile: () => api.get('/users/profile'),
   updateProfile: (data: object) => api.put('/users/profile', data),
+  deleteAccount: () => api.delete('/users/account'),
 };
 
 // Activities
@@ -58,7 +59,8 @@ export const activityApi = {
     api.post('/activities', data),
   getHistory: (days?: number) => api.get(`/activities/history?days=${days || 7}`),
   getToday: () => api.get('/activities/today'),
-  getStats: (period: 'day' | 'week' | 'month' = 'week') => api.get(`/activities/stats?period=${period}`),
+  // Calls GET /api/activities/stats (was missing from backend — now fixed)
+  getStats: (period: 'day' | 'week' | 'month' | 'year' = 'week') => api.get(`/activities/stats?period=${period}`),
 };
 
 // Challenges
@@ -85,7 +87,7 @@ export const badgeApi = {
 
 // Stats
 export const statsApi = {
-  get: (period: 'week' | 'month' | 'year' = 'week') =>
+  get: (period: 'day' | 'week' | 'month' | 'year' = 'week') =>
     api.get(`/stats?period=${period}`),
 };
 
@@ -93,6 +95,8 @@ export const statsApi = {
 export const notificationApi = {
   get: () => api.get('/notifications'),
   getAll: () => api.get('/notifications'),
+  create: (data: { title: string; body: string; type?: string; data?: object }) =>
+    api.post('/notifications', data),
   markRead: (id: string) => api.put(`/notifications/${id}/read`),
   markAllRead: () => api.put('/notifications/read-all'),
 };
@@ -111,13 +115,16 @@ export const goalApi = {
 export const rewardApi = {
   getAll: () => api.get('/rewards'),
   redeem: (rewardId: string) => api.post('/rewards/redeem', { rewardId }),
+  getHistory: () => api.get('/rewards/history'),
 };
 
 // Friends
 export const friendApi = {
   getAll: () => api.get('/friends'),
+  getPending: () => api.get('/friends/pending'),
   sendRequest: (email: string) => api.post('/friends/request', { email }),
   accept: (id: string) => api.put(`/friends/${id}/accept`),
+  decline: (id: string) => api.put(`/friends/${id}/decline`),
 };
 
 // Settings

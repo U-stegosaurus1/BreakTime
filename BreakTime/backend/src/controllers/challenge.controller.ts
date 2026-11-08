@@ -13,7 +13,31 @@ export const getChallenges = async (req: AuthRequest, res: Response, next: NextF
       .where('isActive', '==', true)
       .get();
       
-    const challenges = challengesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    let challenges = challengesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+    if (challenges.length === 0) {
+      const defaults = [
+        { title: 'Complete 3 Activity Breaks', description: 'Take 3 breaks today', type: 'daily', category: 'breaks', targetValue: 3, unit: 'break', points: 30, isActive: true },
+        { title: 'Walk 2,000 Steps', description: 'Walk at least 2,000 steps', type: 'daily', category: 'steps', targetValue: 2000, unit: 'steps', points: 20, isActive: true },
+        { title: 'Stretch for 5 Minutes', description: 'Take a stretching session', type: 'daily', category: 'stretch', targetValue: 5, unit: 'min', points: 15, isActive: true },
+        { title: 'Walk 15,000 Steps', description: 'Walk 15,000 steps this week', type: 'weekly', category: 'steps', targetValue: 15000, unit: 'steps', points: 50, isActive: true },
+        { title: 'Complete 15 Breaks', description: 'Take 15 breaks this week', type: 'weekly', category: 'breaks', targetValue: 15, unit: 'break', points: 60, isActive: true },
+        { title: 'Drink 14 Glasses of Water', description: 'Stay hydrated this week', type: 'weekly', category: 'water', targetValue: 14, unit: 'ml', points: 40, isActive: true },
+      ];
+
+      const batch = db.batch();
+      for (const def of defaults) {
+        const ref = db.collection('challenges').doc();
+        batch.set(ref, { ...def, createdAt: new Date() });
+      }
+      await batch.commit();
+
+      const freshSnapshot = await db.collection('challenges')
+        .where('type', '==', String(type))
+        .where('isActive', '==', true)
+        .get();
+      challenges = freshSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    }
 
     const now = new Date();
     // Get today's start for daily, week start for weekly

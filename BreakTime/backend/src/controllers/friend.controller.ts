@@ -91,3 +91,62 @@ export const acceptFriendRequest = async (req: AuthRequest, res: Response, next:
     next(err);
   }
 };
+
+export const declineFriendRequest = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const docRef = db.collection('friendships').doc(id);
+    const doc = await docRef.get();
+    
+    if (doc.exists && doc.data()!.receiverId === req.user!.userId) {
+      await docRef.delete();
+    }
+    
+    res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * GET /api/friends/pending
+ * Returns all incoming pending friend requests for the current user,
+ * enriched with the sender's profile data.
+ */
+export const getPendingRequests = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = req.user!.userId;
+
+    const pendingSnapshot = await db.collection('friendships')
+      .where('receiverId', '==', userId)
+      .where('status', '==', 'pending')
+      .orderBy('createdAt', 'desc')
+      .get();
+
+    const requests = await Promise.all(
+      pendingSnapshot.docs.map(async (doc) => {
+        const data = doc.data();
+        const senderDoc = await db.collection('users').doc(data.senderId).get();
+        const sender = senderDoc.exists
+          ? {
+              id: senderDoc.id,
+              fullName: senderDoc.data()!.fullName,
+              avatarUrl: senderDoc.data()!.avatarUrl,
+              university: senderDoc.data()!.university,
+              level: senderDoc.data()!.level,
+            }
+          : null;
+        return {
+          id: doc.id,
+          senderId: data.senderId,
+          createdAt: data.createdAt,
+          sender,
+        };
+      })
+    );
+
+    res.json({ success: true, data: requests });
+  } catch (err) {
+    next(err);
+  }
+};
