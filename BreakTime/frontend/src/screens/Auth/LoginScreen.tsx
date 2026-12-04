@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -12,25 +12,33 @@ import {
   Alert,
   ScrollView,
   ActivityIndicator,
-  Animated,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/authStore';
 import { useTheme } from '../../theme/useTheme';
 import BreakTimeLogo from '../../components/branding/BreakTimeLogo';
 
 export default function LoginScreen() {
   const navigation = useNavigation<any>();
-  const { colors, isDarkMode } = useTheme();
+  const { isDarkMode } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
 
-  const { login, googleLogin, demoLogin } = useAuthStore();
+  const { login, googleLogin } = useAuthStore();
+
+  const bg = isDarkMode ? '#0F0D17' : '#F4F3FF';
+  const cardBg = isDarkMode ? '#1A1726' : '#FFFFFF';
+  const cardBorder = isDarkMode ? '#2D2842' : '#E8E4F8';
+  const inputBg = isDarkMode ? '#13101D' : '#F8F7FD';
+  const inputBorder = isDarkMode ? '#2D2842' : '#E4E0F5';
+  const textPrimary = isDarkMode ? '#F3F0FF' : '#1A1A2E';
+  const textSecondary = isDarkMode ? '#9E96BE' : '#736B91';
+  const labelColor = isDarkMode ? '#D4CEEE' : '#3F385C';
 
   const getFriendlyErrorMessage = (e: any): string => {
     const code = e?.code || '';
@@ -68,24 +76,20 @@ export default function LoginScreen() {
     }
   }
 
-  return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: isDarkMode ? '#0F0D17' : '#F6F5FC' }]}>
-      <StatusBar
-        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
-        backgroundColor={isDarkMode ? '#0F0D17' : '#F6F5FC'}
-      />
+  async function handleGoogleLogin() {
+    setIsLoading(true);
+    try {
+      await googleLogin();
+    } catch (e: any) {
+      Alert.alert('Google Sign-In Failed', getFriendlyErrorMessage(e));
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
-      {/* Decorative ambient background glows */}
-      <View style={styles.ambientTopGlow} pointerEvents="none">
-        <LinearGradient
-          colors={
-            isDarkMode
-              ? ['rgba(108, 58, 224, 0.28)', 'rgba(108, 58, 224, 0.05)', 'transparent']
-              : ['rgba(108, 58, 224, 0.16)', 'rgba(139, 92, 246, 0.06)', 'transparent']
-          }
-          style={StyleSheet.absoluteFill}
-        />
-      </View>
+  return (
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: bg }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={bg} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -96,252 +100,162 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* ── BRAND LOGO & WELCOME HEADER ── */}
+          {/* Brand Header */}
           <View style={styles.headerArea}>
-            <View style={[styles.logoBadgeContainer, { backgroundColor: isDarkMode ? '#1E1B2E' : '#FFFFFF' }]}>
-              <BreakTimeLogo size={32} />
-            </View>
-
-            <Text style={[styles.title, { color: isDarkMode ? '#F0EDFF' : '#6C3AE0' }]}>
-              Welcome Back!
-            </Text>
-            <Text style={[styles.subtitle, { color: isDarkMode ? '#9890B8' : '#9890B8' }]}>
-              Login to continue your journey
+            <BreakTimeLogo size={54} />
+            <Text style={[styles.title, { color: textPrimary }]}>Welcome Back</Text>
+            <Text style={[styles.subtitle, { color: textSecondary }]}>
+              Sign in to continue your active break streak
             </Text>
           </View>
 
-          {/* ── SEGMENTED AUTH SWITCHER ── */}
-          <View style={[styles.tabSwitcher, { backgroundColor: isDarkMode ? '#1E1B2E' : '#EAE6F7' }]}>
-            <TouchableOpacity style={styles.tabActive} activeOpacity={0.9}>
-              <Text style={styles.tabActiveText}>Sign In</Text>
-            </TouchableOpacity>
+          {/* Segmented Switcher */}
+          <View style={[styles.tabBar, { backgroundColor: isDarkMode ? '#1A1726' : '#E9E6F8', borderColor: cardBorder }]}>
+            <View style={[styles.tabActive, { backgroundColor: isDarkMode ? '#6C3AE0' : '#FFFFFF' }]}>
+              <Text style={[styles.tabActiveText, { color: isDarkMode ? '#FFFFFF' : '#6C3AE0' }]}>Sign In</Text>
+            </View>
             <TouchableOpacity
               style={styles.tabInactive}
-              activeOpacity={0.8}
-              onPress={() => navigation.navigate('Register')}
+              onPress={() => navigation.replace('Register')}
+              activeOpacity={0.75}
             >
-              <Text style={[styles.tabInactiveText, { color: isDarkMode ? '#A59FC2' : '#736B91' }]}>
-                Create Account
-              </Text>
+              <Text style={[styles.tabInactiveText, { color: textSecondary }]}>Create Account</Text>
             </TouchableOpacity>
           </View>
 
-          {/* ── CARD FORM ── */}
-          <View
-            style={[
-              styles.card,
-              {
-                backgroundColor: isDarkMode ? '#171424' : '#FFFFFF',
-                borderColor: isDarkMode ? '#2D2746' : '#ECE8F8',
-              },
-            ]}
-          >
-            {/* Email Field */}
-            <View style={styles.fieldWrapper}>
-              <Text style={[styles.inputLabel, { color: isDarkMode ? '#D4CEEE' : '#494268' }]}>
-                Email Address
-              </Text>
+          {/* Solid Form Card */}
+          <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+            {/* Email */}
+            <View style={styles.fieldGroup}>
+              <Text style={[styles.inputLabel, { color: labelColor }]}>Email Address</Text>
               <View
                 style={[
-                  styles.inputRow,
+                  styles.inputWrap,
                   {
-                    backgroundColor: isDarkMode ? '#211D33' : '#F9F8FE',
-                    borderColor:
-                      focusedField === 'email'
-                        ? '#6C3AE0'
-                        : isDarkMode
-                        ? '#2F294C'
-                        : '#E4DFFA',
+                    backgroundColor: inputBg,
+                    borderColor: focusedField === 'email' ? '#6C3AE0' : inputBorder,
                   },
                 ]}
               >
                 <Ionicons
                   name="mail-outline"
-                  size={20}
-                  color={focusedField === 'email' ? '#6C3AE0' : '#9890B8'}
-                  style={styles.inputIcon}
+                  size={18}
+                  color={focusedField === 'email' ? '#6C3AE0' : textSecondary}
                 />
                 <TextInput
-                  style={[styles.input, { color: isDarkMode ? '#F0EDFF' : '#1A1A2E' }]}
-                  placeholder="name@example.com"
-                  placeholderTextColor={isDarkMode ? '#6C658E' : '#B8B2D1'}
+                  style={[styles.input, { color: textPrimary }]}
+                  placeholder="you@campus.edu"
+                  placeholderTextColor={isDarkMode ? '#5B5478' : '#A9A2C4'}
                   value={email}
                   onChangeText={setEmail}
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  returnKeyType="next"
                   onFocus={() => setFocusedField('email')}
                   onBlur={() => setFocusedField(null)}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
                 />
-                {email.length > 0 && (
-                  <TouchableOpacity onPress={() => setEmail('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                    <Ionicons name="close-circle" size={18} color="#9890B8" />
-                  </TouchableOpacity>
-                )}
               </View>
             </View>
 
-            {/* Password Field */}
-            <View style={styles.fieldWrapper}>
+            {/* Password */}
+            <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
-                <Text style={[styles.inputLabel, { color: isDarkMode ? '#D4CEEE' : '#494268' }]}>
-                  Password
-                </Text>
-                <TouchableOpacity
-                  onPress={() => navigation.navigate('ForgotPassword')}
-                  activeOpacity={0.7}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                >
+                <Text style={[styles.inputLabel, { color: labelColor }]}>Password</Text>
+                <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} activeOpacity={0.7}>
                   <Text style={styles.forgotInlineText}>Forgot?</Text>
                 </TouchableOpacity>
               </View>
               <View
                 style={[
-                  styles.inputRow,
+                  styles.inputWrap,
                   {
-                    backgroundColor: isDarkMode ? '#211D33' : '#F9F8FE',
-                    borderColor:
-                      focusedField === 'password'
-                        ? '#6C3AE0'
-                        : isDarkMode
-                        ? '#2F294C'
-                        : '#E4DFFA',
+                    backgroundColor: inputBg,
+                    borderColor: focusedField === 'password' ? '#6C3AE0' : inputBorder,
                   },
                 ]}
               >
                 <Ionicons
                   name="lock-closed-outline"
-                  size={20}
-                  color={focusedField === 'password' ? '#6C3AE0' : '#9890B8'}
-                  style={styles.inputIcon}
+                  size={18}
+                  color={focusedField === 'password' ? '#6C3AE0' : textSecondary}
                 />
                 <TextInput
-                  style={[styles.input, { color: isDarkMode ? '#F0EDFF' : '#1A1A2E' }]}
+                  style={[styles.input, { color: textPrimary }]}
                   placeholder="Enter your password"
-                  placeholderTextColor={isDarkMode ? '#6C658E' : '#B8B2D1'}
-                  secureTextEntry={!showPassword}
+                  placeholderTextColor={isDarkMode ? '#5B5478' : '#A9A2C4'}
                   value={password}
                   onChangeText={setPassword}
-                  returnKeyType="done"
-                  onSubmitEditing={handleLogin}
                   onFocus={() => setFocusedField('password')}
                   onBlur={() => setFocusedField(null)}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
                 />
-                <TouchableOpacity
-                  onPress={() => setShowPassword((v) => !v)}
-                  style={styles.eyeBtn}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                >
+                <TouchableOpacity onPress={() => setShowPassword(s => !s)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                   <Ionicons
-                    name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                    size={20}
-                    color="#9890B8"
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={19}
+                    color={textSecondary}
                   />
                 </TouchableOpacity>
               </View>
             </View>
 
-            {/* Primary Sign In Button */}
+            {/* Primary Sign In CTA */}
             <TouchableOpacity
-              activeOpacity={0.88}
               onPress={handleLogin}
               disabled={isLoading}
-              style={[styles.signInBtnContainer, isLoading && styles.btnDisabled]}
+              activeOpacity={0.85}
+              style={styles.primaryBtnWrap}
             >
               <LinearGradient
                 colors={['#6C3AE0', '#8B5CF6']}
                 start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.signInBtnGradient}
+                end={{ x: 1, y: 0 }}
+                style={styles.primaryBtn}
               >
                 {isLoading ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
+                  <ActivityIndicator color="#FFFFFF" />
                 ) : (
-                  <View style={styles.btnRow}>
-                    <Text style={styles.signInBtnText}>Sign In</Text>
-                    <Ionicons name="arrow-forward" size={18} color="#FFFFFF" style={{ marginLeft: 6 }} />
-                  </View>
+                  <Text style={styles.primaryBtnText}>Sign In</Text>
                 )}
               </LinearGradient>
             </TouchableOpacity>
-
-            {/* Instant Demo Login Button */}
-            <TouchableOpacity
-              style={[
-                styles.demoBtn,
-                {
-                  backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.18)' : '#F2EEFC',
-                  borderColor: isDarkMode ? 'rgba(108, 58, 224, 0.35)' : '#E3DAFA',
-                },
-              ]}
-              activeOpacity={0.8}
-              onPress={() => demoLogin()}
-            >
-              <View style={styles.demoIconPill}>
-                <Ionicons name="flash" size={14} color="#6C3AE0" />
-              </View>
-              <Text style={styles.demoBtnText}>Instant Demo Login (1-Tap)</Text>
-            </TouchableOpacity>
-
-            {/* Divider */}
-            <View style={styles.dividerRow}>
-              <View style={[styles.dividerLine, { backgroundColor: isDarkMode ? '#2D2746' : '#EDE8F8' }]} />
-              <Text style={[styles.dividerText, { color: isDarkMode ? '#8E86AB' : '#9B94B8' }]}>
-                or continue with
-              </Text>
-              <View style={[styles.dividerLine, { backgroundColor: isDarkMode ? '#2D2746' : '#EDE8F8' }]} />
-            </View>
-
-            {/* Social Logins */}
-            <View style={styles.socialRow}>
-              {/* Google */}
-              <TouchableOpacity
-                style={[
-                  styles.socialBtn,
-                  {
-                    backgroundColor: isDarkMode ? '#211D33' : '#FFFFFF',
-                    borderColor: isDarkMode ? '#332D52' : '#E8E3F8',
-                  },
-                ]}
-                activeOpacity={0.75}
-                onPress={() => googleLogin()}
-              >
-                <MaterialCommunityIcons name="google" size={22} color="#EA4335" />
-                <Text style={[styles.socialLabel, { color: isDarkMode ? '#E3DEF8' : '#2D264B' }]}>
-                  Google
-                </Text>
-              </TouchableOpacity>
-
-              {/* Apple */}
-              <TouchableOpacity
-                style={[
-                  styles.socialBtn,
-                  {
-                    backgroundColor: isDarkMode ? '#211D33' : '#FFFFFF',
-                    borderColor: isDarkMode ? '#332D52' : '#E8E3F8',
-                  },
-                ]}
-                activeOpacity={0.75}
-                onPress={() => Alert.alert('Apple Sign-In', 'Requires native iOS build.')}
-              >
-                <MaterialCommunityIcons
-                  name="apple"
-                  size={22}
-                  color={isDarkMode ? '#FFFFFF' : '#000000'}
-                />
-                <Text style={[styles.socialLabel, { color: isDarkMode ? '#E3DEF8' : '#2D264B' }]}>
-                  Apple
-                </Text>
-              </TouchableOpacity>
-            </View>
           </View>
 
-          {/* ── FOOTER SWITCH TO SIGN UP ── */}
-          <View style={styles.footer}>
-            <Text style={[styles.footerText, { color: isDarkMode ? '#9890B8' : '#736B91' }]}>
-              Don't have an account?{' '}
-            </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Register')} activeOpacity={0.7}>
+          {/* Divider */}
+          <View style={styles.dividerRow}>
+            <View style={[styles.dividerLine, { backgroundColor: cardBorder }]} />
+            <Text style={[styles.dividerText, { color: textSecondary }]}>or continue with</Text>
+            <View style={[styles.dividerLine, { backgroundColor: cardBorder }]} />
+          </View>
+
+          {/* Social Buttons */}
+          <View style={styles.socialRow}>
+            <TouchableOpacity
+              style={[styles.socialBtn, { backgroundColor: cardBg, borderColor: cardBorder }]}
+              onPress={handleGoogleLogin}
+              disabled={isLoading}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="logo-google" size={18} color="#EA4335" />
+              <Text style={[styles.socialLabel, { color: textPrimary }]}>Google</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.socialBtn, { backgroundColor: cardBg, borderColor: cardBorder }]}
+              onPress={() => Alert.alert('Apple Sign-In', 'Apple Sign-In is available on iOS devices.')}
+              disabled={isLoading}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="logo-apple" size={19} color={textPrimary} />
+              <Text style={[styles.socialLabel, { color: textPrimary }]}>Apple</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Footer */}
+          <View style={styles.footerRow}>
+            <Text style={[styles.footerText, { color: textSecondary }]}>New to BreakTime? </Text>
+            <TouchableOpacity onPress={() => navigation.replace('Register')} activeOpacity={0.7}>
               <Text style={styles.footerLink}>Create account</Text>
             </TouchableOpacity>
           </View>
@@ -352,119 +266,74 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-  },
-  kav: {
-    flex: 1,
-  },
-  ambientTopGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 320,
-  },
+  safeArea: { flex: 1 },
+  kav: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 22,
-    paddingTop: Platform.OS === 'ios' ? 16 : 24,
-    paddingBottom: 36,
+    paddingTop: 22,
+    paddingBottom: 32,
     justifyContent: 'center',
-    alignItems: 'center',
   },
-
-  // Header
   headerArea: {
     alignItems: 'center',
     marginBottom: 20,
-    maxWidth: 440,
-    width: '100%',
-    alignSelf: 'center',
-  },
-  logoBadgeContainer: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    marginBottom: 16,
-    shadowColor: '#6C3AE0',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 4,
   },
   title: {
     fontFamily: 'Poppins-Bold',
-    fontSize: 27,
-    letterSpacing: -0.4,
-    textAlign: 'center',
-    marginBottom: 4,
+    fontSize: 25,
+    marginTop: 10,
+    letterSpacing: -0.3,
   },
   subtitle: {
     fontFamily: 'Poppins-Regular',
-    fontSize: 13.5,
+    fontSize: 13,
+    marginTop: 3,
     textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: 16,
   },
-
-  // Segmented Pill
-  tabSwitcher: {
+  tabBar: {
     flexDirection: 'row',
     borderRadius: 14,
     padding: 4,
+    borderWidth: 1,
     marginBottom: 18,
-    maxWidth: 440,
-    width: '100%',
-    alignSelf: 'center',
   },
   tabActive: {
     flex: 1,
-    backgroundColor: '#6C3AE0',
-    borderRadius: 11,
-    paddingVertical: 9,
+    paddingVertical: 10,
+    borderRadius: 10,
     alignItems: 'center',
     shadowColor: '#6C3AE0',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
-    ...(Platform.OS === 'web' ? { cursor: 'pointer' as any } : {}),
-  },
-  tabActiveText: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 13.5,
-    color: '#FFFFFF',
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
   },
   tabInactive: {
     flex: 1,
-    borderRadius: 11,
-    paddingVertical: 9,
+    paddingVertical: 10,
     alignItems: 'center',
-    ...(Platform.OS === 'web' ? { cursor: 'pointer' as any } : {}),
+  },
+  tabActiveText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 13.5,
   },
   tabInactiveText: {
     fontFamily: 'Poppins-Medium',
     fontSize: 13.5,
   },
-
-  // Form Card
   card: {
-    maxWidth: 440,
-    width: '100%',
-    alignSelf: 'center',
-    borderRadius: 24,
-    padding: 22,
+    borderRadius: 22,
+    padding: 20,
     borderWidth: 1.5,
     shadowColor: '#1A1A2E',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.05,
-    shadowRadius: 20,
-    elevation: 5,
-    marginBottom: 20,
+    shadowOpacity: 0.06,
+    shadowRadius: 18,
+    elevation: 3,
   },
-  fieldWrapper: {
-    marginBottom: 16,
+  fieldGroup: {
+    marginBottom: 15,
   },
   labelRow: {
     flexDirection: 'row',
@@ -473,103 +342,55 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontFamily: 'Poppins-SemiBold',
-    fontSize: 13,
-    marginBottom: 7,
+    fontSize: 12.5,
+    marginBottom: 6,
   },
   forgotInlineText: {
     fontFamily: 'Poppins-SemiBold',
     fontSize: 12.5,
     color: '#6C3AE0',
-    marginBottom: 7,
+    marginBottom: 6,
   },
-  inputRow: {
+  inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.5,
     borderRadius: 14,
+    borderWidth: 1.5,
     paddingHorizontal: 14,
-    height: 52,
-  },
-  inputIcon: {
-    marginRight: 10,
+    height: 50,
+    gap: 10,
   },
   input: {
     flex: 1,
-    fontFamily: 'Poppins-Medium',
-    fontSize: 14.5,
-    ...(Platform.OS === 'web' ? { outlineStyle: 'none' as any } : {}),
+    fontFamily: 'Poppins-Regular',
+    fontSize: 14,
+    paddingVertical: 0,
   },
-  eyeBtn: {
-    padding: 4,
-  },
-
-  // Primary Sign In Button
-  signInBtnContainer: {
-    borderRadius: 14,
+  primaryBtnWrap: {
     marginTop: 6,
-    marginBottom: 12,
+    borderRadius: 14,
+    overflow: 'hidden',
     shadowColor: '#6C3AE0',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.28,
-    shadowRadius: 10,
-    elevation: 5,
+    shadowRadius: 12,
+    elevation: 4,
   },
-  btnDisabled: {
-    opacity: 0.7,
-  },
-  signInBtnGradient: {
+  primaryBtn: {
     height: 52,
-    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  btnRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signInBtnText: {
+  primaryBtnText: {
     fontFamily: 'Poppins-Bold',
     fontSize: 15.5,
     color: '#FFFFFF',
-    letterSpacing: 0.2,
   },
-
-  // Instant Demo
-  demoBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 14,
-    height: 48,
-    marginBottom: 20,
-  },
-  demoIconPill: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 8,
-    shadowColor: '#6C3AE0',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  demoBtnText: {
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 13,
-    color: '#6C3AE0',
-  },
-
-  // Divider
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 18,
+    marginVertical: 20,
+    gap: 12,
   },
   dividerLine: {
     flex: 1,
@@ -578,34 +399,29 @@ const styles = StyleSheet.create({
   dividerText: {
     fontFamily: 'Poppins-Medium',
     fontSize: 12,
-    paddingHorizontal: 12,
   },
-
-  // Social Row
   socialRow: {
     flexDirection: 'row',
     gap: 12,
   },
   socialBtn: {
     flex: 1,
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1.5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderRadius: 14,
-    height: 48,
     gap: 8,
   },
   socialLabel: {
     fontFamily: 'Poppins-SemiBold',
-    fontSize: 13,
+    fontSize: 13.5,
   },
-
-  // Footer
-  footer: {
+  footerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    alignItems: 'center',
+    marginTop: 22,
   },
   footerText: {
     fontFamily: 'Poppins-Regular',

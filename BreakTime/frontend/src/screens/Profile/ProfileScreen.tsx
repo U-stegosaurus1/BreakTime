@@ -20,6 +20,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuthStore } from '../../store/authStore';
+import { useTheme } from '../../theme/useTheme';
 import { userApi } from '../../services/api';
 
 const CONNECTED_APPS_KEY = '@breaktime_connected_apps';
@@ -28,6 +29,7 @@ export default function ProfileScreen() {
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
   const { user, updateUser, logout } = useAuthStore();
+  const { isDarkMode, toggleTheme, colors } = useTheme();
 
   // Modals state
   const [showConnectedApps, setShowConnectedApps] = useState(false);
@@ -85,7 +87,7 @@ export default function ProfileScreen() {
   const xpPct = Math.min(xp / xpGoal, 1);
   const points = liveUser?.totalPoints ?? 0;
   const streak = liveUser?.currentStreak ?? 0;
-  const university = liveUser?.university || 'University of Ghana';
+  const university = liveUser?.university || 'Accra Institute of Technology';
   const avatarColor = (liveUser as any)?.avatarColor || '#6C3AE0';
   const initial = firstName[0]?.toUpperCase() || 'A';
   const badgesEarned = liveUser?._count?.userBadges ?? 3;
@@ -119,7 +121,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
       <StatusBar barStyle="light-content" backgroundColor="#6C3AE0" />
 
       {/* ── PURPLE HERO HEADER (Matches 10_Profile.png) ── */}
@@ -347,6 +349,26 @@ export default function ProfileScreen() {
             onPress={() => navigation.navigate('EditProfile')}
           />
           <View style={styles.cardDivider} />
+          <View style={styles.menuRow}>
+            <View style={styles.menuLeft}>
+              <View style={[styles.menuIconBox, { backgroundColor: '#EDE9FE' }]}>
+                <Ionicons name={isDarkMode ? 'moon' : 'sunny-outline'} size={20} color="#6C3AE0" />
+              </View>
+              <View style={styles.menuTextBox}>
+                <Text style={styles.menuTitle}>Dark Mode</Text>
+                <Text style={styles.menuSubtitle}>
+                  {isDarkMode ? 'Dark theme enabled' : 'Light theme enabled'}
+                </Text>
+              </View>
+            </View>
+            <Switch
+              value={isDarkMode}
+              onValueChange={toggleTheme}
+              trackColor={{ false: '#D8D3F0', true: '#6C3AE0' }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+          <View style={styles.cardDivider} />
           <MenuRow
             icon="settings-outline"
             iconColor="#64748B"
@@ -454,7 +476,7 @@ export default function ProfileScreen() {
                 desc="Sync university library study & fitness gym sessions"
                 enabled={connectedApps.campusCard}
                 onToggle={() => toggleApp('campusCard')}
-                status="Connected (University of Ghana)"
+                status="Connected (Accra Institute of Technology)"
               />
 
               <View style={styles.privacyNote}>

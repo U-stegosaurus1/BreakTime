@@ -1,9 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#8B5CF6" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#8B5CF6" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">💆</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Neck Side Stretch</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="100%" stop-color="#EDE9FE"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <!-- Decorative circles -->
+  <circle cx="60" cy="60" r="30" fill="#8B5CF6" opacity="0.07"/>
+  <circle cx="340" cy="80" r="45" fill="#8B5CF6" opacity="0.05"/>
+  <circle cx="50" cy="340" r="20" fill="#8B5CF6" opacity="0.08"/>
+  <circle cx="350" cy="320" r="35" fill="#8B5CF6" opacity="0.06"/>
+  <circle cx="320" cy="180" r="12" fill="#8B5CF6" opacity="0.1"/>
+  <!-- Decorative dots -->
+  <circle cx="90" cy="120" r="4" fill="#8B5CF6" opacity="0.15"/>
+  <circle cx="310" cy="140" r="3" fill="#8B5CF6" opacity="0.12"/>
+  <circle cx="75" cy="260" r="5" fill="#8B5CF6" opacity="0.1"/>
+  <circle cx="330" cy="260" r="4" fill="#8B5CF6" opacity="0.14"/>
+  <!-- Ground shadow -->
+  <ellipse cx="200" cy="365" rx="70" ry="8" fill="#8B5CF6" opacity="0.1"/>
+  <!-- Figure -->
+  <!-- Legs -->
+  <path d="M185 295 L180 360" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M215 295 L220 360" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Feet -->
+  <ellipse cx="178" cy="364" rx="12" ry="5" fill="#6D28D9"/>
+  <ellipse cx="222" cy="364" rx="12" ry="5" fill="#6D28D9"/>
+  <!-- Torso -->
+  <path d="M200 175 Q200 190 195 220 Q190 260 185 295 L215 295 Q210 260 205 220 Q202 190 200 175" fill="url(#bodyGrad)" stroke="none"/>
+  <!-- Torso shape - broader shoulders -->
+  <path d="M160 185 Q165 175 200 170 Q235 175 240 185 L235 215 Q220 225 200 228 Q180 225 165 215 Z" fill="url(#bodyGrad)"/>
+  <!-- Neck -->
+  <rect x="192" y="130" width="16" height="42" rx="8" fill="url(#skinGrad)"/>
+  <!-- Head - tilted to the right -->
+  <g transform="translate(200, 108) rotate(25)">
+    <ellipse cx="0" cy="0" rx="28" ry="32" fill="url(#skinGrad)"/>
+    <!-- Hair -->
+    <path d="M-28 -8 Q-28 -34 0 -36 Q28 -34 28 -8" fill="#6D28D9"/>
+    <!-- Eyes -->
+    <ellipse cx="-10" cy="2" rx="3" ry="3.5" fill="#4C1D95"/>
+    <ellipse cx="10" cy="2" rx="3" ry="3.5" fill="#4C1D95"/>
+    <!-- Gentle smile -->
+    <path d="M-7 12 Q0 18 7 12" stroke="#4C1D95" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Left arm (hanging down) -->
+  <path d="M160 185 Q148 220 150 260 Q152 275 155 285" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <!-- Left hand -->
+  <circle cx="155" cy="287" r="7" fill="#A78BFA"/>
+  <!-- Right arm (reaching up to head) -->
+  <path d="M240 185 Q255 175 248 145 Q240 120 225 105" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <!-- Right hand on head -->
+  <circle cx="223" cy="103" r="8" fill="#A78BFA"/>
+  <!-- Motion lines near neck showing stretch direction (right side) -->
+  <path d="M248 95 Q260 105 255 120" stroke="#8B5CF6" stroke-width="2.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <path d="M258 90 Q272 102 267 118" stroke="#8B5CF6" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+  <path d="M268 87 Q280 98 276 115" stroke="#8B5CF6" stroke-width="1.5" fill="none" opacity="0.25" stroke-linecap="round"/>
+  <!-- Stretch direction arrows on left side (showing where stretch is felt) -->
+  <path d="M145 110 L135 125" stroke="#8B5CF6" stroke-width="2.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <path d="M135 125 L140 120 M135 125 L130 120" stroke="#8B5CF6" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <path d="M140 100 L128 118" stroke="#8B5CF6" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+  <!-- Small indicator dots along the stretch -->
+  <circle cx="260" cy="100" r="3" fill="#8B5CF6" opacity="0.3"/>
+  <circle cx="270" cy="108" r="2.5" fill="#8B5CF6" opacity="0.25"/>
+  <circle cx="275" cy="118" r="2" fill="#8B5CF6" opacity="0.2"/>
+  <!-- Title area decorative bar -->
+  <rect x="130" y="382" width="140" height="4" rx="2" fill="#8B5CF6" opacity="0.2"/>
 </svg>

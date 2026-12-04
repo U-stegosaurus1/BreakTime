@@ -1,9 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#EF4444" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#EF4444" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🏋</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Squats</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF1F2"/>
+      <stop offset="100%" stop-color="#FFE4E6"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative soft circles -->
+  <circle cx="55" cy="60" r="28" fill="#EF4444" opacity="0.06"/>
+  <circle cx="345" cy="75" r="38" fill="#EF4444" opacity="0.05"/>
+  <circle cx="50" cy="340" r="22" fill="#EF4444" opacity="0.04"/>
+  <circle cx="350" cy="350" r="30" fill="#EF4444" opacity="0.05"/>
+  <circle cx="200" cy="40" r="16" fill="#EF4444" opacity="0.06"/>
+
+  <!-- Small decorative dots -->
+  <circle cx="95" cy="130" r="3.5" fill="#EF4444" opacity="0.12"/>
+  <circle cx="305" cy="120" r="3" fill="#EF4444" opacity="0.1"/>
+  <circle cx="80" cy="280" r="3" fill="#EF4444" opacity="0.08"/>
+  <circle cx="330" cy="270" r="4" fill="#EF4444" opacity="0.1"/>
+
+  <!-- FIGURE: Person in squat position -->
+  <!-- Head -->
+  <circle cx="200" cy="135" r="25" fill="url(#bodyGrad)"/>
+
+  <!-- Neck -->
+  <rect x="193" y="160" width="14" height="12" rx="4" fill="url(#bodyGrad)"/>
+
+  <!-- Torso (leaning slightly forward in squat) -->
+  <path d="M175 172 Q172 200 175 235 Q180 248 200 250 Q220 248 225 235 Q228 200 225 172 Z" fill="url(#bodyGrad)"/>
+
+  <!-- Left arm - extended forward for balance -->
+  <path d="M175 182 Q155 178 135 172 Q120 168 108 170" fill="none" stroke="url(#bodyGrad)" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Right arm - extended forward for balance -->
+  <path d="M225 182 Q245 178 265 172 Q280 168 292 170" fill="none" stroke="url(#bodyGrad)" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Left hand -->
+  <circle cx="106" cy="170" r="7" fill="#DC2626"/>
+
+  <!-- Right hand -->
+  <circle cx="294" cy="170" r="7" fill="#DC2626"/>
+
+  <!-- Left upper leg (thigh - nearly horizontal in squat) -->
+  <path d="M182 245 Q168 260 152 275 Q142 285 138 295" fill="none" stroke="url(#bodyGrad)" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Right upper leg -->
+  <path d="M218 245 Q232 260 248 275 Q258 285 262 295" fill="none" stroke="url(#bodyGrad)" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Left lower leg (shin - going down from knee) -->
+  <path d="M138 295 Q135 315 138 340 Q139 352 142 358" fill="none" stroke="url(#bodyGrad)" stroke-width="15" stroke-linecap="round"/>
+
+  <!-- Right lower leg -->
+  <path d="M262 295 Q265 315 262 340 Q261 352 258 358" fill="none" stroke="url(#bodyGrad)" stroke-width="15" stroke-linecap="round"/>
+
+  <!-- Left foot -->
+  <ellipse cx="138" cy="360" rx="16" ry="7" fill="#DC2626"/>
+
+  <!-- Right foot -->
+  <ellipse cx="262" cy="360" rx="16" ry="7" fill="#DC2626"/>
+
+  <!-- Down/Up motion arrows - LEFT side -->
+  <g transform="translate(60, 220)" opacity="0.4">
+    <!-- Down arrow -->
+    <path d="M0 0 L0 45" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-7 38 L0 48 L7 38" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g transform="translate(75, 220)" opacity="0.4">
+    <!-- Up arrow -->
+    <path d="M0 48 L0 3" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-7 10 L0 0 L7 10" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Down/Up motion arrows - RIGHT side -->
+  <g transform="translate(325, 220)" opacity="0.4">
+    <!-- Down arrow -->
+    <path d="M0 0 L0 45" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-7 38 L0 48 L7 38" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g transform="translate(340, 220)" opacity="0.4">
+    <!-- Up arrow -->
+    <path d="M0 48 L0 3" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-7 10 L0 0 L7 10" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Motion lines near body showing up/down movement -->
+  <g stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" opacity="0.2">
+    <path d="M160 100 Q155 90 160 80" fill="none"/>
+    <path d="M200 95 Q200 85 200 75" fill="none"/>
+    <path d="M240 100 Q245 90 240 80" fill="none"/>
+  </g>
+
+  <!-- Energy burst dots -->
+  <circle cx="105" cy="165" r="3" fill="#EF4444" opacity="0.2"/>
+  <circle cx="295" cy="165" r="3" fill="#EF4444" opacity="0.2"/>
+
+  <!-- Ground line -->
+  <line x1="100" y1="370" x2="300" y2="370" stroke="#EF4444" stroke-width="2" stroke-linecap="round" opacity="0.12"/>
 </svg>

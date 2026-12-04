@@ -123,7 +123,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         id: 'demo-user-123',
         email: 'demo@breaktime.app',
         fullName: 'Nathaniel Junior',
-        university: 'University of Ghana',
+        university: 'Accra Institute of Technology',
         level: 3,
         xp: 450,
         totalPoints: 1250,

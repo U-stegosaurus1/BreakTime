@@ -1,9 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#06B6D4" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#06B6D4" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🤸</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Standing Stretch</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECFEFF"/>
+      <stop offset="100%" stop-color="#CFFAFE"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#0891B2"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <!-- Decorative circles -->
+  <circle cx="55" cy="50" r="25" fill="#06B6D4" opacity="0.06"/>
+  <circle cx="345" cy="65" r="38" fill="#06B6D4" opacity="0.05"/>
+  <circle cx="50" cy="340" r="20" fill="#06B6D4" opacity="0.07"/>
+  <circle cx="350" cy="330" r="30" fill="#06B6D4" opacity="0.05"/>
+  <circle cx="310" cy="200" r="12" fill="#06B6D4" opacity="0.09"/>
+  <!-- Decorative dots -->
+  <circle cx="80" cy="130" r="4" fill="#06B6D4" opacity="0.14"/>
+  <circle cx="330" cy="120" r="3" fill="#06B6D4" opacity="0.12"/>
+  <circle cx="70" cy="270" r="5" fill="#06B6D4" opacity="0.1"/>
+  <circle cx="340" cy="270" r="3.5" fill="#06B6D4" opacity="0.13"/>
+  <!-- Ground shadow -->
+  <ellipse cx="200" cy="370" rx="60" ry="8" fill="#06B6D4" opacity="0.1"/>
+  <!-- Figure -->
+  <!-- Legs -->
+  <path d="M188 305 L183 365" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M212 305 L217 365" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Feet -->
+  <ellipse cx="181" cy="369" rx="12" ry="5" fill="#0891B2"/>
+  <ellipse cx="219" cy="369" rx="12" ry="5" fill="#0891B2"/>
+  <!-- Torso (slightly elongated for stretch) -->
+  <path d="M200 165 Q200 185 196 215 Q192 260 188 305 L212 305 Q208 260 204 215 Q202 185 200 165" fill="url(#bodyGrad)" stroke="none"/>
+  <!-- Shoulders -->
+  <path d="M162 175 Q168 162 200 158 Q232 162 238 175 L234 205 Q220 218 200 220 Q180 218 166 205 Z" fill="url(#bodyGrad)"/>
+  <!-- Neck (slightly elongated) -->
+  <rect x="192" y="115" width="16" height="45" rx="8" fill="url(#skinGrad)"/>
+  <!-- Head -->
+  <ellipse cx="200" cy="92" rx="26" ry="28" fill="url(#skinGrad)"/>
+  <!-- Hair -->
+  <path d="M174 84 Q174 60 200 58 Q226 60 226 84" fill="#0891B2"/>
+  <!-- Eyes (looking up) -->
+  <ellipse cx="190" cy="88" rx="3" ry="4" fill="#164E63"/>
+  <ellipse cx="210" cy="88" rx="3" ry="4" fill="#164E63"/>
+  <!-- Happy smile -->
+  <path d="M193 102 Q200 108 207 102" stroke="#164E63" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Left arm reaching up -->
+  <path d="M162 178 Q145 155 155 115 Q160 85 175 55 Q180 42 188 32" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <!-- Right arm reaching up -->
+  <path d="M238 178 Q255 155 245 115 Q240 85 225 55 Q220 42 212 32" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <!-- Interlaced fingers at top -->
+  <path d="M188 32 Q195 25 200 23 Q205 25 212 32" stroke="#67E8F9" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <circle cx="195" cy="28" r="4" fill="#67E8F9"/>
+  <circle cx="200" cy="24" r="4" fill="#67E8F9"/>
+  <circle cx="205" cy="28" r="4" fill="#67E8F9"/>
+  <!-- Upward arrows showing stretch direction -->
+  <path d="M200 18 L200 5" stroke="#06B6D4" stroke-width="2.5" fill="none" opacity="0.6" stroke-linecap="round"/>
+  <path d="M200 5 L195 11 M200 5 L205 11" stroke="#06B6D4" stroke-width="2.5" fill="none" opacity="0.6" stroke-linecap="round"/>
+  <path d="M175 30 L170 15" stroke="#06B6D4" stroke-width="2" fill="none" opacity="0.45" stroke-linecap="round"/>
+  <path d="M170 15 L166 22 M170 15 L176 20" stroke="#06B6D4" stroke-width="2" fill="none" opacity="0.45" stroke-linecap="round"/>
+  <path d="M225 30 L230 15" stroke="#06B6D4" stroke-width="2" fill="none" opacity="0.45" stroke-linecap="round"/>
+  <path d="M230 15 L224 20 M230 15 L234 22" stroke="#06B6D4" stroke-width="2" fill="none" opacity="0.45" stroke-linecap="round"/>
+  <!-- Stretch energy lines -->
+  <path d="M160 45 L148 38" stroke="#06B6D4" stroke-width="2" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M240 45 L252 38" stroke="#06B6D4" stroke-width="2" fill="none" opacity="0.3" stroke-linecap="round"/>
+  <path d="M155 60 L142 55" stroke="#06B6D4" stroke-width="1.5" fill="none" opacity="0.25" stroke-linecap="round"/>
+  <path d="M245 60 L258 55" stroke="#06B6D4" stroke-width="1.5" fill="none" opacity="0.25" stroke-linecap="round"/>
+  <!-- Rising dots -->
+  <circle cx="200" cy="12" r="2.5" fill="#06B6D4" opacity="0.35"/>
+  <circle cx="168" cy="22" r="2" fill="#06B6D4" opacity="0.3"/>
+  <circle cx="232" cy="22" r="2" fill="#06B6D4" opacity="0.3"/>
+  <!-- Decorative bar -->
+  <rect x="130" y="382" width="140" height="4" rx="2" fill="#06B6D4" opacity="0.2"/>
 </svg>

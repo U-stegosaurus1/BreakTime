@@ -1,9 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#F59E0B" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#F59E0B" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🖐️</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Wrist &amp; Finger Stretches</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <!-- Decorative circles -->
+  <circle cx="50" cy="60" r="30" fill="#F59E0B" opacity="0.08"/>
+  <circle cx="340" cy="80" r="50" fill="#F59E0B" opacity="0.06"/>
+  <circle cx="70" cy="340" r="40" fill="#F59E0B" opacity="0.07"/>
+  <circle cx="350" cy="320" r="25" fill="#F59E0B" opacity="0.09"/>
+  <!-- Decorative dots -->
+  <circle cx="100" cy="40" r="4" fill="#F59E0B" opacity="0.2"/>
+  <circle cx="310" cy="50" r="3" fill="#F59E0B" opacity="0.25"/>
+  <circle cx="330" cy="370" r="5" fill="#F59E0B" opacity="0.15"/>
+  <circle cx="60" cy="280" r="3" fill="#F59E0B" opacity="0.2"/>
+  <circle cx="290" cy="130" r="4" fill="#F59E0B" opacity="0.18"/>
+
+  <!-- Figure - Person stretching wrist -->
+  <!-- Body/Torso -->
+  <path d="M200,130 C200,130 182,140 178,170 C174,200 176,240 178,270 C180,290 185,310 190,330 L195,360 L205,360 L210,330 C215,310 220,290 222,270 C224,240 226,200 222,170 C218,140 200,130 200,130Z" fill="url(#bodyGrad)" opacity="0.85"/>
+  <!-- Head -->
+  <circle cx="200" cy="110" r="28" fill="url(#skinGrad)" opacity="0.9"/>
+  <!-- Hair suggestion -->
+  <path d="M175,100 C175,85 185,78 200,78 C215,78 225,85 225,100 C225,92 215,85 200,85 C185,85 175,92 175,100Z" fill="#D97706" opacity="0.5"/>
+  <!-- Neck -->
+  <rect x="193" y="134" width="14" height="12" rx="4" fill="url(#skinGrad)" opacity="0.85"/>
+
+  <!-- Left arm extended forward -->
+  <path d="M182,160 C170,162 140,168 110,170 C90,172 70,172 55,170" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <!-- Left hand (extended, fingers spread) -->
+  <path d="M55,170 L40,165 M55,170 L38,170 M55,170 L40,175 M55,170 L43,179 M55,170 L48,162" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <!-- Left palm -->
+  <circle cx="55" cy="170" r="8" fill="#FBBF24" opacity="0.85"/>
+
+  <!-- Right arm reaching to pull fingers -->
+  <path d="M218,160 C230,158 248,156 258,150 C268,144 270,138 265,135 C260,132 248,140 240,150 C232,160 80,165 60,164" stroke="#F59E0B" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- Right hand gripping fingers -->
+  <path d="M48,164 C45,158 42,160 40,165" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <path d="M45,162 C42,166 40,170 42,174" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>
+
+  <!-- Legs -->
+  <path d="M190,330 L185,365 L180,380" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <path d="M210,330 L215,365 L220,380" stroke="#F59E0B" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <!-- Feet -->
+  <ellipse cx="176" cy="383" rx="12" ry="5" fill="#D97706" opacity="0.6"/>
+  <ellipse cx="224" cy="383" rx="12" ry="5" fill="#D97706" opacity="0.6"/>
+
+  <!-- Stretch arrows showing pull direction -->
+  <path d="M35,150 C28,145 25,155 20,150" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M20,150 L24,144 M20,150 L26,153" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+  <path d="M35,190 C28,195 25,185 20,190" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M20,190 L24,184 M20,190 L26,193" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+  <!-- Motion/stretch indicators around wrist area -->
+  <path d="M62,148 C68,140 75,138 82,142" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.4" stroke-dasharray="4,3"/>
+  <path d="M62,192 C68,200 75,202 82,198" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.4" stroke-dasharray="4,3"/>
+
+  <!-- Emphasis radiating lines around stretch point -->
+  <line x1="30" y1="155" x2="22" y2="148" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <line x1="28" y1="170" x2="18" y2="170" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+  <line x1="30" y1="185" x2="22" y2="192" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+
+  <!-- Small decorative sparkles -->
+  <circle cx="45" cy="140" r="2.5" fill="#F59E0B" opacity="0.35"/>
+  <circle cx="30" cy="200" r="2" fill="#F59E0B" opacity="0.3"/>
+  <circle cx="75" cy="130" r="2" fill="#F59E0B" opacity="0.25"/>
 </svg>

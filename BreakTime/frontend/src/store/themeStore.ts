@@ -4,13 +4,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
  * ThemeStore manages a simple dark‑mode flag and persists it across app launches.
- * The store is deliberately tiny – only a boolean and a toggle function –
- * but it can be expanded later (e.g., custom accent colors, font size, etc.).
+ * The store now includes a setter to sync with the OS appearance.
  */
 interface ThemeState {
   isDarkMode: boolean;
   toggleTheme: () => void;
   loadStoredTheme: () => Promise<void>;
+  setDarkMode: (dark: boolean) => void; // <-- new
 }
 
 export const useThemeStore = create<ThemeState>((set, get) => ({
@@ -30,5 +30,10 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
     } catch {
       // Silently ignore errors – fallback to default light mode.
     }
+  },
+  // Set dark mode directly (used for OS sync)
+  setDarkMode: (dark: boolean) => {
+    set({ isDarkMode: dark });
+    AsyncStorage.setItem('theme:isDarkMode', JSON.stringify(dark)).catch(() => {});
   },
 }));

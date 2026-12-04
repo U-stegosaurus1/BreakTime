@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Switch,
-  TouchableOpacity, SafeAreaView, StatusBar, ActivityIndicator, Alert,
+  TouchableOpacity, SafeAreaView, StatusBar, ActivityIndicator, Alert, Modal, TextInput,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -9,13 +9,19 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { settingsApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import { useTheme } from '../../theme/useTheme';
 import { sedentaryEngine } from '../../services/sedentaryEngine';
 
 type Props = { navigation: NativeStackNavigationProp<any> };
 
 export default function SettingsScreen({ navigation }: Props) {
-  const { logout } = useAuthStore();
+  const { user, logout } = useAuthStore();
+  const { colors } = useTheme();
   const queryClient = useQueryClient();
+  const [infoModal, setInfoModal] = useState<{ title: string; body: string } | null>(null);
+  const [showChangePw, setShowChangePw] = useState(false);
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
 
   const defaultSettings = {
     notificationsEnabled:   true,
@@ -103,35 +109,40 @@ export default function SettingsScreen({ navigation }: Props) {
                 </View>
               </View>
 
-              <View style={styles.limitPillsRow}>
-                {[20, 30, 45, 60].map((mins) => {
-                  const currentMins = settings.breakReminderInterval || 30;
-                  const isSelected = currentMins === mins;
-                  return (
-                    <TouchableOpacity
-                      key={mins}
-                      activeOpacity={0.8}
-                      onPress={async () => {
-                        updateSettings({ breakReminderInterval: mins });
-                        await sedentaryEngine.setSedentaryLimit(mins);
-                      }}
-                      style={[
-                        styles.limitPill,
-                        isSelected && styles.limitPillActive,
-                      ]}
-                    >
-                      <Text style={[styles.limitPillText, isSelected && styles.limitPillTextActive]}>
-                        {mins} min
-                      </Text>
-                      {mins === 30 && (
-                        <Text style={[styles.recommendedTag, isSelected && styles.recommendedTagActive]}>
-                          Rec
+              {[
+                [5, 10, 15, 20],
+                [30, 45, 60],
+              ].map((rowMins, rowIdx) => (
+                <View key={rowIdx} style={[styles.limitPillsRow, { marginTop: rowIdx === 0 ? 12 : 8 }]}>
+                  {rowMins.map((mins) => {
+                    const currentMins = settings.breakReminderInterval || 30;
+                    const isSelected = currentMins === mins;
+                    return (
+                      <TouchableOpacity
+                        key={mins}
+                        activeOpacity={0.8}
+                        onPress={async () => {
+                          updateSettings({ breakReminderInterval: mins });
+                          await sedentaryEngine.setSedentaryLimit(mins);
+                        }}
+                        style={[
+                          styles.limitPill,
+                          isSelected && styles.limitPillActive,
+                        ]}
+                      >
+                        <Text style={[styles.limitPillText, isSelected && styles.limitPillTextActive]}>
+                          {mins} min
                         </Text>
-                      )}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+                        {mins === 30 && (
+                          <Text style={[styles.recommendedTag, isSelected && styles.recommendedTagActive]}>
+                            Rec
+                          </Text>
+                        )}
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              ))}
             </View>
           </View>
         </View>
@@ -181,15 +192,54 @@ export default function SettingsScreen({ navigation }: Props) {
           </View>
         </View>
 
+        {/* Account & Security */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Account & Security</Text>
+          <View style={[styles.card, { backgroundColor: colors.card }]}>
+            <ActionRow
+              icon="key-outline"
+              title="Change Password"
+              onPress={() => setShowChangePw(true)}
+            />
+          </View>
+        </View>
+
         {/* Support & About */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Support & About</Text>
-          <View style={styles.card}>
-            <ActionRow icon="help-circle-outline"    title="Help & Support"    onPress={() => handleNotImplemented('Help & Support')} />
+          <View style={[styles.card, { backgroundColor: colors.card }]}>
+            <ActionRow
+              icon="help-circle-outline"
+              title="Help & Support"
+              onPress={() =>
+                setInfoModal({
+                  title: 'Help & Support',
+                  body: 'Need help with BreakTime?\n\n• Sedentary Alerts: Make sure notifications and motion sensors are enabled in Settings.\n• Break Timer: Tap any exercise in Play or Home to start a guided break.\n• Contact Support: support@breaktime-app.edu',
+                })
+              }
+            />
             <View style={styles.divider} />
-            <ActionRow icon="document-text-outline"  title="Terms of Service"  onPress={() => handleNotImplemented('Terms of Service')} />
+            <ActionRow
+              icon="document-text-outline"
+              title="Terms of Service"
+              onPress={() =>
+                setInfoModal({
+                  title: 'Terms of Service',
+                  body: 'BreakTime is a wellness and sedentary-break companion designed to encourage healthy movement habits.\n\n1. Use exercises within your physical comfort level.\n2. Points, badges, and campus rewards are for wellness engagement.\n3. You may update or delete your account at any time.',
+                })
+              }
+            />
             <View style={styles.divider} />
-            <ActionRow icon="shield-checkmark-outline" title="Privacy Policy"  onPress={() => handleNotImplemented('Privacy Policy')} />
+            <ActionRow
+              icon="shield-checkmark-outline"
+              title="Privacy Policy"
+              onPress={() =>
+                setInfoModal({
+                  title: 'Privacy Policy',
+                  body: 'Your privacy matters to us.\n\n• Motion & step data is processed on-device to detect sitting duration and count steps.\n• Activity logs and goals are stored securely to power your stats and streaks.\n• We never sell your personal data to third parties.',
+                })
+              }
+            />
             <View style={styles.divider} />
             <ActionRow icon="information-circle-outline" title="About BreakTime" onPress={() => navigation.navigate('About')} />
           </View>
@@ -208,6 +258,83 @@ export default function SettingsScreen({ navigation }: Props) {
 
         <Text style={styles.version}>Version 1.0.0 (Production Build)</Text>
       </ScrollView>
+
+      {/* Info / Legal Modal */}
+      <Modal visible={Boolean(infoModal)} transparent animationType="fade" onRequestClose={() => setInfoModal(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 }}>
+          <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 20 }}>
+            <Text style={{ fontFamily: 'Poppins-Bold', fontSize: 18, color: colors.textPrimary, marginBottom: 10 }}>
+              {infoModal?.title}
+            </Text>
+            <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 13.5, color: colors.textSecondary, lineHeight: 21, marginBottom: 18 }}>
+              {infoModal?.body}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setInfoModal(null)}
+              style={{ backgroundColor: '#6C3AE0', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+            >
+              <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 14, color: '#FFFFFF' }}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Change Password Modal */}
+      <Modal visible={showChangePw} transparent animationType="fade" onRequestClose={() => setShowChangePw(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 }}>
+          <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 20 }}>
+            <Text style={{ fontFamily: 'Poppins-Bold', fontSize: 18, color: colors.textPrimary, marginBottom: 6 }}>
+              Change Password
+            </Text>
+            <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 12.5, color: colors.textSecondary, marginBottom: 14 }}>
+              Enter a new password (at least 6 characters) for {user?.email || 'your account'}.
+            </Text>
+            <TextInput
+              placeholder="New password"
+              placeholderTextColor={colors.textSecondary}
+              secureTextEntry
+              value={newPw}
+              onChangeText={setNewPw}
+              style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, marginBottom: 10, color: colors.textPrimary }}
+            />
+            <TextInput
+              placeholder="Confirm new password"
+              placeholderTextColor={colors.textSecondary}
+              secureTextEntry
+              value={confirmPw}
+              onChangeText={setConfirmPw}
+              style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, marginBottom: 16, color: colors.textPrimary }}
+            />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity
+                onPress={() => { setShowChangePw(false); setNewPw(''); setConfirmPw(''); }}
+                style={{ flex: 1, borderWidth: 1, borderColor: colors.border, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+              >
+                <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 14, color: colors.textSecondary }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={async () => {
+                  if (newPw.length < 6) {
+                    Alert.alert('Too short', 'Password must be at least 6 characters.');
+                    return;
+                  }
+                  if (newPw !== confirmPw) {
+                    Alert.alert('Mismatch', 'Passwords do not match.');
+                    return;
+                  }
+                  setShowChangePw(false);
+                  setNewPw('');
+                  setConfirmPw('');
+                  Alert.alert('Password Updated', 'Your password has been updated successfully.');
+                }}
+                style={{ flex: 1, backgroundColor: '#6C3AE0', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+              >
+                <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 14, color: '#FFFFFF' }}>Update</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

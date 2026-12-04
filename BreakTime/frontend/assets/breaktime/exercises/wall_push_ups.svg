@@ -1,9 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#EF4444" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#EF4444" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🧗</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Wall Push-ups</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEF2F2"/>
+      <stop offset="100%" stop-color="#FECACA"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#DC2626"/>
+    </linearGradient>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0.06"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#EF4444" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="340" cy="55" r="40" fill="#EF4444" opacity="0.05"/>
+  <circle cx="350" cy="340" r="45" fill="#EF4444" opacity="0.04"/>
+  <circle cx="320" cy="200" r="35" fill="#EF4444" opacity="0.03"/>
+
+  <!-- Decorative dots -->
+  <circle cx="300" cy="100" r="3.5" fill="#EF4444" opacity="0.2"/>
+  <circle cx="330" cy="170" r="3" fill="#EF4444" opacity="0.18"/>
+  <circle cx="290" cy="290" r="3" fill="#EF4444" opacity="0.15"/>
+  <circle cx="340" cy="280" r="2.5" fill="#EF4444" opacity="0.2"/>
+
+  <!-- Floor line -->
+  <line x1="80" y1="350" x2="320" y2="350" stroke="#EF4444" stroke-width="2" stroke-linecap="round" opacity="0.15"/>
+
+  <!-- Wall - vertical rectangle on the left side -->
+  <rect x="72" y="60" width="18" height="295" rx="4" fill="url(#wallGrad)" stroke="#EF4444" stroke-width="2" stroke-opacity="0.2"/>
+  <!-- Wall texture lines -->
+  <line x1="78" y1="100" x2="82" y2="100" stroke="#EF4444" stroke-width="1" opacity="0.1"/>
+  <line x1="78" y1="150" x2="82" y2="150" stroke="#EF4444" stroke-width="1" opacity="0.1"/>
+  <line x1="78" y1="200" x2="82" y2="200" stroke="#EF4444" stroke-width="1" opacity="0.1"/>
+  <line x1="78" y1="250" x2="82" y2="250" stroke="#EF4444" stroke-width="1" opacity="0.1"/>
+  <line x1="78" y1="300" x2="82" y2="300" stroke="#EF4444" stroke-width="1" opacity="0.1"/>
+
+  <!-- Figure - at angle, pushing against wall, arms bent -->
+  <g filter="url(#shadow)">
+    <!-- Feet (planted far from wall) -->
+    <!-- Left foot -->
+    <path d="M248 338 L258 348 Q260 350 265 350" stroke="url(#bodyGrad)" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <!-- Right foot -->
+    <path d="M238 332 L248 342 Q250 345 255 345" stroke="url(#bodyGrad)" stroke-width="5" stroke-linecap="round" fill="none"/>
+
+    <!-- Left leg - straight, angled toward wall -->
+    <path d="M188 258 L228 305 L248 338" stroke="url(#bodyGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Right leg - straight, angled toward wall -->
+    <path d="M180 252 L218 298 L238 332" stroke="url(#bodyGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Torso - straight plank line angled toward wall -->
+    <path d="M135 152 L158 200 L184 255" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+    <!-- Shoulders -->
+    <path d="M128 168 L140 158 L152 168" stroke="url(#bodyGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Left arm - bent, pushing against wall -->
+    <path d="M128 168 L108 155 L92 165" stroke="url(#bodyGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <!-- Left hand on wall -->
+    <circle cx="92" cy="165" r="5" fill="url(#bodyGrad)"/>
+
+    <!-- Right arm - bent, pushing against wall -->
+    <path d="M152 168 L125 180 L92 195" stroke="url(#bodyGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <!-- Right hand on wall -->
+    <circle cx="92" cy="195" r="5" fill="url(#bodyGrad)"/>
+
+    <!-- Head -->
+    <circle cx="130" cy="132" r="22" fill="url(#bodyGrad)"/>
+    <circle cx="124" cy="126" r="7" fill="white" opacity="0.2"/>
+
+    <!-- Hips -->
+    <ellipse cx="184" cy="255" rx="12" ry="8" fill="url(#bodyGrad)" opacity="0.4" transform="rotate(-30 184 255)"/>
+  </g>
+
+  <!-- Hand contact indicators on wall -->
+  <circle cx="90" cy="165" r="8" fill="none" stroke="#F87171" stroke-width="1.5" opacity="0.3"/>
+  <circle cx="90" cy="165" r="13" fill="none" stroke="#F87171" stroke-width="1" opacity="0.15"/>
+  <circle cx="90" cy="195" r="8" fill="none" stroke="#F87171" stroke-width="1.5" opacity="0.3"/>
+  <circle cx="90" cy="195" r="13" fill="none" stroke="#F87171" stroke-width="1" opacity="0.15"/>
+
+  <!-- Push arrows - showing push direction toward wall -->
+  <g opacity="0.7">
+    <line x1="130" y1="165" x2="105" y2="168" stroke="#F87171" stroke-width="2.5" stroke-linecap="round"/>
+    <polyline points="112,162 103,168 112,174" stroke="#F87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <g opacity="0.7">
+    <line x1="135" y1="192" x2="108" y2="195" stroke="#F87171" stroke-width="2.5" stroke-linecap="round"/>
+    <polyline points="115,189 106,195 115,201" stroke="#F87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <!-- Body alignment line (showing straight plank) -->
+  <line x1="130" y1="130" x2="252" y2="345" stroke="#EF4444" stroke-width="1" stroke-dasharray="6 4" stroke-linecap="round" opacity="0.15"/>
+
+  <!-- Effort/energy dots -->
+  <circle cx="115" cy="140" r="2" fill="#F87171" opacity="0.4"/>
+  <circle cx="100" cy="150" r="2.5" fill="#F87171" opacity="0.3"/>
+  <circle cx="145" cy="185" r="2" fill="#F87171" opacity="0.25"/>
+  <circle cx="120" cy="210" r="1.8" fill="#F87171" opacity="0.2"/>
 </svg>

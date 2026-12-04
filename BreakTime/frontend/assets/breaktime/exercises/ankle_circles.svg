@@ -1,9 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#3B82F6" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#3B82F6" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🦶</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Ankle Circles</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <!-- Decorative circles -->
+  <circle cx="55" cy="50" r="35" fill="#3B82F6" opacity="0.06"/>
+  <circle cx="350" cy="70" r="45" fill="#3B82F6" opacity="0.05"/>
+  <circle cx="340" cy="340" r="35" fill="#3B82F6" opacity="0.07"/>
+  <circle cx="60" cy="350" r="28" fill="#3B82F6" opacity="0.06"/>
+  <!-- Decorative dots -->
+  <circle cx="120" cy="35" r="4" fill="#3B82F6" opacity="0.18"/>
+  <circle cx="300" cy="45" r="3" fill="#3B82F6" opacity="0.22"/>
+  <circle cx="360" cy="280" r="4" fill="#3B82F6" opacity="0.15"/>
+  <circle cx="40" cy="250" r="3" fill="#3B82F6" opacity="0.2"/>
+  <circle cx="280" cy="370" r="3" fill="#3B82F6" opacity="0.16"/>
+
+  <!-- Chair suggestion -->
+  <rect x="120" y="230" width="100" height="8" rx="4" fill="#3B82F6" opacity="0.15"/>
+  <rect x="118" y="230" width="8" height="90" rx="4" fill="#3B82F6" opacity="0.12"/>
+  <rect x="214" y="230" width="8" height="90" rx="4" fill="#3B82F6" opacity="0.12"/>
+  <path d="M118,230 L118,170 C118,160 122,155 130,155 L130,230" fill="#3B82F6" opacity="0.1"/>
+
+  <!-- Seated Figure -->
+  <!-- Head -->
+  <circle cx="175" cy="108" r="26" fill="url(#skinGrad)" opacity="0.9"/>
+  <!-- Hair -->
+  <path d="M152,100 C152,86 160,78 175,78 C190,78 198,86 198,100 C198,92 190,84 175,84 C160,84 152,92 152,100Z" fill="#2563EB" opacity="0.45"/>
+  <!-- Neck -->
+  <rect x="169" y="130" width="12" height="12" rx="4" fill="url(#skinGrad)" opacity="0.85"/>
+  <!-- Torso (seated) -->
+  <path d="M175,140 C165,142 155,148 152,165 C149,185 150,210 153,230 L197,230 C200,210 201,185 198,165 C195,148 185,142 175,140Z" fill="url(#bodyGrad)" opacity="0.82"/>
+
+  <!-- Left arm resting on lap -->
+  <path d="M155,165 C145,170 138,180 135,195 C133,205 140,220 150,225" stroke="#3B82F6" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <!-- Right arm resting -->
+  <path d="M195,165 C205,170 212,180 215,195 C217,205 210,220 200,225" stroke="#3B82F6" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.7"/>
+
+  <!-- Left leg (on ground) -->
+  <path d="M158,230 C155,250 152,275 150,300 L148,320" stroke="#3B82F6" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- Left foot flat -->
+  <path d="M148,320 L138,328 C135,330 135,332 138,333 L155,333 C158,333 160,330 158,327 L148,320" fill="#2563EB" opacity="0.65"/>
+
+  <!-- Right leg extended with foot lifted -->
+  <path d="M192,230 C195,250 200,270 210,285 L230,300" stroke="#3B82F6" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- Right foot (lifted, pointed) -->
+  <path d="M230,300 L248,306 C252,307 254,305 253,302 L245,296 L230,300" fill="#60A5FA" opacity="0.8"/>
+
+  <!-- Circular motion arrows around ankle -->
+  <circle cx="240" cy="300" r="30" stroke="#3B82F6" stroke-width="2.5" fill="none" opacity="0.25" stroke-dasharray="6,4"/>
+  <!-- Animated circle path with arrow -->
+  <path d="M240,270 C258,270 270,283 270,300 C270,317 258,330 240,330 C222,330 210,317 210,300 C210,288 216,277 226,272" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <!-- Arrow head on circle -->
+  <path d="M226,272 L222,265 M226,272 L233,268" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.5"/>
+
+  <!-- Second rotation indicator -->
+  <path d="M240,278 C252,278 262,288 262,300 C262,312 252,322 240,322" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <path d="M240,322 L244,328 M240,322 L234,327" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35"/>
+
+  <!-- Motion sparkle dots around ankle circle -->
+  <circle cx="268" cy="285" r="3" fill="#3B82F6" opacity="0.35"/>
+  <circle cx="215" cy="318" r="2.5" fill="#3B82F6" opacity="0.3"/>
+  <circle cx="255" cy="325" r="2" fill="#3B82F6" opacity="0.25"/>
+  <circle cx="220" cy="278" r="2.5" fill="#3B82F6" opacity="0.28"/>
+  <circle cx="260" cy="308" r="2" fill="#60A5FA" opacity="0.3"/>
+
+  <!-- Small motion lines near foot -->
+  <line x1="252" y1="290" x2="260" y2="285" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+  <line x1="255" y1="312" x2="263" y2="316" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+  <line x1="225" y1="325" x2="220" y2="332" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
 </svg>

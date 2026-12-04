@@ -9,6 +9,7 @@ import {
   Dimensions,
   StatusBar,
   RefreshControl,
+  Image,
 } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -23,7 +24,9 @@ import {
   CoinIcon,
 } from '../../components/icons/ActivityIcons';
 import { EXERCISES } from '../../constants/exercises';
+import { getExercisePhoto } from '../../constants/exercisePhotos';
 import { sedentaryEngine, type SedentaryState } from '../../services/sedentaryEngine';
+import { sensorService } from '../../services/sensorService';
 
 const { width } = Dimensions.get('window');
 
@@ -78,12 +81,20 @@ export default function HomeScreen() {
   const { goals, todayStats, isLoading, fetchDashboardData } = useActivityStore();
   const [refreshing, setRefreshing] = useState(false);
   const [sedentaryState, setSedentaryState] = useState<SedentaryState>(() => sedentaryEngine.getState());
+  const [liveSteps, setLiveSteps] = useState<number>(() => sensorService.getStatus().steps);
 
   useEffect(() => {
     const unsubscribe = sedentaryEngine.subscribe((state) => {
       setSedentaryState(state);
     });
-    return unsubscribe;
+    const stepTimer = setInterval(() => {
+      const currentSteps = sensorService.getStatus().steps;
+      setLiveSteps((prev) => (prev !== currentSteps ? currentSteps : prev));
+    }, 3000);
+    return () => {
+      unsubscribe();
+      clearInterval(stepTimer);
+    };
   }, []);
 
   const sittingMin = Math.floor(sedentaryState.accumulatedSittingSeconds / 60);
@@ -114,7 +125,7 @@ export default function HomeScreen() {
   const activeGoal  = goals.find(g => g.type === 'active_minutes')?.targetValue ?? 15;
 
   const breaks  = todayStats.breaksTaken   ?? 0;
-  const steps   = todayStats.stepsWalked   ?? 0;
+  const steps   = Math.max(todayStats.stepsWalked ?? 0, liveSteps);
   const active  = todayStats.activeMinutes ?? 0;
   const streak  = user?.currentStreak      ?? 0;
   const points  = user?.totalPoints        ?? 0;
@@ -331,6 +342,36 @@ export default function HomeScreen() {
             </View>
           </View>
         </TouchableOpacity>
+
+        {/* ── UP NEXT EXERCISES GRID ── */}
+        <Text style={styles.sectionTitle}>Up Next Exercises</Text>
+        <View style={styles.upNextGrid}>
+          {[0, 1, 2, 3].map(offset => {
+            const ex = EXERCISES[(breaks + offset) % EXERCISES.length];
+            return (
+              <TouchableOpacity
+                key={ex.id}
+                style={styles.upNextCard}
+                activeOpacity={0.85}
+                onPress={() => navigation.navigate('ActivityBreak', { type: ex.id })}
+              >
+                <View style={styles.upNextImgWrap}>
+                  <Image
+                    source={getExercisePhoto(ex.id)}
+                    style={styles.upNextImg}
+                    resizeMode="cover"
+                  />
+                </View>
+                <Text style={styles.upNextTitle} numberOfLines={1}>
+                  {ex.title}
+                </Text>
+                <Text style={styles.upNextMeta} numberOfLines={1}>
+                  {ex.durationDisplay} • +{ex.points} pts
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
 
         {/* ── QUICK ACTIONS ── */}
         <Text style={styles.sectionTitle}>Quick Actions</Text>
@@ -572,5 +613,48 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-Regular',
     fontSize: 10,
     color: '#9CA3AF',
+  },
+  upNextGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 12,
+    marginBottom: 20,
+  },
+  upNextCard: {
+    width: '48%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#ECEAF8',
+    shadowColor: '#1A1A2E',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  upNextImgWrap: {
+    width: '100%',
+    aspectRatio: 16 / 9,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#F4F3FF',
+    marginBottom: 8,
+  },
+  upNextImg: {
+    width: '100%',
+    height: '100%',
+  },
+  upNextTitle: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 13,
+    color: '#1A1A2E',
+  },
+  upNextMeta: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 11,
+    color: '#8888AA',
+    marginTop: 2,
   },
 });

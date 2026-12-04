@@ -1,9 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#F59E0B" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#F59E0B" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🧘‍♂️</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Hip Flexor Stretch</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="55" cy="55" r="28" fill="#F59E0B" opacity="0.07"/>
+  <circle cx="350" cy="70" r="42" fill="#F59E0B" opacity="0.06"/>
+  <circle cx="45" cy="340" r="24" fill="#F59E0B" opacity="0.09"/>
+  <circle cx="350" cy="335" r="35" fill="#F59E0B" opacity="0.05"/>
+  <circle cx="200" cy="35" r="18" fill="#F59E0B" opacity="0.09"/>
+  <circle cx="310" cy="210" r="20" fill="#F59E0B" opacity="0.06"/>
+
+  <!-- Decorative dots -->
+  <circle cx="100" cy="105" r="4" fill="#F59E0B" opacity="0.18"/>
+  <circle cx="315" cy="135" r="3" fill="#F59E0B" opacity="0.22"/>
+  <circle cx="80" cy="260" r="4.5" fill="#F59E0B" opacity="0.13"/>
+  <circle cx="335" cy="270" r="3.5" fill="#F59E0B" opacity="0.17"/>
+  <circle cx="145" cy="50" r="3" fill="#F59E0B" opacity="0.2"/>
+  <circle cx="275" cy="45" r="2.5" fill="#F59E0B" opacity="0.18"/>
+
+  <!-- Floor -->
+  <ellipse cx="200" cy="355" rx="145" ry="5" fill="url(#floorGrad)"/>
+
+  <!-- Shadow -->
+  <ellipse cx="195" cy="353" rx="80" ry="8" fill="#F59E0B" opacity="0.1"/>
+
+  <!-- FIGURE: Person in gentle lunge - front knee bent, back leg extended -->
+
+  <!-- BACK LEG (right, extended behind) -->
+  <path d="M 215 255 Q 240 275 260 295 Q 280 315 295 335 Q 300 342 305 350" stroke="#D97706" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Back foot -->
+  <path d="M 305 348 Q 312 352 320 352" stroke="#D97706" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <!-- FRONT LEG (left, bent at knee) -->
+  <!-- Thigh going forward and down -->
+  <path d="M 185 255 Q 168 268 155 280 Q 145 290 138 300" stroke="#D97706" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Shin going down from bent knee -->
+  <path d="M 138 300 Q 135 318 133 335 Q 132 345 130 352" stroke="#D97706" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Front foot -->
+  <path d="M 130 350 Q 123 354 115 354" stroke="#D97706" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <!-- Knee joint indicator -->
+  <circle cx="138" cy="300" r="5" fill="#F59E0B" opacity="0.3"/>
+
+  <!-- TORSO - upright above the lunge -->
+  <path d="M 200 255 Q 198 235 196 215 Q 194 195 193 178 Q 192 165 194 152" stroke="url(#bodyGrad)" stroke-width="17" stroke-linecap="round" fill="none"/>
+
+  <!-- HEAD -->
+  <circle cx="196" cy="122" r="24" fill="#D97706"/>
+  <!-- Face detail -->
+  <circle cx="189" cy="118" r="2" fill="#FEF3C7" opacity="0.4"/>
+
+  <!-- ARMS - relaxed at sides or on front knee -->
+  <!-- Left arm resting on front knee -->
+  <path d="M 180 162 Q 168 175 158 190 Q 150 205 145 220 Q 140 235 140 248" stroke="#D97706" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="140" cy="250" r="6" fill="#D97706"/>
+
+  <!-- Right arm relaxed at side -->
+  <path d="M 210 162 Q 222 175 228 192 Q 232 208 230 225" stroke="#D97706" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="230" cy="227" r="6" fill="#D97706"/>
+
+  <!-- HIP JOINT area -->
+  <circle cx="200" cy="255" r="6" fill="#F59E0B" opacity="0.35"/>
+
+  <!-- ===== ARROW AT FRONT OF HIP showing stretch area ===== -->
+
+  <!-- Main stretch arrow pointing to front of hip -->
+  <path d="M 170 240 L 155 225" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <path d="M 155 225 L 162 228" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <path d="M 155 225 L 157 233" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.7"/>
+
+  <!-- Second arrow showing hip opening -->
+  <path d="M 175 250 L 155 242" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <path d="M 155 242 L 161 245" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <path d="M 155 242 L 158 248" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+
+  <!-- Stretch radiating lines from hip -->
+  <path d="M 165 258 L 148 260" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <path d="M 168 248 L 150 245" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M 172 268 L 155 272" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+
+  <!-- Dashed stretch line along hip flexor area -->
+  <path d="M 180 248 Q 170 260 162 275" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45" stroke-dasharray="5,4"/>
+  <path d="M 186 245 Q 178 256 172 270" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3" stroke-dasharray="4,5"/>
+
+  <!-- Energy dots around hip area -->
+  <circle cx="148" cy="235" r="3" fill="#F59E0B" opacity="0.5">
+    <animate attributeName="opacity" values="0.5;0.2;0.5" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="142" cy="252" r="2.5" fill="#F59E0B" opacity="0.4">
+    <animate attributeName="opacity" values="0.4;0.12;0.4" dur="2.3s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="152" cy="268" r="2" fill="#F59E0B" opacity="0.45">
+    <animate attributeName="opacity" values="0.45;0.15;0.45" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="140" cy="220" r="2.5" fill="#F59E0B" opacity="0.35">
+    <animate attributeName="opacity" values="0.35;0.1;0.35" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Lunge depth motion line -->
+  <path d="M 125 310 Q 120 320 118 330" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M 118 310 Q 113 320 111 330" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.18"/>
+
+  <!-- Decorative crescents -->
+  <path d="M 310 125 Q 318 120 322 128" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.18"/>
+  <path d="M 75 180 Q 67 175 65 183" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.12"/>
 </svg>

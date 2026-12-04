@@ -25,6 +25,7 @@ export default function PlayScreen() {
   const navigation = useNavigation<Nav>();
   const [selected, setSelected] = useState<string>('shoulder_rolls');
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [activeDifficulty, setActiveDifficulty] = useState<'All' | 'Beginner' | 'Intermediate' | 'Hard'>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const { colors, isDarkMode } = useTheme();
 
@@ -32,13 +33,15 @@ export default function PlayScreen() {
     return EXERCISES.filter((ex) => {
       const matchesCategory =
         activeCategory === 'all' || ex.category === activeCategory;
+      const matchesDifficulty =
+        activeDifficulty === 'All' || ex.difficulty === activeDifficulty;
       const matchesSearch =
         searchQuery.trim() === '' ||
         ex.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         ex.description.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesDifficulty && matchesSearch;
     });
-  }, [activeCategory, searchQuery]);
+  }, [activeCategory, activeDifficulty, searchQuery]);
 
   const handleStart = () => {
     navigation.navigate('ActivityBreak', { type: selected });
@@ -116,6 +119,39 @@ export default function PlayScreen() {
         </ScrollView>
       </View>
 
+      {/* Difficulty Level Pills */}
+      <View style={{ paddingHorizontal: 20, marginBottom: 10 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {(['All', 'Beginner', 'Intermediate', 'Hard'] as const).map((lvl) => {
+            const isLvlActive = activeDifficulty === lvl;
+            return (
+              <TouchableOpacity
+                key={lvl}
+                onPress={() => setActiveDifficulty(lvl)}
+                activeOpacity={0.8}
+                style={[
+                  styles.categoryPill,
+                  {
+                    backgroundColor: isLvlActive ? '#1A1A2E' : isDarkMode ? colors.card : '#ECEAF8',
+                    borderColor: isLvlActive ? '#1A1A2E' : 'transparent',
+                    paddingVertical: 6,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.categoryText,
+                    { color: isLvlActive ? '#FFFFFF' : colors.textSecondary, fontSize: 12 },
+                  ]}
+                >
+                  {lvl === 'All' ? 'All Levels' : lvl}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+
       {/* Exercise List */}
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.list}>
@@ -149,26 +185,13 @@ export default function PlayScreen() {
                     style={styles.photoThumbImage}
                     resizeMode="cover"
                   />
-                  <View style={[styles.photoThumbBadge, { backgroundColor: opt.color }]}>
-                    <Text style={styles.photoThumbBadgeText}>#{opt.number}</Text>
-                  </View>
                 </View>
 
                 <View style={styles.info}>
                   <View style={styles.titleRow}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, paddingRight: 6 }}>
-                      <View style={styles.numberBadge}>
-                        <Text style={styles.numberBadgeText}>#{opt.number}</Text>
-                      </View>
-                      <Text style={[styles.cardTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-                        {opt.title}
-                      </Text>
-                    </View>
-                    <View style={[styles.catBadge, { backgroundColor: opt.bgColor }]}>
-                      <Text style={[styles.catBadgeText, { color: opt.color }]}>
-                        {opt.categoryLabel}
-                      </Text>
-                    </View>
+                    <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
+                      {opt.title}
+                    </Text>
                   </View>
 
                   {/* Main Benefit */}
@@ -301,14 +324,19 @@ const styles = StyleSheet.create({
     fontSize: 26,
   },
   photoThumbContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: 14,
+    width: 74,
+    height: 74,
+    borderRadius: 18,
     borderWidth: 1.5,
     overflow: 'hidden',
     position: 'relative',
-    marginRight: 12,
+    marginRight: 14,
     backgroundColor: '#FFFFFF',
+    shadowColor: '#1A1A2E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
   },
   photoThumbImage: {
     width: '100%',
@@ -316,15 +344,20 @@ const styles = StyleSheet.create({
   },
   photoThumbBadge: {
     position: 'absolute',
-    top: 2,
-    left: 2,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-    borderRadius: 4,
+    top: 3,
+    left: 3,
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
+    borderRadius: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 2,
   },
   photoThumbBadgeText: {
     fontFamily: 'Poppins-Bold',
-    fontSize: 8.5,
+    fontSize: 9,
     color: '#FFFFFF',
   },
   info: { flex: 1, gap: 4 },

@@ -1,9 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#6366F1" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#6366F1" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🧍‍♂️</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Standing Back Extension</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EEF2FF"/>
+      <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <!-- Decorative circles -->
+  <circle cx="55" cy="55" r="34" fill="#6366F1" opacity="0.06"/>
+  <circle cx="350" cy="70" r="44" fill="#6366F1" opacity="0.05"/>
+  <circle cx="60" cy="345" r="30" fill="#6366F1" opacity="0.07"/>
+  <circle cx="345" cy="335" r="28" fill="#6366F1" opacity="0.06"/>
+  <circle cx="200" cy="390" r="22" fill="#6366F1" opacity="0.04"/>
+  <!-- Decorative dots -->
+  <circle cx="120" cy="35" r="3.5" fill="#6366F1" opacity="0.2"/>
+  <circle cx="310" cy="45" r="3" fill="#6366F1" opacity="0.22"/>
+  <circle cx="370" cy="200" r="4" fill="#6366F1" opacity="0.15"/>
+  <circle cx="35" cy="250" r="3" fill="#6366F1" opacity="0.18"/>
+  <circle cx="300" cy="375" r="3" fill="#6366F1" opacity="0.14"/>
+  <circle cx="80" cy="120" r="2.5" fill="#6366F1" opacity="0.16"/>
+
+  <!-- Figure - Person standing, arching backward with hands on lower back -->
+  <!-- Head (tilted back) -->
+  <circle cx="195" cy="82" r="26" fill="url(#skinGrad)" opacity="0.9"/>
+  <!-- Face direction hint (looking up) -->
+  <ellipse cx="192" cy="76" rx="3" ry="2.5" fill="#4F46E5" opacity="0.2"/>
+  <ellipse cx="203" cy="76" rx="3" ry="2.5" fill="#4F46E5" opacity="0.2"/>
+  <!-- Hair -->
+  <path d="M172,74 C172,60 180,52 195,52 C210,52 218,60 218,74 C218,66 210,58 195,58 C180,58 172,66 172,74Z" fill="#4F46E5" opacity="0.45"/>
+  <!-- Neck (angled back slightly) -->
+  <path d="M189,105 L192,118 L204,116 L201,103Z" fill="url(#skinGrad)" opacity="0.85"/>
+
+  <!-- Torso (arched backward - gentle C-curve) -->
+  <path d="M194,118 C182,124 172,136 170,158 C168,180 172,205 178,230 C180,240 184,248 190,255 L222,255 C228,248 232,238 234,228 C240,205 244,178 240,155 C236,135 226,122 214,116Z" fill="url(#bodyGrad)" opacity="0.82"/>
+
+  <!-- Spine curve indication (the arch) -->
+  <path d="M204,120 C212,140 218,165 220,190 C222,210 220,230 216,248" stroke="#818CF8" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.2" stroke-dasharray="4,4"/>
+
+  <!-- Left arm going behind to lower back -->
+  <path d="M175,148 C165,155 158,168 155,182 C153,195 158,210 168,220 C178,228 190,232 200,230" stroke="#6366F1" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.78"/>
+  <!-- Left hand on lower back -->
+  <ellipse cx="200" cy="228" rx="7" ry="6" fill="#818CF8" opacity="0.7" transform="rotate(-10,200,228)"/>
+
+  <!-- Right arm going behind to lower back -->
+  <path d="M232,148 C242,155 248,168 250,182 C252,195 247,210 237,220 C227,228 215,232 205,230" stroke="#6366F1" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.78"/>
+  <!-- Right hand on lower back -->
+  <ellipse cx="205" cy="230" rx="7" ry="6" fill="#818CF8" opacity="0.65" transform="rotate(10,205,230)"/>
+
+  <!-- Hands detail on lower back -->
+  <path d="M195,225 C198,222 202,222 205,225 C208,222 212,222 215,225" stroke="#818CF8" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.5"/>
+
+  <!-- Left leg -->
+  <path d="M190,255 L186,290 L182,325 L178,358 L176,375" stroke="#6366F1" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- Right leg -->
+  <path d="M222,255 L226,290 L228,325 L230,358 L232,375" stroke="#6366F1" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.75"/>
+  <!-- Left foot -->
+  <path d="M176,375 L165,382 C162,384 163,386 166,386 L184,386 C187,386 188,383 186,381 L176,375" fill="#4F46E5" opacity="0.65"/>
+  <!-- Right foot -->
+  <path d="M232,375 L221,382 C218,384 219,386 222,386 L242,386 C245,386 246,383 244,381 L232,375" fill="#4F46E5" opacity="0.65"/>
+
+  <!-- Backward arch direction arrow -->
+  <path d="M165,90 C155,80 148,70 145,58 C142,46 145,36 152,30" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+  <path d="M152,30 L148,38 M152,30 L160,33" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+
+  <!-- Second arch arrow (showing backward lean of upper body) -->
+  <path d="M158,95 C150,88 144,78 142,66" stroke="#818CF8" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M142,66 L138,73 M142,66 L149,69" stroke="#818CF8" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+
+  <!-- Motion lines showing the extension -->
+  <path d="M240,130 C248,125 254,118 258,110" stroke="#818CF8" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M248,135 C256,130 262,122 266,114" stroke="#818CF8" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.2"/>
+  <path d="M254,142 C262,136 268,128 272,120" stroke="#818CF8" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.15"/>
+
+  <!-- Energy/stretch dots -->
+  <circle cx="150" cy="45" r="2.5" fill="#6366F1" opacity="0.3"/>
+  <circle cx="140" cy="60" r="2" fill="#818CF8" opacity="0.25"/>
+  <circle cx="160" cy="35" r="2" fill="#6366F1" opacity="0.28"/>
+  <circle cx="260" cy="108" r="2" fill="#818CF8" opacity="0.2"/>
+  <circle cx="270" cy="118" r="2.5" fill="#818CF8" opacity="0.18"/>
+
+  <!-- Ground line -->
+  <line x1="130" y1="388" x2="280" y2="388" stroke="#6366F1" stroke-width="2" stroke-linecap="round" opacity="0.1"/>
 </svg>

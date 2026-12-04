@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TextInput,
-  TouchableOpacity, SafeAreaView, StatusBar, Alert
+  TouchableOpacity, SafeAreaView, StatusBar, Alert, Image
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useAuthStore } from '../../store/authStore';
+import { useTheme } from '../../theme/useTheme';
 import { userApi } from '../../services/api';
 
 type Props = { navigation: NativeStackNavigationProp<any> };
@@ -14,15 +16,62 @@ const AVATAR_COLORS = ['#6C3AE0', '#00C897', '#F59E0B', '#EF4444', '#3B82F6', '#
 
 export default function EditProfileScreen({ navigation }: Props) {
   const { user, updateUser } = useAuthStore();
+  const { colors, isDarkMode } = useTheme();
 
   const [fullName,    setFullName]    = useState(user?.fullName   || 'Alex Johnson');
   const [email,       setEmail]       = useState(user?.email      || 'alex@example.com');
-  const [university,  setUniversity]  = useState(user?.university || 'University of Ghana');
+  const [university,  setUniversity]  = useState(user?.university || 'Accra Institute of Technology');
   const [bio,         setBio]         = useState((user as any)?.bio || 'Student, fitness enthusiast 💪 | Trying to stay active between lectures');
   const [avatarColor, setAvatarColor] = useState((user as any)?.avatarColor || AVATAR_COLORS[0]);
+  const [avatarUrl,   setAvatarUrl]   = useState<string | undefined>(user?.avatarUrl);
   const [isSaving,    setIsSaving]    = useState(false);
 
   const initial = fullName.trim()[0]?.toUpperCase() || 'A';
+
+  const pickFromGallery = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please allow photo library access to choose a profile picture.');
+      return;
+    }
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.75,
+    });
+    if (!res.canceled && res.assets?.[0]?.uri) {
+      setAvatarUrl(res.assets[0].uri);
+    }
+  };
+
+  const takePhoto = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please allow camera access to take a profile picture.');
+      return;
+    }
+    const res = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.75,
+    });
+    if (!res.canceled && res.assets?.[0]?.uri) {
+      setAvatarUrl(res.assets[0].uri);
+    }
+  };
+
+  const handleChoosePhoto = () => {
+    const buttons: any[] = [
+      { text: 'Choose from Phone Storage', onPress: pickFromGallery },
+      { text: 'Take Photo', onPress: takePhoto },
+    ];
+    if (avatarUrl) {
+      buttons.push({ text: 'Remove Photo', style: 'destructive', onPress: () => setAvatarUrl(undefined) });
+    }
+    buttons.push({ text: 'Cancel', style: 'cancel' });
+    Alert.alert('Profile Picture', 'Select how you want to set your profile picture:', buttons);
+  };
 
   const handleSave = async () => {
     if (!fullName.trim()) {
@@ -47,6 +96,7 @@ export default function EditProfileScreen({ navigation }: Props) {
         university: university.trim(),
         bio: bio.trim(),
         avatarColor,
+        avatarUrl,
       } as any);
 
       Alert.alert('✅ Saved!', 'Your profile has been updated.', [
@@ -60,15 +110,15 @@ export default function EditProfileScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
+      <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.iconBtn, { backgroundColor: colors.background }]} activeOpacity={0.7}>
+          <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Edit Profile</Text>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Edit Profile</Text>
         <TouchableOpacity onPress={handleSave} disabled={isSaving}>
           <Text style={[styles.saveText, { opacity: isSaving ? 0.5 : 1 }]}>
             {isSaving ? 'Saving…' : 'Save'}
@@ -80,10 +130,22 @@ export default function EditProfileScreen({ navigation }: Props) {
 
         {/* Avatar */}
         <View style={styles.avatarSection}>
-          <View style={[styles.avatarCircle, { backgroundColor: avatarColor }]}>
-            <Text style={styles.avatarInitial}>{initial}</Text>
-          </View>
-          <Text style={styles.avatarHint}>Choose avatar colour</Text>
+          <TouchableOpacity onPress={handleChoosePhoto} activeOpacity={0.8} style={{ alignItems: 'center' }}>
+            {avatarUrl ? (
+              <Image
+                source={{ uri: avatarUrl }}
+                style={[styles.avatarCircle, { borderWidth: 3, borderColor: avatarColor }]}
+              />
+            ) : (
+              <View style={[styles.avatarCircle, { backgroundColor: avatarColor }]}>
+                <Text style={styles.avatarInitial}>{initial}</Text>
+              </View>
+            )}
+            <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 13, color: '#6C3AE0', marginTop: 8 }}>
+              Change Profile Photo
+            </Text>
+          </TouchableOpacity>
+          <Text style={styles.avatarHint}>Or choose avatar colour</Text>
           <View style={styles.colorRow}>
             {AVATAR_COLORS.map(c => (
               <TouchableOpacity

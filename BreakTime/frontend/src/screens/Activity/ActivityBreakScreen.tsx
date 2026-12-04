@@ -19,7 +19,7 @@ import { useActivityStore } from '../../store/activityStore';
 import { activityApi } from '../../services/api';
 import { getExerciseById } from '../../constants/exercises';
 import { sedentaryEngine } from '../../services/sedentaryEngine';
-import { getExercisePhoto } from '../../constants/exercisePhotos';
+import ExerciseIllustration from '../../components/ExerciseIllustration';
 import { feedbackService } from '../../services/feedbackService';
 
 const { width, height } = Dimensions.get('window');
@@ -117,13 +117,21 @@ export default function ActivityBreakScreen() {
       backendActivityType === 'steps' ? 150 : backendActivityType === 'water' ? 250 : 1;
     const unit =
       backendActivityType === 'steps' ? 'steps' : backendActivityType === 'water' ? 'ml' : 'break';
+    const durationMin = Math.max(1, Math.round(config.duration / 60));
+
+    // Optimistically record locally so HomeScreen updates immediately (even offline/demo)
+    const store = useActivityStore.getState();
+    store.recordLocalActivity(backendActivityType, value).catch(() => {});
+    if (backendActivityType !== 'water') {
+      store.recordLocalActivity('active_minutes', durationMin).catch(() => {});
+    }
 
     try {
       await activityApi.log({
         activityType: backendActivityType,
         value,
         unit,
-        durationMinutes: Math.max(1, Math.round(config.duration / 60)),
+        durationMinutes: durationMin,
         notes: `${config.title} completed`,
         metadata: {
           category: exercise.id,
@@ -203,10 +211,10 @@ export default function ActivityBreakScreen() {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
 
-      {/* ── HEADER: back arrow | title | progress ring ── */}
+      {/* ── HEADER: back button | title | points pill ── */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.75}>
+          <Ionicons name="chevron-back" size={20} color="#1A1A2E" />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
@@ -214,42 +222,39 @@ export default function ActivityBreakScreen() {
           <Text style={styles.headerTitle} numberOfLines={1}>{config.title}</Text>
         </View>
 
-        {/* Circular step counter */}
-        <ProgressRing done={displayDone} total={totalSteps} />
+        <View style={styles.pointsHeaderPill}>
+          <Text style={styles.pointsHeaderText}>+{config.points} pts</Text>
+        </View>
       </View>
 
-      {/* ── EXERCISE PHOTO & GUIDED DEMONSTRATION AREA ── */}
+      {/* ── EXERCISE MEDIA CARD ── */}
       <View style={styles.illustrationArea}>
         <Animated.View
           style={[
             styles.photoCard,
-            {
-              backgroundColor: '#FFFFFF',
-              borderColor: config.color,
-              transform: [{ translateY: bounceAnim }],
-            },
+            { transform: [{ translateY: bounceAnim }] },
           ]}
         >
-          <Image
-            source={getExercisePhoto(exercise.id)}
-            style={styles.photoImage}
-            resizeMode="contain"
-          />
-          <View style={[styles.photoTag, { backgroundColor: config.color }]}>
-            <Text style={styles.photoTagText}>#{exercise.number || '•'} {config.title}</Text>
+          <View style={styles.cardTopRow}>
+            <Text style={styles.photoTagText} numberOfLines={1}>
+              ✨ {exercise.title}
+            </Text>
+            {exercise.mainBenefit ? (
+              <View style={styles.benefitPill}>
+                <Text style={styles.benefitPillText} numberOfLines={1}>
+                  {exercise.mainBenefit}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={styles.mediaClip}>
+            <ExerciseIllustration exerciseId={exercise.id} />
           </View>
         </Animated.View>
-
-        {exercise.mainBenefit ? (
-          <View style={[styles.benefitPill, { backgroundColor: config.bgColor }]}>
-            <Text style={[styles.benefitPillText, { color: config.color }]}>
-              ✨ {exercise.mainBenefit}
-            </Text>
-          </View>
-        ) : null}
       </View>
 
-      {/* ── BOTTOM SECTION: Timer, Pulse, Controls ── */}
+      {/* ── BOTTOM SECTION: Timer Card & Controls ── */}
       <View style={styles.bottomSection}>
         {isFinished ? (
           /* ── Completed: "Great Job!" ── */
@@ -261,7 +266,6 @@ export default function ActivityBreakScreen() {
             </View>
             <Text style={styles.pointsText}>+ {config.points} Points</Text>
 
-            {/* Restart or Back buttons */}
             <View style={styles.completedActionsRow}>
               <TouchableOpacity
                 style={styles.restartOutlineBtn}
@@ -283,68 +287,39 @@ export default function ActivityBreakScreen() {
             </View>
           </View>
         ) : (
-          /* ── In-progress: timer & pulse guidance ── */
-          <View style={styles.timerBox}>
-            {/* Status Pulse Pill */}
-            <Animated.View
-              style={[
-                styles.statusPulseBadge,
-                {
-                  backgroundColor: isActive ? '#ECFDF5' : '#FFFBEB',
-                  borderColor: isActive ? '#10B981' : '#F59E0B',
-                  transform: [{ scale: isActive ? pulseAnim : 1 }],
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.statusDot,
-                  { backgroundColor: isActive ? '#10B981' : '#F59E0B' },
-                ]}
-              />
-              <Text
-                style={[
-                  styles.statusBadgeText,
-                  { color: isActive ? '#065F46' : '#92400E' },
-                ]}
-              >
-                {isActive ? 'Pulsing • Counting Down' : 'Timer Paused'}
-              </Text>
-            </Animated.View>
+          /* ── In-progress: Timer Card + 3-Button Controls ── */
+          <View style={styles.timerWrapper}>
+            <View style={styles.timerCard}>
+              <Text style={styles.timerText}>{mm}:{ss}</Text>
+              <Text style={styles.timerLabel}>remaining</Text>
 
-            {/* Countdown display */}
-            <Text style={styles.timerText}>{mm}:{ss}</Text>
-            <Text style={styles.timerLabel}>remaining</Text>
+              {config.instructions && config.instructions.length > 0 && (
+                <View style={styles.instructionsBox}>
+                  <Text style={styles.instructionStepLabel}>
+                    STEP {(completedSteps % config.instructions.length) + 1} OF {config.instructions.length}
+                  </Text>
+                  <Text style={styles.instructionStepText}>
+                    {config.instructions[completedSteps % config.instructions.length]}
+                  </Text>
+                </View>
+              )}
+            </View>
 
-            {config.instructions && config.instructions.length > 0 && (
-              <View style={[styles.instructionsBox, { backgroundColor: config.bgColor }]}>
-                <Text style={[styles.instructionStepLabel, { color: config.color }]}>
-                  Step {(completedSteps % config.instructions.length) + 1} of {config.instructions.length}
-                </Text>
-                <Text style={styles.instructionStepText}>
-                  {config.instructions[completedSteps % config.instructions.length]}
-                </Text>
-              </View>
-            )}
-
-            {/* ── CONTROLS ROW: Reset | Start/Pause | Skip ── */}
+            {/* ── CONTROLS ROW: Reset | Play/Pause | Finish ── */}
             <View style={styles.controlsRow}>
-              {/* Reset / Restart Button */}
               <TouchableOpacity
-                style={styles.controlIconBtn}
-                activeOpacity={0.7}
+                style={styles.sideControlWrap}
+                activeOpacity={0.75}
                 onPress={() => resetActivity(false)}
               >
-                <Ionicons name="refresh" size={22} color="#6B7280" />
+                <View style={styles.resetCircleBtn}>
+                  <Ionicons name="refresh" size={22} color="#1A1A2E" />
+                </View>
                 <Text style={styles.controlIconBtnLabel}>Reset</Text>
               </TouchableOpacity>
 
-              {/* Start / Pause Main Button */}
               <TouchableOpacity
-                style={[
-                  styles.playPauseBtn,
-                  { backgroundColor: isActive ? '#F3F0FF' : '#6C3AE0' },
-                ]}
+                style={styles.playPauseCircleBtn}
                 activeOpacity={0.85}
                 onPress={() => {
                   setIsActive(prev => {
@@ -361,26 +336,19 @@ export default function ActivityBreakScreen() {
               >
                 <Ionicons
                   name={isActive ? 'pause' : 'play'}
-                  size={26}
-                  color={isActive ? '#6C3AE0' : '#FFFFFF'}
+                  size={28}
+                  color="#FFFFFF"
                 />
-                <Text
-                  style={[
-                    styles.playPauseBtnText,
-                    { color: isActive ? '#6C3AE0' : '#FFFFFF' },
-                  ]}
-                >
-                  {isActive ? 'Pause' : 'Start'}
-                </Text>
               </TouchableOpacity>
 
-              {/* Finish / Done Early Button */}
               <TouchableOpacity
-                style={styles.controlIconBtn}
-                activeOpacity={0.7}
+                style={styles.sideControlWrap}
+                activeOpacity={0.75}
                 onPress={() => completeBreak(false)}
               >
-                <Ionicons name="checkmark-done" size={22} color="#6B7280" />
+                <View style={styles.finishCircleBtn}>
+                  <Ionicons name="checkmark" size={24} color="#FFFFFF" />
+                </View>
                 <Text style={styles.controlIconBtnLabel}>Finish</Text>
               </TouchableOpacity>
             </View>
@@ -393,7 +361,7 @@ export default function ActivityBreakScreen() {
 
 // ── Styles ─────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
+  safeArea: { flex: 1, backgroundColor: '#F4F3FF' },
 
   // Header row
   header: {
@@ -402,12 +370,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingTop: 12,
-    paddingBottom: 4,
+    paddingBottom: 10,
   },
   backBtn: {
-    width: 40, height: 40, borderRadius: 12,
-    backgroundColor: '#F5F3FF',
-    alignItems: 'center', justifyContent: 'center',
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#6C3AE0',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
   },
   headerTitleWrap: {
     flex: 1,
@@ -418,73 +394,141 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   headerEmoji: {
-    fontSize: 20,
+    fontSize: 19,
   },
   headerTitle: {
-    fontFamily: 'Poppins-Bold', fontSize: 17, color: '#1A1A2E',
+    fontFamily: 'Poppins-Bold',
+    fontSize: 17,
+    color: '#1A1A2E',
+  },
+  pointsHeaderPill: {
+    backgroundColor: '#EDE9FE',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  pointsHeaderText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 11.5,
+    color: '#6C3AE0',
   },
 
-  // Illustration
+  // Exercise Media Card
   illustrationArea: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 16,
+    paddingHorizontal: 20,
+    paddingTop: 4,
+    paddingBottom: 14,
   },
   photoCard: {
-    width: width * 0.82,
-    height: width * 0.72,
-    maxHeight: 280,
-    borderRadius: 24,
-    borderWidth: 2.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    shadowColor: '#1A1A2E',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 6,
-    position: 'relative',
-    backgroundColor: '#FFFFFF',
-  },
-  photoImage: {
     width: '100%',
-    height: '100%',
-  },
-  photoTag: {
-    position: 'absolute',
-    bottom: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
     borderRadius: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
+    padding: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#ECEAF8',
+    shadowColor: '#6C3AE0',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 16,
     elevation: 3,
   },
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+    gap: 8,
+  },
   photoTagText: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 12,
-    color: '#FFFFFF',
-    letterSpacing: 0.3,
+    flex: 1,
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12.5,
+    color: '#6C3AE0',
   },
   benefitPill: {
-    marginTop: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 16,
+    backgroundColor: '#EDE9FE',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    maxWidth: '48%',
   },
   benefitPillText: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 12.5,
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 11,
+    color: '#6C3AE0',
+  },
+  mediaClip: {
+    width: '100%',
+    borderRadius: 14,
+    overflow: 'hidden',
   },
 
   // Bottom
   bottomSection: {
-    paddingHorizontal: 24,
-    paddingBottom: 40,
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingBottom: 28,
+    justifyContent: 'space-between',
+  },
+  timerWrapper: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  timerCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 18,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ECEAF8',
+    shadowColor: '#6C3AE0',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.07,
+    shadowRadius: 16,
+    elevation: 3,
+  },
+  sideControlWrap: {
+    alignItems: 'center',
+    gap: 6,
+  },
+  resetCircleBtn: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#1A1A2E',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  playPauseCircleBtn: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: '#6C3AE0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#6C3AE0',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.35,
+    shadowRadius: 16,
+    elevation: 6,
+  },
+  finishCircleBtn: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: '#00C897',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#00C897',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 3,
   },
 
   // Completed

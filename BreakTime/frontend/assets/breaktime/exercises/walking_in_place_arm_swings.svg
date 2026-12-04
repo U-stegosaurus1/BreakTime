@@ -1,9 +1,102 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#3B82F6" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#3B82F6" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🚶‍♂️</text>
-<text x="400" y="465" text-anchor="middle" font-size="40" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Walking with Arm Swings</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBBF7A"/>
+      <stop offset="100%" stop-color="#F5A050"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="55" cy="60" r="36" fill="#3B82F6" opacity="0.06"/>
+  <circle cx="345" cy="65" r="45" fill="#3B82F6" opacity="0.05"/>
+  <circle cx="50" cy="345" r="32" fill="#3B82F6" opacity="0.07"/>
+  <circle cx="345" cy="340" r="38" fill="#3B82F6" opacity="0.05"/>
+  <circle cx="190" cy="42" r="16" fill="#3B82F6" opacity="0.08"/>
+  <circle cx="330" cy="200" r="28" fill="#3B82F6" opacity="0.04"/>
+
+  <!-- Decorative dots -->
+  <circle cx="95" cy="105" r="3" fill="#3B82F6" opacity="0.15"/>
+  <circle cx="315" cy="125" r="3.5" fill="#3B82F6" opacity="0.17"/>
+  <circle cx="120" cy="48" r="2.5" fill="#3B82F6" opacity="0.14"/>
+  <circle cx="280" cy="52" r="3" fill="#3B82F6" opacity="0.18"/>
+  <circle cx="65" cy="240" r="2.5" fill="#3B82F6" opacity="0.15"/>
+  <circle cx="340" cy="265" r="3" fill="#3B82F6" opacity="0.12"/>
+
+  <!-- Ground -->
+  <ellipse cx="200" cy="358" rx="100" ry="6" fill="#3B82F6" opacity="0.08"/>
+  <!-- Shadow -->
+  <ellipse cx="200" cy="355" rx="50" ry="7" fill="#3B82F6" opacity="0.1"/>
+
+  <!-- FIGURE: Person marching in place, one knee up, arms swinging actively -->
+
+  <!-- Standing leg (right) - planted on ground -->
+  <path d="M215 280 L218 340" stroke="url(#bodyGrad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M218 340 L228 348" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <!-- Marching leg (left) - knee raised high -->
+  <path d="M185 278 Q170 270 165 250" stroke="url(#bodyGrad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Lower leg hanging down from raised knee -->
+  <path d="M165 250 Q167 270 170 290" stroke="url(#bodyGrad)" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <!-- Foot -->
+  <path d="M170 290 L178 294" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+
+  <!-- Hips -->
+  <ellipse cx="200" cy="275" rx="22" ry="10" fill="#2563EB"/>
+
+  <!-- Torso - upright with energy -->
+  <path d="M200 275 L200 192" stroke="url(#bodyGrad)" stroke-width="20" stroke-linecap="round" fill="none"/>
+
+  <!-- Shoulders -->
+  <path d="M165 195 L238 195" stroke="#2563EB" stroke-width="11" stroke-linecap="round" fill="none"/>
+
+  <!-- Head -->
+  <circle cx="200" cy="160" r="22" fill="url(#skinGrad)"/>
+  <!-- Hair -->
+  <path d="M180 152 Q185 138 200 135 Q215 138 220 152" fill="#3D2B1A" stroke="none"/>
+
+  <!-- Left arm - swinging FORWARD and UP -->
+  <path d="M168 198 Q148 180 135 155" stroke="url(#skinGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="134" cy="153" r="5.5" fill="#F5A050"/>
+
+  <!-- Right arm - swinging BACK -->
+  <path d="M235 198 Q255 220 265 248" stroke="url(#skinGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="266" cy="250" r="5.5" fill="#F5A050"/>
+
+  <!-- Circular motion arrows at left arm (forward/up swing) -->
+  <path d="M115 145 Q108 130 118 120" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.4"/>
+  <path d="M118 120 L122 126 M118 120 L113 124" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.4"/>
+
+  <path d="M120 170 Q108 165 108 152" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M108 152 L112 157 M108 152 L104 157" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+
+  <!-- Circular motion arrows at right arm (back swing) -->
+  <path d="M285 245 Q292 258 282 268" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.4"/>
+  <path d="M282 268 L278 262 M282 268 L287 264" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.4"/>
+
+  <path d="M280 232 Q290 240 288 253" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+
+  <!-- Motion lines at feet (marching) -->
+  <path d="M155 300 L145 305" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M158 310 L148 315" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M160 320 L152 325" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.2"/>
+
+  <!-- Small motion lines at planted foot -->
+  <path d="M230 345 L240 348" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.2"/>
+  <path d="M232 350 L242 353" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.15"/>
+
+  <!-- Upward energy lines above head showing vigor -->
+  <path d="M188 130 L185 118" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M200 128 L200 115" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M212 130 L215 118" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.25"/>
 </svg>

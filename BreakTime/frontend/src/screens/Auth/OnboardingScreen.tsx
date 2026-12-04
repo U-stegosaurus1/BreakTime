@@ -65,7 +65,7 @@ function Slide({ item }: { item: typeof SLIDES[0] }) {
       {/* Subtitle */}
       <Text style={slideStyles.subtitle}>{item.subtitle}</Text>
 
-      {/* Unique SVG illustration per slide */}
+      {/* Visual element per slide */}
       <View style={slideStyles.illustrationArea}>
         <SlideIllustration type={item.illustration} size={illustrationSize} />
       </View>
@@ -76,6 +76,7 @@ function Slide({ item }: { item: typeof SLIDES[0] }) {
 const slideStyles = StyleSheet.create({
   container: {
     width,
+    flex: 1,
     paddingHorizontal: 28,
     alignItems: 'center',
   },
@@ -97,6 +98,13 @@ const slideStyles = StyleSheet.create({
   illustrationArea: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  fullCoverArea: {
+    flex: 1,
+    width,
+    marginHorizontal: -28,
+    marginTop: 12,
+    overflow: 'hidden',
   },
 });
 

@@ -1,9 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#8B5CF6" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#8B5CF6" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🐈</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Cat-Cow Stretch</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="100%" stop-color="#EDE9FE"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="ghostGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.15"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#8B5CF6" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="50" cy="50" r="30" fill="#8B5CF6" opacity="0.06"/>
+  <circle cx="355" cy="65" r="40" fill="#8B5CF6" opacity="0.05"/>
+  <circle cx="55" cy="350" r="22" fill="#8B5CF6" opacity="0.08"/>
+  <circle cx="345" cy="350" r="32" fill="#8B5CF6" opacity="0.05"/>
+  <circle cx="200" cy="32" r="15" fill="#8B5CF6" opacity="0.08"/>
+
+  <!-- Decorative dots -->
+  <circle cx="95" cy="100" r="3.5" fill="#8B5CF6" opacity="0.18"/>
+  <circle cx="320" cy="110" r="3" fill="#8B5CF6" opacity="0.2"/>
+  <circle cx="70" cy="250" r="4" fill="#8B5CF6" opacity="0.12"/>
+  <circle cx="340" cy="260" r="3" fill="#8B5CF6" opacity="0.16"/>
+  <circle cx="145" cy="42" r="2.5" fill="#8B5CF6" opacity="0.2"/>
+  <circle cx="260" cy="38" r="3" fill="#8B5CF6" opacity="0.15"/>
+
+  <!-- Floor -->
+  <ellipse cx="200" cy="358" rx="140" ry="5" fill="url(#floorGrad)"/>
+
+  <!-- Shadow -->
+  <ellipse cx="200" cy="356" rx="60" ry="7" fill="#8B5CF6" opacity="0.1"/>
+
+  <!-- Label hint: "Cat" on left side, "Cow" on right side -->
+
+  <!-- ===== GHOST FIGURE (COW - spine dipped) shown as transparent behind ===== -->
+
+  <!-- Legs for cow ghost -->
+  <path d="M 185 285 Q 183 310 180 335 Q 179 345 177 355" stroke="#8B5CF6" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.18"/>
+  <path d="M 215 285 Q 217 310 220 335 Q 221 345 223 355" stroke="#8B5CF6" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.18"/>
+
+  <!-- Cow torso - spine dipped DOWN (concave back) -->
+  <path d="M 200 285 Q 198 265 196 248 Q 194 235 190 225 Q 186 218 184 215" stroke="#8B5CF6" stroke-width="15" stroke-linecap="round" fill="none" opacity="0.2"/>
+
+  <!-- Cow spine curve (dipped) -->
+  <path d="M 184 215 Q 178 210 175 200 Q 172 185 175 175" stroke="#8B5CF6" stroke-width="15" stroke-linecap="round" fill="none" opacity="0.2"/>
+
+  <!-- Cow head (looking up slightly) -->
+  <circle cx="178" cy="155" r="18" fill="#8B5CF6" opacity="0.15"/>
+
+  <!-- Cow hands on knees -->
+  <path d="M 175 200 Q 168 215 165 230 Q 162 240 163 248" stroke="#8B5CF6" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.18"/>
+  <path d="M 185 208 Q 195 225 198 240 Q 200 248 202 255" stroke="#8B5CF6" stroke-width="8" stroke-linecap="round" fill="none" opacity="0.18"/>
+
+  <!-- ===== MAIN FIGURE (CAT - spine arched UP) ===== -->
+
+  <!-- Legs - slightly bent knees -->
+  <path d="M 188 290 Q 185 310 182 330 Q 180 345 178 355" stroke="#6D28D9" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M 178 353 Q 172 357 163 357" stroke="#6D28D9" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <path d="M 212 290 Q 215 310 218 330 Q 220 345 222 355" stroke="#6D28D9" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M 222 353 Q 228 357 237 357" stroke="#6D28D9" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <!-- Hips -->
+  <path d="M 188 285 Q 200 280 212 285" stroke="#6D28D9" stroke-width="8" stroke-linecap="round" fill="none"/>
+
+  <!-- Torso going forward and UP with arched back (cat pose - round back) -->
+  <path d="M 200 285 Q 195 265 188 248 Q 180 232 172 222 Q 165 215 160 210" stroke="url(#bodyGrad)" stroke-width="16" stroke-linecap="round" fill="none"/>
+
+  <!-- Upper body - spine arched upward (rounded) -->
+  <path d="M 160 210 Q 155 200 152 188 Q 150 178 152 170" stroke="url(#bodyGrad)" stroke-width="16" stroke-linecap="round" fill="none"/>
+
+  <!-- Head (looking down - chin tucked for cat pose) -->
+  <circle cx="155" cy="150" r="22" fill="#6D28D9"/>
+  <circle cx="148" cy="147" r="2" fill="#EDE9FE" opacity="0.35"/>
+
+  <!-- Arms/hands on bent knees -->
+  <!-- Left arm down to left knee -->
+  <path d="M 152 185 Q 148 205 150 225 Q 153 240 160 252" stroke="#6D28D9" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="161" cy="254" r="6" fill="#6D28D9"/>
+
+  <!-- Right arm to right knee area -->
+  <path d="M 165 200 Q 175 220 185 238 Q 192 248 198 258" stroke="#6D28D9" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="199" cy="260" r="6" fill="#6D28D9"/>
+
+  <!-- Knee bend indicators -->
+  <circle cx="185" cy="295" r="4" fill="#8B5CF6" opacity="0.3"/>
+  <circle cx="215" cy="295" r="4" fill="#8B5CF6" opacity="0.3"/>
+
+  <!-- ===== CURVED ARROWS ALONG SPINE showing movement ===== -->
+
+  <!-- Arrow showing upward arch (cat) -->
+  <path d="M 195 270 Q 175 240 160 220 Q 150 205 148 185" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6" stroke-dasharray="6,4"/>
+  <!-- Arrow head pointing up -->
+  <path d="M 148 185 L 152 192" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M 148 185 L 142 190" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+  <!-- Arrow showing downward dip (cow) - on the ghost side -->
+  <path d="M 215 270 Q 225 250 232 235 Q 238 220 235 205" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35" stroke-dasharray="5,5"/>
+  <!-- Arrow head pointing down -->
+  <path d="M 235 205 L 230 212" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <path d="M 235 205 L 240 210" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.35"/>
+
+  <!-- Circular motion arrow between the two spine positions -->
+  <path d="M 140 175 Q 130 155 140 140 Q 150 130 165 135" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.4"/>
+  <path d="M 165 135 L 160 140" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.4"/>
+  <path d="M 165 135 L 162 129" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.4"/>
+
+  <!-- Energy dots along spine -->
+  <circle cx="175" cy="230" r="3" fill="#8B5CF6" opacity="0.5">
+    <animate attributeName="opacity" values="0.5;0.2;0.5" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="162" cy="210" r="2.5" fill="#8B5CF6" opacity="0.45">
+    <animate attributeName="opacity" values="0.45;0.15;0.45" dur="2.3s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="155" cy="190" r="3" fill="#8B5CF6" opacity="0.4">
+    <animate attributeName="opacity" values="0.4;0.1;0.4" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="188" cy="250" r="2" fill="#8B5CF6" opacity="0.35">
+    <animate attributeName="opacity" values="0.35;0.12;0.35" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Decorative crescents -->
+  <path d="M 305 130 Q 315 125 318 133" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.15"/>
+  <path d="M 80 170 Q 72 165 70 173" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.12"/>
 </svg>

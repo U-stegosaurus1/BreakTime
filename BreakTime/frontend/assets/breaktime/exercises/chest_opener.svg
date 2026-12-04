@@ -1,9 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#F97316" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#F97316" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">👐</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Chest Opener</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FFEDD5"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#F97316" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="55" cy="55" r="30" fill="#F97316" opacity="0.07"/>
+  <circle cx="350" cy="70" r="45" fill="#F97316" opacity="0.06"/>
+  <circle cx="45" cy="350" r="28" fill="#F97316" opacity="0.08"/>
+  <circle cx="340" cy="340" r="35" fill="#F97316" opacity="0.05"/>
+  <circle cx="200" cy="35" r="20" fill="#F97316" opacity="0.08"/>
+  <circle cx="320" cy="200" r="22" fill="#F97316" opacity="0.06"/>
+
+  <!-- Decorative dots -->
+  <circle cx="100" cy="100" r="4" fill="#F97316" opacity="0.18"/>
+  <circle cx="310" cy="130" r="3" fill="#F97316" opacity="0.22"/>
+  <circle cx="85" cy="280" r="5" fill="#F97316" opacity="0.12"/>
+  <circle cx="330" cy="280" r="3.5" fill="#F97316" opacity="0.16"/>
+  <circle cx="150" cy="55" r="3" fill="#F97316" opacity="0.2"/>
+  <circle cx="270" cy="50" r="3" fill="#F97316" opacity="0.15"/>
+
+  <!-- Floor -->
+  <ellipse cx="200" cy="355" rx="120" ry="6" fill="url(#floorGrad)"/>
+
+  <!-- Shadow -->
+  <ellipse cx="200" cy="352" rx="50" ry="7" fill="#F97316" opacity="0.1"/>
+
+  <!-- FIGURE: Person standing tall, hands clasped behind back, chest forward -->
+
+  <!-- Legs -->
+  <!-- Left leg -->
+  <path d="M 188 265 Q 185 290 182 315 Q 180 335 178 350" stroke="#C2410C" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Left foot -->
+  <path d="M 178 348 Q 172 352 164 352" stroke="#C2410C" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Right leg -->
+  <path d="M 212 265 Q 215 290 218 315 Q 220 335 222 350" stroke="#C2410C" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Right foot -->
+  <path d="M 222 348 Q 228 352 236 352" stroke="#C2410C" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <!-- Torso - standing tall, chest pushed forward with slight arch -->
+  <path d="M 200 265 Q 198 240 195 215 Q 192 195 190 175 Q 188 160 192 148" stroke="url(#bodyGrad)" stroke-width="18" stroke-linecap="round" fill="none"/>
+
+  <!-- Chest area - broader to show expansion -->
+  <path d="M 170 175 Q 180 168 200 165 Q 220 168 230 175" stroke="#C2410C" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.4"/>
+
+  <!-- Head -->
+  <circle cx="195" cy="118" r="24" fill="#C2410C"/>
+  <!-- Chin slightly up -->
+  <circle cx="189" cy="114" r="2.2" fill="#FFEDD5" opacity="0.4"/>
+
+  <!-- Shoulders pulled back -->
+  <!-- Left shoulder -->
+  <path d="M 175 160 Q 160 155 148 160" stroke="#C2410C" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Right shoulder -->
+  <path d="M 210 160 Q 225 155 238 160" stroke="#C2410C" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <!-- Arms going behind back -->
+  <!-- Left arm going back -->
+  <path d="M 148 160 Q 140 180 145 200 Q 150 218 165 230" stroke="#C2410C" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Right arm going back -->
+  <path d="M 238 160 Q 245 180 240 200 Q 235 218 225 230" stroke="#C2410C" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <!-- Hands clasped behind back -->
+  <ellipse cx="195" cy="232" rx="12" ry="8" fill="#C2410C"/>
+  <!-- Connection to hands -->
+  <path d="M 165 230 Q 175 234 195 234" stroke="#C2410C" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M 225 230 Q 215 234 195 234" stroke="#C2410C" stroke-width="8" stroke-linecap="round" fill="none"/>
+
+  <!-- EXPANSION ARROWS on chest -->
+  <!-- Left expansion arrow -->
+  <path d="M 165 170 L 140 158" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M 140 158 L 145 165" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M 140 158 L 148 155" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+  <!-- Right expansion arrow -->
+  <path d="M 225 170 L 250 158" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M 250 158 L 245 165" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M 250 158 L 242 155" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+
+  <!-- Forward chest arrow -->
+  <path d="M 182 165 L 168 148" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+  <path d="M 212 165 L 226 148" stroke="#F97316" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.5"/>
+
+  <!-- Expansion radiating lines -->
+  <path d="M 160 145 L 148 135" stroke="#F97316" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M 230 145 L 242 135" stroke="#F97316" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+
+  <!-- Energy dots around chest -->
+  <circle cx="142" cy="148" r="3" fill="#F97316" opacity="0.5">
+    <animate attributeName="opacity" values="0.5;0.2;0.5" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="252" cy="148" r="3" fill="#F97316" opacity="0.5">
+    <animate attributeName="opacity" values="0.5;0.2;0.5" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="135" cy="165" r="2.5" fill="#F97316" opacity="0.35">
+    <animate attributeName="opacity" values="0.35;0.1;0.35" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="258" cy="165" r="2.5" fill="#F97316" opacity="0.35">
+    <animate attributeName="opacity" values="0.35;0.1;0.35" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Shoulder pull-back motion arcs -->
+  <path d="M 135 190 Q 125 185 120 175" stroke="#F97316" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M 255 190 Q 265 185 270 175" stroke="#F97316" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.3"/>
 </svg>

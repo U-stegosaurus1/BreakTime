@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Image, Dimensions } from 'react-native';
+import { View, Dimensions } from 'react-native';
 import Svg, { Path, Circle, Rect, G, Defs, LinearGradient, Stop, Ellipse } from 'react-native-svg';
 
 const { width: SW } = Dimensions.get('window');
@@ -331,49 +331,7 @@ export function BadgesIllustration({ width = SW * 0.85, height = SW * 0.85 }: Pr
    "Stay Active All Day"
    ══════════════════════════════════════════════════════════════════════════════ */
 export function ActiveIllustration({ width = SW * 0.85, height = SW * 0.85 }: Props) {
-  return (
-    <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-      {/* Decorative background SVG elements matching slides 1 & 2 */}
-      <Svg
-        width={width}
-        height={height}
-        viewBox="0 0 340 340"
-        style={{ position: 'absolute', top: 0, left: 0 }}
-        fill="none"
-      >
-        <Defs>
-          <LinearGradient id="activeGlow" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#EAE6FF" stopOpacity={0.8} />
-            <Stop offset="1" stopColor="#F5F3FF" stopOpacity={0.3} />
-          </LinearGradient>
-        </Defs>
-
-        {/* Soft background halo */}
-        <Circle cx="170" cy="170" r="130" fill="url(#activeGlow)" />
-        <Ellipse cx="170" cy="295" rx="75" ry="8" fill="#E8E4FF" opacity={0.6} />
-
-        {/* Floating stars and energy particles */}
-        <Path d="M55 70 L58 77 L65 77 L60 81 L62 88 L55 84 L48 88 L50 81 L45 77 L52 77 Z" fill="#FFC107" opacity={0.8} />
-        <Path d="M280 85 L282 90 L287 90 L283 93 L284 98 L280 95 L276 98 L277 93 L273 90 L278 90 Z" fill="#6C3AE0" opacity={0.4} />
-        <Path d="M42 220 L44 225 L49 225 L45 228 L46 233 L42 230 L38 233 L39 228 L35 225 L40 225 Z" fill="#FFD54F" opacity={0.6} />
-        <Path d="M295 210 L297 215 L302 215 L298 218 L299 223 L295 220 L291 223 L292 218 L288 215 L293 215 Z" fill="#8B5CF6" opacity={0.5} />
-        <Circle cx="80" cy="130" r="3.5" fill="#6C3AE0" opacity={0.3} />
-        <Circle cx="265" cy="140" r="4" fill="#FFD54F" opacity={0.7} />
-        <Circle cx="70" cy="250" r="3" fill="#DDD6FE" />
-        <Circle cx="270" cy="265" r="3.5" fill="#EDE8FF" />
-      </Svg>
-
-      {/* Main clean exercise character from official designs */}
-      <Image
-        source={require('../../../assets/illustrations/onboarding_exercise.png')}
-        style={{
-          width: width * 0.88,
-          height: height * 0.88,
-        }}
-        resizeMode="contain"
-      />
-    </View>
-  );
+  return <View style={{ width, height }} />;
 }
 
 // Default export for backward compatibility

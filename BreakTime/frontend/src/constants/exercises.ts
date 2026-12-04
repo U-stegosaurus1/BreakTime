@@ -16,7 +16,7 @@ export interface ExerciseItem {
   recommendedDuration: string;
   durationSeconds: number;
   durationDisplay: string;
-  difficulty: 'Beginner' | 'Intermediate';
+  difficulty: 'Beginner' | 'Intermediate' | 'Hard';
   mainBenefit: string;
   description: string;
   instructions: string[];
@@ -133,7 +133,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '30–45 seconds',
     durationSeconds: 45,
     durationDisplay: '45 sec',
-    difficulty: 'Beginner',
+    difficulty: 'Hard',
     mainBenefit: 'Activates the calf muscles.',
     description: 'Rise onto toes to engage calves and promote blood circulation from the legs.',
     instructions: [
@@ -268,7 +268,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '30–60 seconds',
     durationSeconds: 60,
     durationDisplay: '1 min',
-    difficulty: 'Beginner',
+    difficulty: 'Intermediate',
     mainBenefit: 'Encourages movement and raises heart rate.',
     description: 'Rhythmic knee marching with natural arm pump to wake up energy levels.',
     instructions: [
@@ -324,7 +324,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '20–30 seconds per side',
     durationSeconds: 60,
     durationDisplay: '1 min',
-    difficulty: 'Beginner',
+    difficulty: 'Hard',
     mainBenefit: 'Stretches the back of the thighs.',
     description: 'Hinge forward with one heel planted to ease tension in tight hamstrings.',
     instructions: [
@@ -378,7 +378,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '20–30 seconds per side',
     durationSeconds: 60,
     durationDisplay: '1 min',
-    difficulty: 'Beginner',
+    difficulty: 'Intermediate',
     mainBenefit: 'Stretches the front of the thighs.',
     description: 'Bend one knee behind you to lengthen the anterior thigh and hip flexors.',
     instructions: [
@@ -405,7 +405,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '5–8 repetitions (approx. 45–60 sec)',
     durationSeconds: 60,
     durationDisplay: '1 min',
-    difficulty: 'Beginner',
+    difficulty: 'Intermediate',
     mainBenefit: 'Encourages spinal movement.',
     description: 'Alternating flexion and extension of the entire spine standing or seated.',
     instructions: [
@@ -432,7 +432,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '20–30 seconds per side',
     durationSeconds: 60,
     durationDisplay: '1 min',
-    difficulty: 'Beginner',
+    difficulty: 'Intermediate',
     mainBenefit: 'Stretches the front of the hips.',
     description: 'Step into a mini-lunge to open chronically shortened hip flexors from sitting.',
     instructions: [
@@ -594,7 +594,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '30–60 seconds',
     durationSeconds: 45,
     durationDisplay: '45 sec',
-    difficulty: 'Beginner',
+    difficulty: 'Intermediate',
     mainBenefit: 'Activates the leg muscles.',
     description: 'Controlled alternating knee lifts to engage hip flexors and lower abdominals.',
     instructions: [
@@ -621,7 +621,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '1 minute',
     durationSeconds: 60,
     durationDisplay: '1 min',
-    difficulty: 'Beginner',
+    difficulty: 'Hard',
     mainBenefit: 'Provides low-impact movement.',
     description: 'Classic low-impact aerobics step: step right, touch left toe; step left, touch right toe.',
     instructions: [
@@ -675,7 +675,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '5–10 repetitions (approx. 45–60 sec)',
     durationSeconds: 60,
     durationDisplay: '1 min',
-    difficulty: 'Beginner',
+    difficulty: 'Intermediate',
     mainBenefit: 'Practices moving between sitting and standing.',
     description: 'Functional chair squat to build leg strength and reinforce safe sit-to-stand mechanics.',
     instructions: [
@@ -702,7 +702,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '5–10 repetitions (approx. 45–60 sec)',
     durationSeconds: 60,
     durationDisplay: '1 min',
-    difficulty: 'Beginner',
+    difficulty: 'Hard',
     mainBenefit: 'Activates the chest, shoulders, and arms.',
     description: 'Standing push-up against a wall to strengthen the upper body without floor equipment.',
     instructions: [
@@ -811,7 +811,7 @@ export const EXERCISES: ExerciseItem[] = [
     recommendedDuration: '1–2 minutes',
     durationSeconds: 90,
     durationDisplay: '1.5 min',
-    difficulty: 'Intermediate',
+    difficulty: 'Hard',
     mainBenefit: 'Strengthens glutes, quadriceps, and core.',
     description: 'Bodyweight squats to build lower-body endurance and metabolic vitality.',
     instructions: [

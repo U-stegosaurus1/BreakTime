@@ -110,8 +110,25 @@ function MainTabs() {
             );
           }
 
+          if (route.name === 'Home') {
+            return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.8 }}>🏠</Text>;
+          }
+          if (route.name === 'Challenges') {
+            return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.8 }}>🏆</Text>;
+          }
+          if (route.name === 'Leaderboard') {
+            return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.8 }}>📊</Text>;
+          }
+
           const iconName = iconMap[route.name] || 'circle';
-          return <MaterialCommunityIcons name={iconName} size={24} color={color} />;
+          return (
+            <MaterialCommunityIcons
+              name={iconName}
+              size={24}
+              color="#6C3AE0"
+              style={{ opacity: focused ? 1 : 0.8 }}
+            />
+          );
         },
       })}
     >

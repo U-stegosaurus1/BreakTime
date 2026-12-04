@@ -1,9 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#14B8A6" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#14B8A6" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🪑</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Seated Torso Twist</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0FDFA"/>
+      <stop offset="100%" stop-color="#CCFBF1"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <!-- Decorative circles -->
+  <circle cx="55" cy="50" r="26" fill="#14B8A6" opacity="0.06"/>
+  <circle cx="350" cy="60" r="35" fill="#14B8A6" opacity="0.05"/>
+  <circle cx="45" cy="345" r="20" fill="#14B8A6" opacity="0.07"/>
+  <circle cx="360" cy="340" r="30" fill="#14B8A6" opacity="0.05"/>
+  <circle cx="320" cy="190" r="11" fill="#14B8A6" opacity="0.08"/>
+  <!-- Decorative dots -->
+  <circle cx="95" cy="130" r="4" fill="#14B8A6" opacity="0.14"/>
+  <circle cx="310" cy="130" r="3" fill="#14B8A6" opacity="0.11"/>
+  <circle cx="80" cy="280" r="3.5" fill="#14B8A6" opacity="0.12"/>
+  <circle cx="330" cy="290" r="4.5" fill="#14B8A6" opacity="0.1"/>
+  <!-- Chair -->
+  <!-- Chair seat -->
+  <rect x="140" y="270" width="120" height="10" rx="5" fill="#0D9488" opacity="0.35"/>
+  <!-- Chair back -->
+  <rect x="245" y="180" width="10" height="95" rx="5" fill="#0D9488" opacity="0.3"/>
+  <rect x="240" y="175" width="20" height="10" rx="5" fill="#0D9488" opacity="0.3"/>
+  <!-- Chair legs -->
+  <path d="M148 280 L140 360" stroke="#0D9488" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M252 280 L260 360" stroke="#0D9488" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <!-- Ground shadow -->
+  <ellipse cx="200" cy="365" rx="75" ry="7" fill="#14B8A6" opacity="0.08"/>
+  <!-- Figure seated and twisted to the right -->
+  <!-- Lower legs (seated, feet on ground) -->
+  <path d="M170 280 L165 320 Q163 340 168 350" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M205 280 L200 320 Q198 340 203 350" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <!-- Feet -->
+  <ellipse cx="170" cy="352" rx="11" ry="5" fill="#0D9488"/>
+  <ellipse cx="205" cy="352" rx="11" ry="5" fill="#0D9488"/>
+  <!-- Thighs (seated, roughly horizontal) -->
+  <path d="M170 280 Q175 268 185 265" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M205 280 Q200 268 195 265" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Torso - twisted to the right -->
+  <g transform="translate(190, 220) rotate(-15)">
+    <!-- Main torso -->
+    <path d="M0 -45 Q0 -30 -2 -10 Q-4 15 -5 45 L10 45 Q8 15 6 -10 Q4 -30 0 -45" fill="url(#bodyGrad)" stroke="none"/>
+    <!-- Shoulders (twisted view) -->
+    <path d="M-38 -38 Q-30 -48 0 -50 Q30 -48 38 -38 L34 -15 Q22 -5 0 -3 Q-22 -5 -34 -15 Z" fill="url(#bodyGrad)"/>
+  </g>
+  <!-- Neck -->
+  <rect x="182" y="130" width="14" height="32" rx="7" fill="url(#skinGrad)" transform="rotate(-10, 189, 146)"/>
+  <!-- Head - turned right -->
+  <g transform="translate(186, 108) rotate(-15)">
+    <ellipse cx="0" cy="0" rx="25" ry="27" fill="url(#skinGrad)"/>
+    <!-- Hair -->
+    <path d="M-25 -8 Q-25 -30 0 -31 Q25 -30 25 -8" fill="#0D9488"/>
+    <!-- Eyes -->
+    <ellipse cx="-8" cy="0" rx="3" ry="3.5" fill="#134E4A"/>
+    <ellipse cx="10" cy="0" rx="3" ry="3.5" fill="#134E4A"/>
+    <!-- Smile -->
+    <path d="M-5 10 Q2 16 9 10" stroke="#134E4A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- Left arm - reaching across to right knee -->
+  <path d="M155 188 Q140 210 145 235 Q150 255 175 270" stroke="url(#bodyGrad)" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <!-- Left hand on right knee area -->
+  <circle cx="177" cy="272" r="7" fill="#5EEAD4"/>
+  <!-- Right arm - extended back/right for twist -->
+  <path d="M225 185 Q245 195 255 210 Q262 225 258 240" stroke="url(#bodyGrad)" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <circle cx="257" cy="242" r="7" fill="#5EEAD4"/>
+  <!-- Curved rotation arrow around torso -->
+  <path d="M130 190 Q115 220 120 250 Q125 265 138 272" stroke="#14B8A6" stroke-width="2.5" fill="none" opacity="0.5" stroke-linecap="round" stroke-dasharray="5 3"/>
+  <!-- Arrow head -->
+  <path d="M138 272 L130 268 M138 272 L140 263" stroke="#14B8A6" stroke-width="2.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <!-- Second rotation indicator on the other side -->
+  <path d="M270 188 Q285 215 282 245 Q278 260 268 268" stroke="#14B8A6" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round" stroke-dasharray="4 3"/>
+  <path d="M268 268 L275 264 M268 268 L266 259" stroke="#14B8A6" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+  <!-- Twist direction curved arrow at chest level -->
+  <path d="M150 170 Q170 155 195 158" stroke="#14B8A6" stroke-width="2.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <path d="M150 170 L158 168 M150 170 L153 178" stroke="#14B8A6" stroke-width="2.5" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <!-- Twist motion dots -->
+  <circle cx="125" cy="210" r="3" fill="#14B8A6" opacity="0.35"/>
+  <circle cx="118" cy="235" r="2.5" fill="#14B8A6" opacity="0.3"/>
+  <circle cx="122" cy="258" r="2" fill="#14B8A6" opacity="0.25"/>
+  <circle cx="280" cy="205" r="3" fill="#14B8A6" opacity="0.3"/>
+  <circle cx="285" cy="230" r="2.5" fill="#14B8A6" opacity="0.25"/>
+  <!-- Decorative bar -->
+  <rect x="130" y="382" width="140" height="4" rx="2" fill="#14B8A6" opacity="0.2"/>
 </svg>

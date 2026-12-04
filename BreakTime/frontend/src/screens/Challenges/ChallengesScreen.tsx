@@ -12,71 +12,57 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 import { challengeApi } from '../../services/api';
 import { useActivityStore } from '../../store/activityStore';
-import {
-  WalkIcon,
-  FootstepsIcon,
-  StretchIcon,
-  StairsIcon,
-  WaterIcon,
-} from '../../components/icons/ActivityIcons';
 
 type TabType = 'daily' | 'weekly' | 'monthly';
 
 type Challenge = {
   id: string;
   title: string;
+  description: string;
   type: TabType;
   category: string;
   progress: number;
   target: number;
   points: number;
-  iconComp: React.ComponentType<{ size?: number }>;
-  iconBg: string;
+  emoji: string;
+  accentColor: string;
   isCompleted: boolean;
 };
 
-// Map activity category/icon to SVG icon component
-const CATEGORY_ICONS: Record<string, { comp: React.ComponentType<{ size?: number }>; bg: string }> = {
-  steps:          { comp: FootstepsIcon, bg: '#E6F8F3' },
-  stretch:        { comp: StretchIcon,   bg: '#FFF6E5' },
-  breaks:         { comp: WalkIcon,      bg: '#F0EDFF' },
-  walk:           { comp: WalkIcon,      bg: '#F0EDFF' },
-  stairs:         { comp: StairsIcon,    bg: '#F5F3FF' },
-  water:          { comp: WaterIcon,     bg: '#EBF4FF' },
-  active_minutes: { comp: FootstepsIcon, bg: '#E6F8F3' },
+const CATEGORY_STYLE: Record<string, { emoji: string; color: string }> = {
+  steps:          { emoji: '👟', color: '#00C897' },
+  stretch:        { emoji: '🧘', color: '#00C897' },
+  breaks:         { emoji: '🔥', color: '#F59E0B' },
+  walk:           { emoji: '🚶', color: '#10B981' },
+  stairs:         { emoji: '🪜', color: '#8B5CF6' },
+  water:          { emoji: '💧', color: '#3B82F6' },
+  active_minutes: { emoji: '⚡', color: '#6C3AE0' },
 };
 
-// Curated challenges fallback
-const FALLBACK_CHALLENGES: Record<TabType, { id: string; title: string; category: string; target: number; points: number }[]> = {
+const FALLBACK_CHALLENGES: Record<
+  TabType,
+  { id: string; title: string; description: string; category: string; target: number; points: number }[]
+> = {
   daily: [
-    { id: '1', title: 'Complete 3 Activity Breaks', category: 'breaks',  target: 3,    points: 30 },
-    { id: '2', title: 'Walk 2,000 Steps',           category: 'steps',   target: 2000, points: 20 },
-    { id: '3', title: 'Stretch for 5 Minutes',      category: 'stretch', target: 5,    points: 15 },
-    { id: '4', title: 'Climb 10 Flights of Stairs', category: 'breaks',  target: 10,   points: 20 },
+    { id: '1', title: 'Early Bird Breaks', description: 'Complete 3 active breaks', category: 'breaks', target: 3, points: 150 },
+    { id: '2', title: 'Daily Step Sprint', description: 'Walk 3,000 steps today', category: 'steps', target: 3000, points: 200 },
+    { id: '3', title: 'Hydration Hero', description: 'Log 2,000 ml of water', category: 'water', target: 2000, points: 150 },
+    { id: '4', title: 'Stretch Master', description: 'Complete 5 stretch minutes', category: 'stretch', target: 5, points: 120 },
   ],
   weekly: [
-    { id: '5', title: 'Walk 15,000 Steps',        category: 'steps',  target: 15000, points: 50 },
-    { id: '6', title: 'Complete 15 Breaks',       category: 'breaks', target: 15,    points: 60 },
-    { id: '7', title: 'Drink 14 Glasses of Water',category: 'water',  target: 14,    points: 40 },
+    { id: '5', title: 'Campus 20K Step Sprint', description: 'Walk 20,000 steps this week', category: 'steps', target: 20000, points: 500 },
+    { id: '6', title: 'Stretch Master Week', description: 'Complete 15 stretch breaks', category: 'stretch', target: 15, points: 250 },
+    { id: '7', title: 'Hydration Streak', description: 'Log 10,000 ml water this week', category: 'water', target: 10000, points: 200 },
   ],
   monthly: [
-    { id: '8', title: 'Walk 50,000 Steps',   category: 'steps',  target: 50000, points: 200 },
-    { id: '9', title: 'Complete 60 Breaks',  category: 'breaks', target: 60,    points: 150 },
+    { id: '8', title: 'Monthly 50K Club', description: 'Walk 50,000 steps this month', category: 'steps', target: 50000, points: 1000 },
+    { id: '9', title: '60 Break Champion', description: 'Complete 60 active breaks', category: 'breaks', target: 60, points: 600 },
   ],
 };
-
-function ProgressLabel({ item }: { item: Challenge }) {
-  if (item.isCompleted) return <Text style={styles.completedText}>Completed</Text>;
-  const hasProgress = item.progress > 0;
-  return (
-    <Text style={hasProgress ? styles.progressActive : styles.progressGrey}>
-      {item.progress.toLocaleString()}/{item.target.toLocaleString()}
-    </Text>
-  );
-}
 
 export default function ChallengesScreen() {
   const navigation = useNavigation<any>();
@@ -84,12 +70,11 @@ export default function ChallengesScreen() {
   const { todayStats } = useActivityStore();
 
   const TABS: { key: TabType; label: string }[] = [
-    { key: 'daily',   label: 'Daily'   },
-    { key: 'weekly',  label: 'Weekly'  },
+    { key: 'daily', label: 'Daily' },
+    { key: 'weekly', label: 'Weekly' },
     { key: 'monthly', label: 'Monthly' },
   ];
 
-  // Fetch real challenges from backend
   const { data: serverData, isLoading, isRefetching, refetch } = useQuery({
     queryKey: ['challenges', activeTab],
     queryFn: async () => {
@@ -105,269 +90,373 @@ export default function ChallengesScreen() {
     },
   });
 
-  // Map server or fallback data
   const challenges: Challenge[] = useMemo(() => {
     if (serverData && serverData.length > 0) {
       return serverData.map((c: any) => {
         const cat = c.category || 'breaks';
-        const iconConfig = CATEGORY_ICONS[cat] || CATEGORY_ICONS.breaks;
+        const styleCfg = CATEGORY_STYLE[cat] || CATEGORY_STYLE.breaks;
         const currentVal = c.progress?.currentValue ?? 0;
-        const targetVal  = c.targetValue || 1;
-        const completed  = c.progress?.isCompleted || currentVal >= targetVal;
+        const targetVal = c.targetValue || 1;
+        const completed = Boolean(c.progress?.isCompleted) || currentVal >= targetVal;
 
         return {
           id: c.id,
           title: c.title,
+          description: c.description || `Target: ${targetVal.toLocaleString()}`,
           type: activeTab,
           category: cat,
           progress: currentVal,
           target: targetVal,
-          points: c.points || 20,
-          iconComp: iconConfig.comp,
-          iconBg: iconConfig.bg,
+          points: c.points || 100,
+          emoji: styleCfg.emoji,
+          accentColor: styleCfg.color,
           isCompleted: completed,
         };
       });
     }
 
-    // Fallback computed from actual todayStats
-    return FALLBACK_CHALLENGES[activeTab].map(f => {
-      const iconConfig = CATEGORY_ICONS[f.category] || CATEGORY_ICONS.breaks;
+    return FALLBACK_CHALLENGES[activeTab].map((f) => {
+      const styleCfg = CATEGORY_STYLE[f.category] || CATEGORY_STYLE.breaks;
       let currentVal = 0;
       if (f.category === 'breaks') currentVal = todayStats.breaksTaken || 0;
       else if (f.category === 'steps') currentVal = todayStats.stepsWalked || 0;
       else if (f.category === 'water') currentVal = todayStats.waterConsumed || 0;
-      else if (f.category === 'stretch') currentVal = Math.min(todayStats.breaksTaken * 3, f.target);
-
-      const completed = currentVal >= f.target;
+      else if (f.category === 'stretch') currentVal = Math.min((todayStats.breaksTaken || 0) * 2, f.target);
 
       return {
         id: f.id,
         title: f.title,
+        description: f.description,
         type: activeTab,
         category: f.category,
         progress: currentVal,
         target: f.target,
         points: f.points,
-        iconComp: iconConfig.comp,
-        iconBg: iconConfig.bg,
-        isCompleted: completed,
+        emoji: styleCfg.emoji,
+        accentColor: styleCfg.color,
+        isCompleted: currentVal >= f.target,
       };
     });
   }, [serverData, activeTab, todayStats]);
 
+  const featured = challenges[0];
+  const listItems = challenges.slice(1);
+  const activeCount = challenges.filter((c) => !c.isCompleted).length;
+
   const handleChallengePress = (item: Challenge) => {
     if (item.isCompleted) {
-      Alert.alert('Challenge Completed! 🏆', `You've conquered "${item.title}" and earned +${item.points} points!`);
+      Alert.alert(
+        'Challenge Completed! 🏆',
+        `You conquered "${item.title}" and earned +${item.points} bonus points!`
+      );
       return;
     }
 
     Alert.alert(
       item.title,
-      `Progress: ${item.progress.toLocaleString()} / ${item.target.toLocaleString()}\nReward: +${item.points} pts\n\nWould you like to start a break activity now?`,
+      `Progress: ${item.progress.toLocaleString()} / ${item.target.toLocaleString()}\nReward: +${item.points} pts\n\nStart an activity break now to advance this challenge?`,
       [
         { text: 'Later', style: 'cancel' },
         {
           text: 'Start Break',
-          onPress: () => {
-            navigation.navigate('ActivityBreak', { type: item.category });
-          },
+          onPress: () => navigation.navigate('ActivityBreak', { type: item.category }),
         },
       ]
     );
   };
 
+  const featuredPct = featured
+    ? Math.min(100, Math.round((featured.progress / Math.max(1, featured.target)) * 100))
+    : 0;
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor="#F4F3FF" />
 
-      <View style={styles.root}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>Challenges</Text>
-          <Text style={styles.headerSub}>Complete challenges to earn extra points & level up</Text>
-        </View>
+      <FlatList
+        data={listItems}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => refetch()}
+            colors={['#6C3AE0']}
+            tintColor="#6C3AE0"
+          />
+        }
+        ListHeaderComponent={
+          <View>
+            {/* Header */}
+            <View style={styles.headerRow}>
+              <View>
+                <Text style={styles.headerTitle}>Challenges</Text>
+                <Text style={styles.headerSub}>Compete &amp; earn bonus rewards</Text>
+              </View>
+              <View style={styles.activePill}>
+                <Text style={styles.activePillText}>{activeCount} Active</Text>
+              </View>
+            </View>
 
-        {/* Tab Row */}
-        <View style={styles.tabRow}>
-          {TABS.map(tab => {
-            const active = activeTab === tab.key;
-            return (
+            {/* Featured Gradient Card */}
+            {featured && (
               <TouchableOpacity
-                key={tab.key}
-                style={[styles.tabPill, active && styles.tabPillActive]}
-                activeOpacity={0.8}
-                onPress={() => setActiveTab(tab.key)}
+                activeOpacity={0.88}
+                onPress={() => handleChallengePress(featured)}
+                style={styles.featuredWrap}
               >
-                <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
-                  {tab.label}
+                <LinearGradient
+                  colors={['#6C3AE0', '#8A7DF0']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.featuredCard}
+                >
+                  <View style={styles.featuredBadge}>
+                    <Text style={styles.featuredBadgeText}>
+                      FEATURED • {activeTab === 'daily' ? 'TODAY' : activeTab === 'weekly' ? 'THIS WEEK' : 'THIS MONTH'}
+                    </Text>
+                  </View>
+                  <Text style={styles.featuredTitle}>{featured.title}</Text>
+                  <Text style={styles.featuredSub}>
+                    {featured.progress.toLocaleString()} / {featured.target.toLocaleString()} • +{featured.points} bonus pts
+                  </Text>
+                  <View style={styles.featuredTrack}>
+                    <View style={[styles.featuredFill, { width: `${featuredPct}%` }]} />
+                  </View>
+                </LinearGradient>
+              </TouchableOpacity>
+            )}
+
+            {/* Tab Switcher */}
+            <View style={styles.tabRow}>
+              {TABS.map((tab) => {
+                const active = activeTab === tab.key;
+                return (
+                  <TouchableOpacity
+                    key={tab.key}
+                    style={[styles.tabPill, active && styles.tabPillActive]}
+                    activeOpacity={0.8}
+                    onPress={() => setActiveTab(tab.key)}
+                  >
+                    <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                      {tab.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {isLoading && (
+              <ActivityIndicator size="small" color="#6C3AE0" style={{ marginBottom: 12 }} />
+            )}
+          </View>
+        }
+        renderItem={({ item }) => {
+          const pct = Math.min(100, Math.round((item.progress / Math.max(1, item.target)) * 100));
+          return (
+            <TouchableOpacity
+              style={styles.card}
+              activeOpacity={0.8}
+              onPress={() => handleChallengePress(item)}
+            >
+              <View style={styles.cardTop}>
+                <Text style={styles.cardTitle} numberOfLines={1}>
+                  {item.emoji}  {item.title}
                 </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {/* Loading Indicator */}
-        {isLoading && (
-          <ActivityIndicator size="small" color="#6C3AE0" style={{ marginVertical: 12 }} />
-        )}
-
-        {/* Challenge List */}
-        <FlatList
-          data={challenges}
-          keyExtractor={item => item.id}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={() => refetch()}
-              colors={['#6C3AE0']}
-              tintColor="#6C3AE0"
-            />
-          }
-          renderItem={({ item }) => {
-            const IconComp = item.iconComp;
-            return (
-              <TouchableOpacity
-                style={styles.card}
-                activeOpacity={0.75}
-                onPress={() => handleChallengePress(item)}
-              >
-                <View style={[styles.iconBox, { backgroundColor: item.iconBg }]}>
-                  <IconComp size={26} />
+                <View style={[styles.ptsPill, { backgroundColor: `${item.accentColor}18` }]}>
+                  <Text style={[styles.ptsText, { color: item.accentColor }]}>
+                    {item.isCompleted ? '✓ Done' : `+${item.points} pts`}
+                  </Text>
                 </View>
+              </View>
 
-                <View style={styles.cardBody}>
-                  <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
-                  <ProgressLabel item={item} />
-                </View>
+              <Text style={styles.cardSub}>
+                {item.description} •{' '}
+                <Text style={styles.cardSubBold}>
+                  {item.progress.toLocaleString()} / {item.target.toLocaleString()}
+                </Text>
+              </Text>
 
-                <View style={styles.ptsPill}>
-                  <Text style={styles.pts}>+{item.points} pts</Text>
-                </View>
-              </TouchableOpacity>
-            );
-          }}
-        />
-      </View>
+              <View style={styles.progressTrack}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    { width: `${pct}%`, backgroundColor: item.accentColor },
+                  ]}
+                />
+              </View>
+            </TouchableOpacity>
+          );
+        }}
+      />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
-  root:     { flex: 1, paddingTop: 16 },
-
-  header: {
+  safeArea: { flex: 1, backgroundColor: '#F4F3FF' },
+  list: {
     paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 100,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 16,
   },
   headerTitle: {
     fontFamily: 'Poppins-Bold',
-    fontSize: 26,
+    fontSize: 24,
     color: '#1A1A2E',
   },
   headerSub: {
     fontFamily: 'Poppins-Regular',
-    fontSize: 13,
-    color: '#9890B8',
-    marginTop: 2,
+    fontSize: 12.5,
+    color: '#8888AA',
+    marginTop: 1,
   },
-
-  tabRow: {
-    flexDirection: 'row',
-    paddingHorizontal: 20,
-    gap: 8,
-    marginBottom: 16,
+  activePill: {
+    backgroundColor: '#EDE9FE',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
   },
-  tabPill: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: '#F5F3FF',
-    alignItems: 'center',
-  },
-  tabPillActive: {
-    backgroundColor: '#6C3AE0',
-  },
-  tabLabel: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 13,
-    color: '#9890B8',
-  },
-  tabLabelActive: {
-    fontFamily: 'Poppins-Bold',
-    color: '#FFFFFF',
-  },
-
-  list: {
-    paddingHorizontal: 20,
-    paddingBottom: 120,
-  },
-  separator: {
-    height: 12,
-  },
-
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#F0EFF5',
-    shadowColor: '#1A1A2E',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  iconBox: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
-  },
-  cardBody: {
-    flex: 1,
-  },
-  cardTitle: {
+  activePillText: {
     fontFamily: 'Poppins-SemiBold',
-    fontSize: 14,
-    color: '#1A1A2E',
-    marginBottom: 4,
-  },
-
-  progressActive: {
-    fontFamily: 'Poppins-Medium',
     fontSize: 12,
     color: '#6C3AE0',
   },
-  progressGrey: {
+  featuredWrap: {
+    marginBottom: 16,
+    borderRadius: 20,
+    shadowColor: '#6C3AE0',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.22,
+    shadowRadius: 16,
+    elevation: 5,
+  },
+  featuredCard: {
+    borderRadius: 20,
+    padding: 18,
+  },
+  featuredBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    marginBottom: 10,
+  },
+  featuredBadgeText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 10.5,
+    color: '#FFFFFF',
+    letterSpacing: 0.4,
+  },
+  featuredTitle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 19,
+    color: '#FFFFFF',
+    marginBottom: 4,
+  },
+  featuredSub: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 12.5,
+    color: 'rgba(255,255,255,0.9)',
+    marginBottom: 14,
+  },
+  featuredTrack: {
+    height: 8,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  featuredFill: {
+    height: '100%',
+    backgroundColor: '#00C897',
+    borderRadius: 4,
+  },
+  tabRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 14,
+  },
+  tabPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#ECEAF8',
+  },
+  tabPillActive: {
+    backgroundColor: '#6C3AE0',
+    borderColor: '#6C3AE0',
+  },
+  tabLabel: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12.5,
+    color: '#8888AA',
+  },
+  tabLabelActive: {
+    color: '#FFFFFF',
+  },
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#ECEAF8',
+    shadowColor: '#6C3AE0',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 2,
+  },
+  cardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+    gap: 8,
+  },
+  cardTitle: {
+    flex: 1,
+    fontFamily: 'Poppins-Bold',
+    fontSize: 14.5,
+    color: '#1A1A2E',
+  },
+  ptsPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  ptsText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 11.5,
+  },
+  cardSub: {
     fontFamily: 'Poppins-Regular',
     fontSize: 12,
-    color: '#9890B8',
+    color: '#8888AA',
+    marginBottom: 10,
   },
-  completedText: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 12,
-    color: '#00C897',
+  cardSubBold: {
+    fontFamily: 'Poppins-SemiBold',
+    color: '#1A1A2E',
   },
-
-  ptsPill: {
-    backgroundColor: '#FFF8E7',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
-    marginLeft: 8,
+  progressTrack: {
+    height: 7,
+    backgroundColor: '#ECEAF8',
+    borderRadius: 4,
+    overflow: 'hidden',
   },
-  pts: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 13,
-    color: '#F59E0B',
+  progressFill: {
+    height: '100%',
+    borderRadius: 4,
   },
 });

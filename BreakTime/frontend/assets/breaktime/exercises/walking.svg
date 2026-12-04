@@ -1,9 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#22C55E" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#22C55E" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🚶</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Walking</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBBF7A"/>
+      <stop offset="100%" stop-color="#F5A050"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="50" cy="65" r="35" fill="#10B981" opacity="0.07"/>
+  <circle cx="355" cy="70" r="48" fill="#10B981" opacity="0.05"/>
+  <circle cx="45" cy="340" r="30" fill="#10B981" opacity="0.06"/>
+  <circle cx="350" cy="335" r="40" fill="#10B981" opacity="0.05"/>
+  <circle cx="300" cy="180" r="25" fill="#10B981" opacity="0.04"/>
+
+  <!-- Decorative dots -->
+  <circle cx="85" cy="110" r="3.5" fill="#10B981" opacity="0.15"/>
+  <circle cx="320" cy="120" r="3" fill="#10B981" opacity="0.17"/>
+  <circle cx="150" cy="40" r="3" fill="#10B981" opacity="0.14"/>
+  <circle cx="260" cy="50" r="2.5" fill="#10B981" opacity="0.18"/>
+  <circle cx="60" cy="240" r="3" fill="#10B981" opacity="0.15"/>
+  <circle cx="345" cy="250" r="3.5" fill="#10B981" opacity="0.12"/>
+
+  <!-- Ground -->
+  <ellipse cx="210" cy="355" rx="130" ry="6" fill="#10B981" opacity="0.1"/>
+  <!-- Shadow -->
+  <ellipse cx="215" cy="352" rx="55" ry="7" fill="#10B981" opacity="0.12"/>
+
+  <!-- FIGURE: Person in mid-walk stride, moving right -->
+
+  <!-- Back leg (left leg) - extended behind -->
+  <path d="M190 280 Q175 310 160 345" stroke="url(#bodyGrad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Back foot - toe on ground -->
+  <path d="M160 345 L152 342" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+
+  <!-- Front leg (right leg) - stepping forward, knee slightly bent -->
+  <path d="M210 278 Q230 305 248 340" stroke="url(#bodyGrad)" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <!-- Front foot -->
+  <path d="M248 340 L260 346" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+
+  <!-- Hips -->
+  <ellipse cx="200" cy="275" rx="20" ry="10" fill="#059669"/>
+
+  <!-- Torso - slight forward lean -->
+  <path d="M200 275 L205 195" stroke="url(#bodyGrad)" stroke-width="20" stroke-linecap="round" fill="none"/>
+
+  <!-- Shoulders -->
+  <path d="M175 198 L238 195" stroke="#059669" stroke-width="11" stroke-linecap="round" fill="none"/>
+
+  <!-- Head - slight forward tilt -->
+  <circle cx="210" cy="162" r="22" fill="url(#skinGrad)"/>
+  <!-- Hair -->
+  <path d="M190 155 Q195 140 210 138 Q225 140 230 155" fill="#3D2B1A" stroke="none"/>
+
+  <!-- Right arm - swinging back (opposite to forward leg) -->
+  <path d="M235 198 Q245 225 240 252" stroke="url(#skinGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="239" cy="254" r="5.5" fill="#F5A050"/>
+
+  <!-- Left arm - swinging forward -->
+  <path d="M178 200 Q168 220 158 240" stroke="url(#skinGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <circle cx="157" cy="242" r="5.5" fill="#F5A050"/>
+
+  <!-- Motion speed lines behind the figure -->
+  <path d="M100 200 L70 200" stroke="#10B981" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M110 220 L65 220" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M105 240 L72 240" stroke="#10B981" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.2"/>
+  <path d="M115 260 L80 260" stroke="#10B981" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.18"/>
+  <path d="M108 180 L78 180" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.22"/>
+
+  <!-- Additional shorter speed lines -->
+  <path d="M125 210 L108 210" stroke="#10B981" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.2"/>
+  <path d="M128 250 L112 250" stroke="#10B981" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.15"/>
+
+  <!-- Forward direction arrow -->
+  <path d="M280 275 L310 275" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M310 275 L304 270 M310 275 L304 280" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.3"/>
+
+  <!-- Small dust/movement particles at feet -->
+  <circle cx="148" cy="348" r="2.5" fill="#10B981" opacity="0.2"/>
+  <circle cx="140" cy="340" r="2" fill="#10B981" opacity="0.15"/>
+  <circle cx="155" cy="352" r="1.5" fill="#10B981" opacity="0.18"/>
 </svg>

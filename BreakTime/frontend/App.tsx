@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 WebBrowser.maybeCompleteAuthSession();
 import AppNavigator, { navigationRef } from './src/navigation/AppNavigator';
 import { useThemeStore } from './src/store/themeStore';
+import { Appearance } from 'react-native';
 import { useTheme } from './src/theme/useTheme';
 import { 
   useFonts,
@@ -16,7 +17,7 @@ import {
   Poppins_600SemiBold,
   Poppins_700Bold
 } from '@expo-google-fonts/poppins';
-import { ActivityIndicator, View, Alert, AppState, type AppStateStatus } from 'react-native';
+import { ActivityIndicator, View, Alert, AppState, type AppStateStatus, StatusBar } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { sensorService } from './src/services/sensorService';
 import { harService } from './src/services/harService';
@@ -36,8 +37,8 @@ const queryClient = new QueryClient({
 });
 
 export default function App() {
-  const { loadStoredTheme } = useThemeStore();
-  const { colors } = useTheme();
+  const { loadStoredTheme, setDarkMode } = useThemeStore();
+  const { colors, isDarkMode } = useTheme();
   const { isAuthenticated } = useAuthStore();
   const syncIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastLoggedHarRef = useRef<string | null>(null);
@@ -55,6 +56,16 @@ export default function App() {
   useEffect(() => {
     loadStoredTheme();
   }, [loadStoredTheme]);
+
+  // Sync with system color scheme
+  useEffect(() => {
+    const colorScheme = Appearance.getColorScheme();
+    setDarkMode(colorScheme === 'dark');
+    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
+      setDarkMode(colorScheme === 'dark');
+    });
+    return () => subscription.remove();
+  }, [setDarkMode]);
 
   useEffect(() => {
     if (!isAuthenticated || !isFirebaseConfigured) {
@@ -184,13 +195,16 @@ export default function App() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
-          <AppNavigator />
-        </QueryClientProvider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <SafeAreaProvider>
+          <QueryClientProvider client={queryClient}>
+            <AppNavigator />
+          </QueryClientProvider>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
+    </>
   );
 }
 

@@ -17,7 +17,7 @@ export default function AboutScreen({ navigation }: Props) {
       <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} backgroundColor={colors.card} />
       
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
+      <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border, paddingTop: 52 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={[styles.backIcon, { color: colors.text }]}>←</Text>
         </TouchableOpacity>
@@ -58,35 +58,6 @@ export default function AboutScreen({ navigation }: Props) {
             <PillarCard icon="🪙" title="Reward Economy" desc="Earn points on activity completion and spend them on exciting rewards in the store." colors={colors} />
             <PillarCard icon="🏆" title="Campus Competition" desc="Compete globally, among friends, or against your university colleagues in real-time." colors={colors} />
             <PillarCard icon="🔥" title="Streak Strengths" desc="Maintain daily logins and exercise break compliance to lock in active multipliers." colors={colors} />
-          </View>
-        </View>
-
-        {/* Tech Stack */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Technology Stack</Text>
-          <View style={[styles.card, { backgroundColor: colors.card }]}>
-            <TechRow label="Frontend Framework" value="React Native + TypeScript" colors={colors} />
-            <View style={[styles.techDivider, { backgroundColor: colors.border }]} />
-            <TechRow label="State & Queries" value="Zustand + React Query" colors={colors} />
-            <View style={[styles.techDivider, { backgroundColor: colors.border }]} />
-            <TechRow label="Backend API" value="Node.js + Express (TypeScript)" colors={colors} />
-            <View style={[styles.techDivider, { backgroundColor: colors.border }]} />
-            <TechRow label="Database Layer" value="PostgreSQL + Prisma ORM" colors={colors} />
-            <View style={[styles.techDivider, { backgroundColor: colors.border }]} />
-            <TechRow label="Notification Alerts" value="Firebase Cloud Messaging" colors={colors} />
-          </View>
-        </View>
-
-        {/* Credentials */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Project Team</Text>
-          <View style={[styles.card, { backgroundColor: colors.card }]}>
-            <Text style={[styles.bodyText, { color: colors.text }]}>
-              Developed and submitted as a final-year Capstone Project in Computer Science and Software Engineering.
-            </Text>
-            <Text style={[styles.bodyText, { marginTop: 8, fontStyle: 'italic', color: colors.textSecondary }]}>
-              © 2026 BreakTime Research Group. All rights reserved.
-            </Text>
           </View>
         </View>
 

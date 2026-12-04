@@ -1,9 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#10B981" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#10B981" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">🩰</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Standing Calf Raises</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+  <!-- Decorative circles -->
+  <circle cx="60" cy="55" r="28" fill="#10B981" opacity="0.06"/>
+  <circle cx="340" cy="75" r="42" fill="#10B981" opacity="0.05"/>
+  <circle cx="50" cy="330" r="18" fill="#10B981" opacity="0.07"/>
+  <circle cx="355" cy="350" r="28" fill="#10B981" opacity="0.05"/>
+  <circle cx="90" cy="200" r="10" fill="#10B981" opacity="0.09"/>
+  <!-- Decorative dots -->
+  <circle cx="320" cy="140" r="4" fill="#10B981" opacity="0.14"/>
+  <circle cx="85" cy="280" r="3.5" fill="#10B981" opacity="0.12"/>
+  <circle cx="335" cy="260" r="5" fill="#10B981" opacity="0.1"/>
+  <circle cx="110" cy="110" r="3" fill="#10B981" opacity="0.13"/>
+  <!-- Balance surface (table/chair back) on the right -->
+  <rect x="285" y="150" width="8" height="200" rx="4" fill="#059669" opacity="0.3"/>
+  <rect x="275" y="148" width="28" height="8" rx="4" fill="#059669" opacity="0.3"/>
+  <!-- Ground line -->
+  <line x1="100" y1="362" x2="300" y2="362" stroke="#10B981" stroke-width="2" opacity="0.2" stroke-linecap="round"/>
+  <!-- Ground shadow -->
+  <ellipse cx="200" cy="358" rx="55" ry="6" fill="#10B981" opacity="0.1"/>
+  <!-- Figure - on tiptoes, so feet are higher -->
+  <!-- Legs with raised heels -->
+  <path d="M185 290 L182 335 Q180 345 185 348" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M215 290 L218 335 Q220 345 215 348" stroke="url(#bodyGrad)" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <!-- Calves (emphasized) -->
+  <ellipse cx="183" cy="318" rx="7" ry="15" fill="#10B981" opacity="0.3"/>
+  <ellipse cx="217" cy="318" rx="7" ry="15" fill="#10B981" opacity="0.3"/>
+  <!-- Feet on tiptoes -->
+  <path d="M178 348 Q175 355 180 358 Q186 360 190 357" stroke="url(#bodyGrad)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M222 348 Q225 355 220 358 Q214 360 210 357" stroke="url(#bodyGrad)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <!-- Toes touching ground -->
+  <ellipse cx="185" cy="358" rx="8" ry="4" fill="#059669"/>
+  <ellipse cx="215" cy="358" rx="8" ry="4" fill="#059669"/>
+  <!-- Torso -->
+  <path d="M200 170 Q200 190 196 220 Q192 255 188 290 L212 290 Q208 255 204 220 Q202 190 200 170" fill="url(#bodyGrad)" stroke="none"/>
+  <!-- Shoulders -->
+  <path d="M158 180 Q165 168 200 164 Q235 168 242 180 L238 210 Q222 222 200 224 Q178 222 162 210 Z" fill="url(#bodyGrad)"/>
+  <!-- Neck -->
+  <rect x="192" y="128" width="16" height="38" rx="8" fill="url(#skinGrad)"/>
+  <!-- Head -->
+  <ellipse cx="200" cy="104" rx="27" ry="29" fill="url(#skinGrad)"/>
+  <!-- Hair -->
+  <path d="M173 96 Q173 72 200 70 Q227 72 227 96" fill="#059669"/>
+  <!-- Eyes -->
+  <ellipse cx="190" cy="102" rx="3" ry="3.5" fill="#064E3B"/>
+  <ellipse cx="210" cy="102" rx="3" ry="3.5" fill="#064E3B"/>
+  <!-- Confident smile -->
+  <path d="M192 114 Q200 120 208 114" stroke="#064E3B" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Left arm down at side -->
+  <path d="M158 185 Q145 215 148 255 Q150 268 153 278" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <circle cx="153" cy="280" r="7" fill="#6EE7B7"/>
+  <!-- Right arm reaching to balance surface -->
+  <path d="M242 185 Q260 195 275 200 Q282 202 288 200" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <circle cx="289" cy="199" r="7" fill="#6EE7B7"/>
+  <!-- Up arrows near heels showing lift -->
+  <path d="M170 350 L170 332" stroke="#10B981" stroke-width="2.5" fill="none" opacity="0.55" stroke-linecap="round"/>
+  <path d="M170 332 L165 339 M170 332 L175 339" stroke="#10B981" stroke-width="2.5" fill="none" opacity="0.55" stroke-linecap="round"/>
+  <path d="M230 350 L230 332" stroke="#10B981" stroke-width="2.5" fill="none" opacity="0.55" stroke-linecap="round"/>
+  <path d="M230 332 L225 339 M230 332 L235 339" stroke="#10B981" stroke-width="2.5" fill="none" opacity="0.55" stroke-linecap="round"/>
+  <!-- Additional motion lines near calves -->
+  <path d="M162 340 L155 335" stroke="#10B981" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+  <path d="M160 348 L152 345" stroke="#10B981" stroke-width="1.5" fill="none" opacity="0.25" stroke-linecap="round"/>
+  <path d="M238 340 L245 335" stroke="#10B981" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+  <path d="M240 348 L248 345" stroke="#10B981" stroke-width="1.5" fill="none" opacity="0.25" stroke-linecap="round"/>
+  <!-- Energy dots -->
+  <circle cx="168" cy="328" r="2.5" fill="#10B981" opacity="0.3"/>
+  <circle cx="232" cy="328" r="2.5" fill="#10B981" opacity="0.3"/>
+  <circle cx="160" cy="338" r="2" fill="#10B981" opacity="0.25"/>
+  <circle cx="240" cy="338" r="2" fill="#10B981" opacity="0.25"/>
+  <!-- Decorative bar -->
+  <rect x="130" y="382" width="140" height="4" rx="2" fill="#10B981" opacity="0.2"/>
 </svg>

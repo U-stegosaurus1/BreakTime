@@ -1,9 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#D946EF" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#D946EF" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">👣</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Step Touch</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDF4FF"/>
+      <stop offset="100%" stop-color="#FAE8FF"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D946EF"/>
+      <stop offset="100%" stop-color="#C026D3"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E879F9"/>
+      <stop offset="100%" stop-color="#D946EF"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#D946EF" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="55" cy="55" r="38" fill="#D946EF" opacity="0.05"/>
+  <circle cx="350" cy="70" r="50" fill="#D946EF" opacity="0.04"/>
+  <circle cx="45" cy="350" r="35" fill="#D946EF" opacity="0.06"/>
+  <circle cx="355" cy="340" r="42" fill="#D946EF" opacity="0.04"/>
+  <circle cx="200" cy="380" r="55" fill="#D946EF" opacity="0.03"/>
+
+  <!-- Decorative dots -->
+  <circle cx="85" cy="120" r="3.5" fill="#D946EF" opacity="0.2"/>
+  <circle cx="310" cy="145" r="3" fill="#D946EF" opacity="0.25"/>
+  <circle cx="70" cy="270" r="3" fill="#D946EF" opacity="0.18"/>
+  <circle cx="340" cy="260" r="4" fill="#D946EF" opacity="0.15"/>
+  <circle cx="120" cy="85" r="2.5" fill="#D946EF" opacity="0.28"/>
+  <circle cx="280" cy="90" r="3" fill="#D946EF" opacity="0.2"/>
+
+  <!-- Floor line -->
+  <line x1="80" y1="340" x2="320" y2="340" stroke="#D946EF" stroke-width="2" stroke-linecap="round" opacity="0.15"/>
+  <ellipse cx="200" cy="342" rx="70" ry="4" fill="#D946EF" opacity="0.06"/>
+
+  <!-- Figure - stepping to the right side -->
+  <g filter="url(#shadow)">
+    <!-- Right leg (stepping out to side) -->
+    <path d="M210 262 L240 295 L248 330 Q250 340 256 340" stroke="url(#bodyGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Left leg (tapping, toe touching near right) -->
+    <path d="M195 262 L215 300 L225 330 Q227 338 230 340" stroke="url(#bodyGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.7"/>
+
+    <!-- Torso - slight lean to the right -->
+    <path d="M205 172 L203 220 L203 262" stroke="url(#bodyGrad)" stroke-width="9" stroke-linecap="round" fill="none"/>
+
+    <!-- Shoulders -->
+    <path d="M172 188 L205 178 L238 188" stroke="url(#bodyGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Left arm (up and out for rhythm) -->
+    <path d="M172 188 L150 210 L138 238" stroke="url(#bodyGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Right arm (up and out for rhythm) -->
+    <path d="M238 188 L258 208 L265 235" stroke="url(#bodyGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <!-- Head -->
+    <circle cx="205" cy="148" r="24" fill="url(#bodyGrad)"/>
+    <circle cx="198" cy="142" r="8" fill="white" opacity="0.2"/>
+
+    <!-- Hips -->
+    <ellipse cx="203" cy="262" rx="18" ry="6" fill="url(#bodyGrad)" opacity="0.5"/>
+  </g>
+
+  <!-- Side-to-side rhythm arrows at feet level -->
+  <!-- Left arrow -->
+  <g opacity="0.7">
+    <line x1="155" y1="350" x2="120" y2="350" stroke="#E879F9" stroke-width="2.5" stroke-linecap="round"/>
+    <polyline points="130,344 118,350 130,356" stroke="#E879F9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+  <!-- Right arrow -->
+  <g opacity="0.7">
+    <line x1="255" y1="350" x2="290" y2="350" stroke="#E879F9" stroke-width="2.5" stroke-linecap="round"/>
+    <polyline points="280,344 292,350 280,356" stroke="#E879F9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <!-- Bounce motion lines above head -->
+  <path d="M185 118 Q205 108 225 118" stroke="#D946EF" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.3"/>
+  <path d="M190 110 Q205 102 220 110" stroke="#D946EF" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.2"/>
+
+  <!-- Rhythm dots between feet -->
+  <circle cx="200" cy="355" r="2.5" fill="#E879F9" opacity="0.4"/>
+  <circle cx="185" cy="358" r="2" fill="#E879F9" opacity="0.3"/>
+  <circle cx="215" cy="358" r="2" fill="#E879F9" opacity="0.3"/>
+
+  <!-- Motion energy curves near stepping foot -->
+  <path d="M260 335 Q270 330 265 320" stroke="#D946EF" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M265 338 Q275 332 272 322" stroke="#D946EF" stroke-width="1" stroke-linecap="round" fill="none" opacity="0.18"/>
+
+  <!-- Tap indicator at touching foot -->
+  <circle cx="230" cy="342" r="6" fill="none" stroke="#E879F9" stroke-width="1.5" opacity="0.3"/>
+  <circle cx="230" cy="342" r="10" fill="none" stroke="#E879F9" stroke-width="1" opacity="0.15"/>
 </svg>

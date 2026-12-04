@@ -1,9 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5F3FF"/><stop offset="1" stop-color="#EEF2FF"/></linearGradient></defs>
-<rect width="800" height="600" rx="48" fill="url(#bg)"/>
-<circle cx="400" cy="275" r="170" fill="#0EA5E9" opacity=".10"/>
-<circle cx="400" cy="275" r="120" fill="white" stroke="#0EA5E9" stroke-width="6"/>
-<text x="400" y="330" text-anchor="middle" font-size="150" font-family="Arial, sans-serif">💧</text>
-<text x="400" y="465" text-anchor="middle" font-size="42" font-weight="800" fill="#17153A" font-family="Arial, sans-serif">Hydration</text>
-<text x="400" y="510" text-anchor="middle" font-size="22" fill="#5B5A73" font-family="Arial, sans-serif">BreakTime guided activity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EBF4FF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#BFDBFE" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#93C5FD" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="400" rx="24" fill="url(#bg)"/>
+
+  <!-- Decorative soft circles -->
+  <circle cx="55" cy="65" r="30" fill="#3B82F6" opacity="0.06"/>
+  <circle cx="340" cy="85" r="42" fill="#3B82F6" opacity="0.05"/>
+  <circle cx="45" cy="340" r="24" fill="#3B82F6" opacity="0.05"/>
+  <circle cx="355" cy="340" r="32" fill="#3B82F6" opacity="0.04"/>
+
+  <!-- Water droplet decorations -->
+  <g opacity="0.15">
+    <path d="M80 100 Q80 85 85 80 Q90 85 90 100 Q90 108 85 108 Q80 108 80 100 Z" fill="#3B82F6"/>
+    <path d="M310 70 Q310 58 314 54 Q318 58 318 70 Q318 76 314 76 Q310 76 310 70 Z" fill="#3B82F6"/>
+    <path d="M60 260 Q60 248 64 244 Q68 248 68 260 Q68 266 64 266 Q60 266 60 260 Z" fill="#3B82F6"/>
+    <path d="M330 280 Q330 270 333 267 Q336 270 336 280 Q336 285 333 285 Q330 285 330 280 Z" fill="#3B82F6"/>
+    <path d="M100 340 Q100 330 103 327 Q106 330 106 340 Q106 345 103 345 Q100 345 100 340 Z" fill="#3B82F6"/>
+  </g>
+
+  <!-- Small decorative dots -->
+  <circle cx="90" cy="170" r="3" fill="#3B82F6" opacity="0.12"/>
+  <circle cx="320" cy="190" r="4" fill="#3B82F6" opacity="0.1"/>
+  <circle cx="75" cy="300" r="3.5" fill="#3B82F6" opacity="0.08"/>
+
+  <!-- FIGURE: Person standing, drinking from glass -->
+  <!-- Head (slightly tilted back for drinking) -->
+  <circle cx="195" cy="115" r="26" fill="url(#bodyGrad)"/>
+
+  <!-- Neck -->
+  <rect x="188" y="141" width="14" height="14" rx="4" fill="url(#bodyGrad)"/>
+
+  <!-- Torso -->
+  <path d="M168 155 Q165 200 168 260 Q172 280 195 282 Q218 280 222 260 Q225 200 222 155 Z" fill="url(#bodyGrad)"/>
+
+  <!-- Left arm - hanging down -->
+  <path d="M168 162 Q148 180 142 220 Q140 250 145 280" fill="none" stroke="url(#bodyGrad)" stroke-width="15" stroke-linecap="round"/>
+
+  <!-- Right arm - raised holding glass to mouth -->
+  <path d="M222 162 Q240 158 248 145 Q252 135 245 120" fill="none" stroke="url(#bodyGrad)" stroke-width="15" stroke-linecap="round"/>
+
+  <!-- Right hand -->
+  <circle cx="243" cy="118" r="8" fill="#2563EB"/>
+
+  <!-- Water Glass/Bottle held at mouth -->
+  <g transform="translate(240, 82)">
+    <!-- Glass body -->
+    <path d="M-10 0 L-8 40 Q-8 44 0 44 Q8 44 8 40 L10 0 Z" fill="url(#glassGrad)" stroke="#60A5FA" stroke-width="1.5"/>
+    <!-- Water inside -->
+    <path d="M-7 15 L-8 40 Q-8 44 0 44 Q8 44 8 40 L7 15 Z" fill="#60A5FA" opacity="0.5"/>
+    <!-- Glass rim -->
+    <ellipse cx="0" cy="0" rx="10" ry="3" fill="none" stroke="#93C5FD" stroke-width="1.5"/>
+  </g>
+
+  <!-- Left leg -->
+  <path d="M180 278 Q178 310 176 340 Q175 355 180 360" fill="none" stroke="url(#bodyGrad)" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Right leg -->
+  <path d="M210 278 Q212 310 214 340 Q215 355 210 360" fill="none" stroke="url(#bodyGrad)" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Left foot -->
+  <ellipse cx="176" cy="362" rx="14" ry="6" fill="#2563EB"/>
+
+  <!-- Right foot -->
+  <ellipse cx="214" cy="362" rx="14" ry="6" fill="#2563EB"/>
+
+  <!-- Sparkle lines around glass -->
+  <g stroke="#3B82F6" stroke-width="2" stroke-linecap="round" opacity="0.35">
+    <line x1="270" y1="75" x2="282" y2="68"/>
+    <line x1="275" y1="90" x2="290" y2="88"/>
+    <line x1="268" y1="105" x2="280" y2="110"/>
+    <line x1="222" y1="70" x2="215" y2="60"/>
+    <line x1="218" y1="85" x2="208" y2="82"/>
+  </g>
+
+  <!-- Sparkle stars -->
+  <g fill="#3B82F6" opacity="0.25">
+    <path d="M290 70 L292 65 L294 70 L299 72 L294 74 L292 79 L290 74 L285 72 Z"/>
+    <path d="M110 130 L111.5 126 L113 130 L117 131.5 L113 133 L111.5 137 L110 133 L106 131.5 Z"/>
+    <path d="M300 150 L301.5 146 L303 150 L307 151.5 L303 153 L301.5 157 L300 153 L296 151.5 Z"/>
+  </g>
+
+  <!-- Refreshing water drop falling -->
+  <path d="M255 130 Q255 122 258 119 Q261 122 261 130 Q261 134 258 134 Q255 134 255 130 Z" fill="#60A5FA" opacity="0.4">
+    <animate attributeName="opacity" values="0.4;0.1;0.4" dur="2s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Wavy lines at bottom -->
+  <path d="M40 385 Q80 375 120 385 Q160 395 200 385 Q240 375 280 385 Q320 395 360 385" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" opacity="0.1"/>
 </svg>
