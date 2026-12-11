@@ -1,7 +1,8 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Switch,
-  TouchableOpacity, SafeAreaView, StatusBar, ActivityIndicator, Alert, Modal, TextInput,
+  TouchableOpacity, StatusBar, Alert, Modal, TextInput,
 } from 'react-native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -11,17 +12,19 @@ import { settingsApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import { useTheme } from '../../theme/useTheme';
 import { sedentaryEngine } from '../../services/sedentaryEngine';
+import { sensorService } from '../../services/sensorService';
 
 type Props = { navigation: NativeStackNavigationProp<any> };
 
 export default function SettingsScreen({ navigation }: Props) {
   const { user, logout } = useAuthStore();
-  const { colors } = useTheme();
+  const { colors, isDarkMode } = useTheme();
   const queryClient = useQueryClient();
   const [infoModal, setInfoModal] = useState<{ title: string; body: string } | null>(null);
   const [showChangePw, setShowChangePw] = useState(false);
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
+  const [workUnit, setWorkUnit] = useState<'min' | 'hr'>('min');
 
   const defaultSettings = {
     notificationsEnabled:   true,
@@ -32,7 +35,7 @@ export default function SettingsScreen({ navigation }: Props) {
     breakReminderInterval:  30,
   };
 
-  const { data: settings = defaultSettings, isLoading } = useQuery({
+  const { data: settings = defaultSettings } = useQuery({
     queryKey: ['settings'],
     queryFn: () => settingsApi.get().then(r => r.data.data).catch(() => defaultSettings),
   });
@@ -40,6 +43,12 @@ export default function SettingsScreen({ navigation }: Props) {
   const { mutate: updateSettings } = useMutation({
     mutationFn: (newSettings: object) =>
       settingsApi.update(newSettings).catch(() => ({ data: { data: { ...settings, ...newSettings } } })),
+    onMutate: async (newSettings: object) => {
+      await queryClient.cancelQueries({ queryKey: ['settings'] });
+      const prev = queryClient.getQueryData(['settings']);
+      queryClient.setQueryData(['settings'], (old: any) => ({ ...(old || defaultSettings), ...newSettings }));
+      return { prev };
+    },
     onSuccess: (res) => { queryClient.setQueryData(['settings'], res.data.data); },
   });
 
@@ -54,24 +63,16 @@ export default function SettingsScreen({ navigation }: Props) {
   const handleNotImplemented = (feature: string) =>
     Alert.alert('Coming Soon', `${feature} will be available in the next update!`);
 
-  if (isLoading) {
-    return (
-      <View style={styles.loadingWrap}>
-        <ActivityIndicator size="large" color="#6C3AE0" />
-      </View>
-    );
-  }
-
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backBtn, { backgroundColor: colors.background }]} activeOpacity={0.7}>
+          <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Settings</Text>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Settings</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -79,18 +80,18 @@ export default function SettingsScreen({ navigation }: Props) {
 
         {/* Account Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account</Text>
-          <View style={styles.card}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Account</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <ActionRow icon="person-circle-outline" title="Edit Profile"      onPress={() => navigation.navigate('EditProfile')} />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <ActionRow icon="lock-closed-outline"   title="Change Password"   onPress={() => handleNotImplemented('Change Password')} />
           </View>
         </View>
 
         {/* Sedentary Limits & Breaks */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Sedentary &amp; Break Limits</Text>
-          <View style={styles.card}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Sedentary &amp; Break Limits</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <SettingRow
               iconName="timer-outline"
               title="Sedentary Break Alerts"
@@ -99,58 +100,86 @@ export default function SettingsScreen({ navigation }: Props) {
               disabled={!settings.notificationsEnabled}
               onToggle={() => toggleVal('breakReminders', settings.breakReminders ?? true)}
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <SettingRow
+              iconName="pulse-outline"
+              title="Sensor Activity Tracking"
+              desc="Use accelerometer, gyroscope & pedometer"
+              value={(settings as any).sensorTrackingEnabled ?? true}
+              onToggle={async () => {
+                const next = !((settings as any).sensorTrackingEnabled ?? true);
+                updateSettings({ sensorTrackingEnabled: next } as any);
+                if (next) {
+                  await sensorService.startMonitoring().catch(() => {});
+                } else {
+                  sensorService.stopMonitoring();
+                  sedentaryEngine.stop();
+                }
+              }}
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <View style={styles.limitContainer}>
               <View style={styles.limitHeader}>
-                <Ionicons name="hourglass-outline" size={20} color="#6C3AE0" style={{ marginRight: 10 }} />
+                <Ionicons name="hourglass-outline" size={20} color={colors.primary} style={{ marginRight: 10 }} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.rowTitle}>Max Sitting Duration</Text>
-                  <Text style={styles.rowDesc}>Prompt a break after this continuous sedentary limit</Text>
+                  <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Work Interval</Text>
+                  <Text style={[styles.rowDesc, { color: colors.textSecondary }]}>Set how long you want to work before a break</Text>
+                </View>
+                <View style={[styles.unitToggleWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
+                  <TouchableOpacity
+                    onPress={() => setWorkUnit('min')}
+                    style={[styles.unitBtn, workUnit === 'min' && { backgroundColor: colors.primary }]}
+                  >
+                    <Text style={[styles.unitBtnText, { color: workUnit === 'min' ? '#FFFFFF' : colors.textSecondary }]}>Min</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setWorkUnit('hr')}
+                    style={[styles.unitBtn, workUnit === 'hr' && { backgroundColor: colors.primary }]}
+                  >
+                    <Text style={[styles.unitBtnText, { color: workUnit === 'hr' ? '#FFFFFF' : colors.textSecondary }]}>Hrs</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
 
-              {[
-                [5, 10, 15, 20],
-                [30, 45, 60],
-              ].map((rowMins, rowIdx) => (
-                <View key={rowIdx} style={[styles.limitPillsRow, { marginTop: rowIdx === 0 ? 12 : 8 }]}>
-                  {rowMins.map((mins) => {
-                    const currentMins = settings.breakReminderInterval || 30;
-                    const isSelected = currentMins === mins;
-                    return (
-                      <TouchableOpacity
-                        key={mins}
-                        activeOpacity={0.8}
-                        onPress={async () => {
-                          updateSettings({ breakReminderInterval: mins });
-                          await sedentaryEngine.setSedentaryLimit(mins);
-                        }}
-                        style={[
-                          styles.limitPill,
-                          isSelected && styles.limitPillActive,
-                        ]}
-                      >
-                        <Text style={[styles.limitPillText, isSelected && styles.limitPillTextActive]}>
-                          {mins} min
+              <View style={[styles.limitPillsRow, { marginTop: 12 }]}>
+                {(workUnit === 'min' ? [15, 25, 30, 45] : [60, 90, 120, 180]).map((mins) => {
+                  const currentMins = settings.breakReminderInterval || 30;
+                  const isSelected = currentMins === mins;
+                  const label = workUnit === 'min' ? `${mins} min` : `${mins / 60} hr`;
+                  return (
+                    <TouchableOpacity
+                      key={mins}
+                      activeOpacity={0.8}
+                      onPress={async () => {
+                        updateSettings({ breakReminderInterval: mins });
+                        await sedentaryEngine.setSedentaryLimit(mins);
+                      }}
+                      style={[
+                        styles.limitPill,
+                        { backgroundColor: colors.background, borderColor: colors.border },
+                        isSelected && { backgroundColor: colors.primary, borderColor: colors.primary },
+                      ]}
+                    >
+                      <Text style={[styles.limitPillText, { color: isSelected ? '#FFFFFF' : colors.textPrimary }]}>
+                        {label}
+                      </Text>
+                      {mins === 30 && (
+                        <Text style={[styles.recommendedTag, isSelected && styles.recommendedTagActive]}>
+                          Rec
                         </Text>
-                        {mins === 30 && (
-                          <Text style={[styles.recommendedTag, isSelected && styles.recommendedTagActive]}>
-                            Rec
-                          </Text>
-                        )}
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              ))}
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
             </View>
           </View>
         </View>
 
         {/* Notifications */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Notifications</Text>
-          <View style={styles.card}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Notifications</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <SettingRow
               iconName="notifications-outline"
               title="Push Notifications"
@@ -158,7 +187,7 @@ export default function SettingsScreen({ navigation }: Props) {
               value={settings.notificationsEnabled}
               onToggle={() => toggleVal('notificationsEnabled', settings.notificationsEnabled)}
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <SettingRow
               iconName="flag-outline"
               title="Daily Challenge Reminders"
@@ -172,8 +201,8 @@ export default function SettingsScreen({ navigation }: Props) {
 
         {/* Preferences */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>App Preferences</Text>
-          <View style={styles.card}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>App Preferences</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <SettingRow
               iconName="volume-high-outline"
               title="Sounds"
@@ -181,7 +210,7 @@ export default function SettingsScreen({ navigation }: Props) {
               value={settings.soundEnabled}
               onToggle={() => toggleVal('soundEnabled', settings.soundEnabled)}
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <SettingRow
               iconName="phone-portrait-outline"
               title="Vibration"
@@ -194,8 +223,8 @@ export default function SettingsScreen({ navigation }: Props) {
 
         {/* Account & Security */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account & Security</Text>
-          <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Account & Security</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <ActionRow
               icon="key-outline"
               title="Change Password"
@@ -206,8 +235,8 @@ export default function SettingsScreen({ navigation }: Props) {
 
         {/* Support & About */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Support & About</Text>
-          <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Support & About</Text>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <ActionRow
               icon="help-circle-outline"
               title="Help & Support"
@@ -218,7 +247,7 @@ export default function SettingsScreen({ navigation }: Props) {
                 })
               }
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <ActionRow
               icon="document-text-outline"
               title="Terms of Service"
@@ -229,7 +258,7 @@ export default function SettingsScreen({ navigation }: Props) {
                 })
               }
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <ActionRow
               icon="shield-checkmark-outline"
               title="Privacy Policy"
@@ -240,14 +269,14 @@ export default function SettingsScreen({ navigation }: Props) {
                 })
               }
             />
-            <View style={styles.divider} />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <ActionRow icon="information-circle-outline" title="About BreakTime" onPress={() => navigation.navigate('About')} />
           </View>
         </View>
 
         {/* Logout */}
         <View style={styles.section}>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <TouchableOpacity style={styles.actionRow} onPress={handleLogout} activeOpacity={0.7}>
               <Ionicons name="log-out-outline" size={22} color="#EF4444" style={{ marginRight: 14 }} />
               <Text style={[styles.actionTitle, { color: '#EF4444' }]}>Log Out</Text>
@@ -256,13 +285,13 @@ export default function SettingsScreen({ navigation }: Props) {
           </View>
         </View>
 
-        <Text style={styles.version}>Version 1.0.0 (Production Build)</Text>
+        <Text style={[styles.version, { color: colors.textTertiary }]}>Version 1.0.0 (Production Build)</Text>
       </ScrollView>
 
       {/* Info / Legal Modal */}
       <Modal visible={Boolean(infoModal)} transparent animationType="fade" onRequestClose={() => setInfoModal(null)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 }}>
-          <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 20 }}>
+          <View style={{ backgroundColor: colors.surface, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: colors.border }}>
             <Text style={{ fontFamily: 'Poppins-Bold', fontSize: 18, color: colors.textPrimary, marginBottom: 10 }}>
               {infoModal?.title}
             </Text>
@@ -271,7 +300,7 @@ export default function SettingsScreen({ navigation }: Props) {
             </Text>
             <TouchableOpacity
               onPress={() => setInfoModal(null)}
-              style={{ backgroundColor: '#6C3AE0', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+              style={{ backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
             >
               <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 14, color: '#FFFFFF' }}>Close</Text>
             </TouchableOpacity>
@@ -282,7 +311,7 @@ export default function SettingsScreen({ navigation }: Props) {
       {/* Change Password Modal */}
       <Modal visible={showChangePw} transparent animationType="fade" onRequestClose={() => setShowChangePw(false)}>
         <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', padding: 24 }}>
-          <View style={{ backgroundColor: colors.card, borderRadius: 20, padding: 20 }}>
+          <View style={{ backgroundColor: colors.surface, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: colors.border }}>
             <Text style={{ fontFamily: 'Poppins-Bold', fontSize: 18, color: colors.textPrimary, marginBottom: 6 }}>
               Change Password
             </Text>
@@ -295,7 +324,7 @@ export default function SettingsScreen({ navigation }: Props) {
               secureTextEntry
               value={newPw}
               onChangeText={setNewPw}
-              style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, marginBottom: 10, color: colors.textPrimary }}
+              style={{ backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, marginBottom: 10, color: colors.textPrimary }}
             />
             <TextInput
               placeholder="Confirm new password"
@@ -303,7 +332,7 @@ export default function SettingsScreen({ navigation }: Props) {
               secureTextEntry
               value={confirmPw}
               onChangeText={setConfirmPw}
-              style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, marginBottom: 16, color: colors.textPrimary }}
+              style={{ backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, marginBottom: 16, color: colors.textPrimary }}
             />
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <TouchableOpacity
@@ -327,7 +356,7 @@ export default function SettingsScreen({ navigation }: Props) {
                   setConfirmPw('');
                   Alert.alert('Password Updated', 'Your password has been updated successfully.');
                 }}
-                style={{ flex: 1, backgroundColor: '#6C3AE0', borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+                style={{ flex: 1, backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
               >
                 <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 14, color: '#FFFFFF' }}>Update</Text>
               </TouchableOpacity>
@@ -345,15 +374,16 @@ interface SettingRowProps {
   value: boolean; disabled?: boolean; onToggle: () => void;
 }
 function SettingRow({ iconName, title, desc, value, disabled = false, onToggle }: SettingRowProps) {
+  const { colors } = useTheme();
   return (
     <View style={[styles.row, disabled && { opacity: 0.5 }]}>
-      <Ionicons name={iconName as any} size={22} color="#6C3AE0" style={styles.rowIcon} />
+      <Ionicons name={iconName as any} size={22} color={colors.primary} style={styles.rowIcon} />
       <View style={styles.rowText}>
-        <Text style={styles.rowTitle}>{title}</Text>
-        {desc && <Text style={styles.rowDesc}>{desc}</Text>}
+        <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{title}</Text>
+        {desc && <Text style={[styles.rowDesc, { color: colors.textSecondary }]}>{desc}</Text>}
       </View>
       <Switch
-        trackColor={{ false: '#E8E4F0', true: '#6C3AE0' }}
+        trackColor={{ false: colors.border, true: colors.primary }}
         thumbColor="#ffffff"
         value={value}
         onValueChange={onToggle}
@@ -365,18 +395,18 @@ function SettingRow({ iconName, title, desc, value, disabled = false, onToggle }
 
 interface ActionRowProps { icon: string; title: string; onPress: () => void; }
 function ActionRow({ icon, title, onPress }: ActionRowProps) {
+  const { colors } = useTheme();
   return (
     <TouchableOpacity style={styles.actionRow} onPress={onPress} activeOpacity={0.7}>
-      <Ionicons name={icon as any} size={22} color="#6C3AE0" style={{ marginRight: 14 }} />
-      <Text style={[styles.actionTitle, { flex: 1 }]}>{title}</Text>
-      <Ionicons name="chevron-forward" size={18} color="#C0BDCC" />
+      <Ionicons name={icon as any} size={22} color={colors.primary} style={{ marginRight: 14 }} />
+      <Text style={[styles.actionTitle, { flex: 1, color: colors.textPrimary }]}>{title}</Text>
+      <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea:    { flex: 1, backgroundColor: '#FFFFFF' },
-  loadingWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' },
 
   header: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
@@ -408,6 +438,22 @@ const styles = StyleSheet.create({
 
   limitContainer: { paddingVertical: 14 },
   limitHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
+  unitToggleWrap: {
+    flexDirection: 'row',
+    borderRadius: 10,
+    borderWidth: 1,
+    padding: 2,
+    gap: 2,
+  },
+  unitBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  unitBtnText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 11,
+  },
   limitPillsRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
   limitPill: {
     flex: 1,

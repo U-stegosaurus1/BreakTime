@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
@@ -5,7 +6,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   Dimensions,
   StatusBar,
   RefreshControl,
@@ -27,6 +27,7 @@ import { EXERCISES } from '../../constants/exercises';
 import { getExercisePhoto } from '../../constants/exercisePhotos';
 import { sedentaryEngine, type SedentaryState } from '../../services/sedentaryEngine';
 import { sensorService } from '../../services/sensorService';
+import { useTheme } from '../../theme/useTheme';
 
 const { width } = Dimensions.get('window');
 
@@ -48,18 +49,20 @@ function getGreeting(): string {
 
 // ─── Animated circular progress (CSS border-trick) ───────────────────────────
 function CircularProgress({ pct }: { pct: number }) {
+  const { colors, isDarkMode } = useTheme();
+  const trackColor = isDarkMode ? 'rgba(139, 92, 246, 0.22)' : '#EAE6FF';
   return (
     <View style={ring.container}>
-      <View style={ring.track} />
+      <View style={[ring.track, { borderColor: trackColor }]} />
       <View style={[ring.fill, {
-        borderTopColor:    '#6C3AE0',
-        borderRightColor:  pct > 25 ? '#6C3AE0' : '#EAE6FF',
-        borderBottomColor: pct > 50 ? '#6C3AE0' : '#EAE6FF',
-        borderLeftColor:   pct > 75 ? '#6C3AE0' : '#EAE6FF',
+        borderTopColor:    colors.primary,
+        borderRightColor:  pct > 25 ? colors.primary : trackColor,
+        borderBottomColor: pct > 50 ? colors.primary : trackColor,
+        borderLeftColor:   pct > 75 ? colors.primary : trackColor,
       }]} />
       <View style={ring.inner}>
-        <Text style={ring.pctText}>{pct}%</Text>
-        <Text style={ring.pctLabel}>Daily Goal</Text>
+        <Text style={[ring.pctText, { color: colors.textPrimary }]}>{pct}%</Text>
+        <Text style={[ring.pctLabel, { color: colors.textSecondary }]}>Daily Goal</Text>
       </View>
     </View>
   );
@@ -76,6 +79,7 @@ const ring = StyleSheet.create({
 
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 export default function HomeScreen() {
+  const { colors, isDarkMode } = useTheme();
   const navigation = useNavigation<any>();
   const { user } = useAuthStore();
   const { goals, todayStats, isLoading, fetchDashboardData } = useActivityStore();
@@ -152,37 +156,55 @@ export default function HomeScreen() {
       : 'Every small break counts. Keep moving for your next reward.';
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#6C3AE0']} tintColor="#6C3AE0" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.primary]} tintColor={colors.primary} />}
       >
 
         {/* ── GREETING ROW ── */}
         <View style={styles.greetingRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.greeting}>{getGreeting()}, {firstName}! 👋</Text>
-            <Text style={styles.subGreeting}>Ready to make today amazing?</Text>
+            <Text style={[styles.greeting, { color: colors.textPrimary }]}>{getGreeting()}, {firstName}! 👋</Text>
+            <Text style={[styles.subGreeting, { color: colors.textSecondary }]}>Ready to make today amazing?</Text>
           </View>
-          <TouchableOpacity
-            style={styles.profileBtn}
-            activeOpacity={0.8}
-            onPress={() => navigation.navigate('Notifications')}
-          >
-            <Ionicons name="notifications" size={22} color="#FFFFFF" />
-            <View style={styles.notifDot} />
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <TouchableOpacity
+              style={[styles.profileBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]}
+              activeOpacity={0.8}
+              onPress={() => navigation.navigate('Notifications')}
+            >
+              <Ionicons name="notifications-outline" size={20} color={colors.textPrimary} />
+              <View style={[styles.notifDot, { borderColor: colors.background }]} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.profileBtn, { backgroundColor: colors.primary }]}
+              activeOpacity={0.85}
+              onPress={() => navigation.navigate('Profile')}
+            >
+              {user?.avatarUrl ? (
+                <Image
+                  source={{ uri: user.avatarUrl }}
+                  style={{ width: 40, height: 40, borderRadius: 20 }}
+                />
+              ) : (
+                <Text style={{ fontFamily: 'Poppins-Bold', fontSize: 13, color: '#FFFFFF' }}>
+                  {(user?.fullName || 'A').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase()}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* ── LIVE MONITORING INDICATOR CARD (Layer 1) ── */}
-        <View style={styles.monitorCard}>
+        <View style={[styles.monitorCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.monitorHeader}>
-            <View style={styles.monitorStatusBadge}>
-              <View style={[styles.pulseDot, { backgroundColor: isLimitReached ? '#EF4444' : isMoving ? '#10B981' : '#6C3AE0' }]} />
-              <Text style={styles.monitorStatusText}>
+            <View style={[styles.monitorStatusBadge, { backgroundColor: isDarkMode ? 'rgba(139, 92, 246, 0.16)' : '#F5F3FF' }]}>
+              <View style={[styles.pulseDot, { backgroundColor: isLimitReached ? '#EF4444' : isMoving ? '#10B981' : colors.primary }]} />
+              <Text style={[styles.monitorStatusText, { color: colors.primary }]}>
                 {isLimitReached
                   ? 'BREAK DUE NOW'
                   : isMoving
@@ -192,15 +214,15 @@ export default function HomeScreen() {
                   : 'SITTING MONITORED'}
               </Text>
             </View>
-            <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={styles.limitPill} activeOpacity={0.7}>
-              <Ionicons name="timer-outline" size={13} color="#6C3AE0" />
-              <Text style={styles.limitPillText}>{limitMin}m limit</Text>
+            <TouchableOpacity onPress={() => navigation.navigate('Settings')} style={[styles.limitPill, { backgroundColor: isDarkMode ? 'rgba(139, 92, 246, 0.16)' : '#FAF9FF', borderColor: colors.border }]} activeOpacity={0.7}>
+              <Ionicons name="timer-outline" size={13} color={colors.primary} />
+              <Text style={[styles.limitPillText, { color: colors.primary }]}>{limitMin}m limit</Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.monitorBody}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.monitorTitle}>
+              <Text style={[styles.monitorTitle, { color: colors.textPrimary }]}>
                 {isLimitReached
                   ? 'Time for a 2-min break! ⏰'
                   : isMoving
@@ -209,7 +231,7 @@ export default function HomeScreen() {
                   ? 'Working at your desk'
                   : 'Seated posture detected'}
               </Text>
-              <Text style={styles.monitorSub}>
+              <Text style={[styles.monitorSub, { color: colors.textSecondary }]}>
                 {isLimitReached
                   ? 'Reached configured sitting limit'
                   : isMoving
@@ -218,7 +240,7 @@ export default function HomeScreen() {
               </Text>
             </View>
             <TouchableOpacity
-              style={[styles.monitorActionBtn, { backgroundColor: isLimitReached ? '#EF4444' : '#6C3AE0' }]}
+              style={[styles.monitorActionBtn, { backgroundColor: isLimitReached ? '#EF4444' : colors.primary }]}
               onPress={() => navigation.navigate('ActivityBreak', { type: nextExercise.id })}
               activeOpacity={0.85}
             >
@@ -227,39 +249,39 @@ export default function HomeScreen() {
           </View>
 
           {/* Progress bar toward sedentary limit */}
-          <View style={styles.monitorProgressBg}>
+          <View style={[styles.monitorProgressBg, { backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.1)' : '#F3F4F6' }]}>
             <View
               style={[
                 styles.monitorProgressFill,
                 {
                   width: `${sedentaryProgressPct}%`,
-                  backgroundColor: isLimitReached ? '#EF4444' : isMoving ? '#10B981' : '#6C3AE0',
+                  backgroundColor: isLimitReached ? '#EF4444' : isMoving ? '#10B981' : colors.primary,
                 },
               ]}
             />
           </View>
 
           <View style={styles.monitorFooter}>
-            <Text style={styles.monitorFootnote}>
+            <Text style={[styles.monitorFootnote, { color: colors.textSecondary }]}>
               {sittingMin}m of {limitMin}m sedentary
             </Text>
-            <Text style={styles.monitorFootnote}>
+            <Text style={[styles.monitorFootnote, { color: colors.textSecondary }]}>
               10 Hz Live Sensor Analysis
             </Text>
           </View>
         </View>
 
         {/* ── TODAY'S PROGRESS CARD ── */}
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardTitle}>Today's Progress</Text>
+            <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Today's Progress</Text>
             <TouchableOpacity onPress={() => navigation.navigate('Stats')}>
-              <Text style={styles.viewAllText}>View All</Text>
+              <Text style={[styles.viewAllText, { color: colors.primary }]}>View All</Text>
             </TouchableOpacity>
           </View>
 
-          <View style={[styles.encouragementBox, { backgroundColor: '#F5F3FF' }]}>
-            <Text style={styles.encouragementText}>{encouragement}</Text>
+          <View style={[styles.encouragementBox, { backgroundColor: isDarkMode ? 'rgba(139, 92, 246, 0.16)' : '#F5F3FF' }]}>
+            <Text style={[styles.encouragementText, { color: colors.textPrimary }]}>{encouragement}</Text>
           </View>
 
           <View style={styles.progressRow}>
@@ -268,29 +290,29 @@ export default function HomeScreen() {
             <View style={styles.metricsCol}>
               {/* Breaks */}
               <View style={styles.metricRow}>
-                <View style={[styles.metricIcon, { backgroundColor: '#E6F8F3' }]}>
+                <View style={[styles.metricIcon, { backgroundColor: isDarkMode ? 'rgba(0, 200, 151, 0.16)' : '#E6F8F3' }]}>
                   <MaterialCommunityIcons name="run-fast" size={14} color="#00C897" />
                 </View>
-                <Text style={styles.metricLabel}>Breaks</Text>
-                <Text style={styles.metricVal}>{breaks}/{breaksGoal}</Text>
+                <Text style={[styles.metricLabel, { color: colors.textPrimary }]}>Breaks</Text>
+                <Text style={[styles.metricVal, { color: colors.textSecondary }]}>{breaks}/{breaksGoal}</Text>
               </View>
 
               {/* Steps */}
               <View style={styles.metricRow}>
-                <View style={[styles.metricIcon, { backgroundColor: '#FFF6E5' }]}>
+                <View style={[styles.metricIcon, { backgroundColor: isDarkMode ? 'rgba(245, 158, 11, 0.16)' : '#FFF6E5' }]}>
                   <MaterialCommunityIcons name="shoe-sneaker" size={14} color="#F59E0B" />
                 </View>
-                <Text style={styles.metricLabel}>Steps</Text>
-                <Text style={styles.metricVal}>{steps.toLocaleString()}/{stepsGoal.toLocaleString()}</Text>
+                <Text style={[styles.metricLabel, { color: colors.textPrimary }]}>Steps</Text>
+                <Text style={[styles.metricVal, { color: colors.textSecondary }]}>{steps.toLocaleString()}/{stepsGoal.toLocaleString()}</Text>
               </View>
 
               {/* Active Time */}
               <View style={styles.metricRow}>
-                <View style={[styles.metricIcon, { backgroundColor: '#EAE6FF' }]}>
-                  <Ionicons name="time-outline" size={14} color="#6C3AE0" />
+                <View style={[styles.metricIcon, { backgroundColor: isDarkMode ? 'rgba(139, 92, 246, 0.16)' : '#EAE6FF' }]}>
+                  <Ionicons name="time-outline" size={14} color={colors.primary} />
                 </View>
-                <Text style={styles.metricLabel}>Active Time</Text>
-                <Text style={styles.metricVal}>{active}/{activeGoal} mins</Text>
+                <Text style={[styles.metricLabel, { color: colors.textPrimary }]}>Active Time</Text>
+                <Text style={[styles.metricVal, { color: colors.textSecondary }]}>{active}/{activeGoal} mins</Text>
               </View>
             </View>
           </View>
@@ -299,20 +321,20 @@ export default function HomeScreen() {
         {/* ── STREAK + POINTS ── */}
         <View style={styles.twoCol}>
           {/* Streak */}
-          <TouchableOpacity style={styles.halfCard} activeOpacity={0.85} onPress={() => navigation.navigate('Stats')}>
-            <Text style={styles.halfLabel}>Current Streak</Text>
+          <TouchableOpacity style={[styles.halfCard, { backgroundColor: colors.surface, borderColor: colors.border }]} activeOpacity={0.85} onPress={() => navigation.navigate('Stats')}>
+            <Text style={[styles.halfLabel, { color: colors.textPrimary }]}>Current Streak</Text>
             <View style={styles.halfValueRow}>
               <FireIcon size={26} />
-              <Text style={[styles.halfValue, { marginLeft: 8 }]}>{streak}</Text>
-              <Text style={styles.halfSub}> days</Text>
+              <Text style={[styles.halfValue, { color: colors.textPrimary, marginLeft: 8 }]}>{streak}</Text>
+              <Text style={[styles.halfSub, { color: colors.textSecondary }]}> days</Text>
             </View>
           </TouchableOpacity>
 
           {/* Points */}
-          <TouchableOpacity style={styles.halfCard} activeOpacity={0.85} onPress={() => navigation.navigate('Leaderboard')}>
-            <Text style={styles.halfLabel}>Points</Text>
+          <TouchableOpacity style={[styles.halfCard, { backgroundColor: colors.surface, borderColor: colors.border }]} activeOpacity={0.85} onPress={() => navigation.navigate('Leaderboard')}>
+            <Text style={[styles.halfLabel, { color: colors.textPrimary }]}>Points</Text>
             <View style={styles.halfValueRow}>
-              <Text style={styles.halfValue}>{points}</Text>
+              <Text style={[styles.halfValue, { color: colors.textPrimary }]}>{points}</Text>
               <View style={{ marginLeft: 8 }}>
                 <CoinIcon size={26} />
               </View>
@@ -321,51 +343,51 @@ export default function HomeScreen() {
         </View>
 
         {/* ── NEXT UP ── */}
-        <Text style={styles.sectionTitle}>Next Up</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Next Up</Text>
         <TouchableOpacity
-          style={styles.card}
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
           activeOpacity={0.88}
           onPress={() => navigation.navigate('ActivityBreak', { type: nextUp.type })}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <View style={styles.nextIcon}>
+            <View style={[styles.nextIcon, { backgroundColor: isDarkMode ? 'rgba(139, 92, 246, 0.16)' : '#F5F3FF' }]}>
               <MaterialCommunityIcons name={nextUp.icon} size={26} color={nextUp.iconColor} />
             </View>
 
             <View style={{ flex: 1 }}>
-              <Text style={styles.nextTitle}>{nextUp.title}</Text>
-              <Text style={styles.nextSub}>{nextUp.duration}</Text>
+              <Text style={[styles.nextTitle, { color: colors.textPrimary }]}>{nextUp.title}</Text>
+              <Text style={[styles.nextSub, { color: colors.textSecondary }]}>{nextUp.duration}</Text>
             </View>
 
-            <View style={styles.startBtn}>
+            <View style={[styles.startBtn, { backgroundColor: colors.primary }]}>
               <Text style={styles.startBtnText}>Start</Text>
             </View>
           </View>
         </TouchableOpacity>
 
         {/* ── UP NEXT EXERCISES GRID ── */}
-        <Text style={styles.sectionTitle}>Up Next Exercises</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Up Next Exercises</Text>
         <View style={styles.upNextGrid}>
           {[0, 1, 2, 3].map(offset => {
             const ex = EXERCISES[(breaks + offset) % EXERCISES.length];
             return (
               <TouchableOpacity
                 key={ex.id}
-                style={styles.upNextCard}
+                style={[styles.upNextCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
                 activeOpacity={0.85}
                 onPress={() => navigation.navigate('ActivityBreak', { type: ex.id })}
               >
-                <View style={styles.upNextImgWrap}>
+                <View style={[styles.upNextImgWrap, { backgroundColor: isDarkMode ? 'rgba(139, 92, 246, 0.16)' : '#F4F3FF' }]}>
                   <Image
                     source={getExercisePhoto(ex.id)}
                     style={styles.upNextImg}
                     resizeMode="cover"
                   />
                 </View>
-                <Text style={styles.upNextTitle} numberOfLines={1}>
+                <Text style={[styles.upNextTitle, { color: colors.textPrimary }]} numberOfLines={1}>
                   {ex.title}
                 </Text>
-                <Text style={styles.upNextMeta} numberOfLines={1}>
+                <Text style={[styles.upNextMeta, { color: colors.textSecondary }]} numberOfLines={1}>
                   {ex.durationDisplay} • +{ex.points} pts
                 </Text>
               </TouchableOpacity>
@@ -374,7 +396,7 @@ export default function HomeScreen() {
         </View>
 
         {/* ── QUICK ACTIONS ── */}
-        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Quick Actions</Text>
         <View style={styles.quickRow}>
           {QUICK_ACTIONS.map(action => {
             const IconComp = action.icon;
@@ -388,10 +410,10 @@ export default function HomeScreen() {
                   else navigation.navigate('ActivityBreak', { type: action.type });
                 }}
               >
-                <View style={[styles.quickIconBox, { backgroundColor: action.bgColor }]}>
+                <View style={[styles.quickIconBox, { backgroundColor: isDarkMode ? 'rgba(139, 92, 246, 0.16)' : action.bgColor }]}>
                   <IconComp size={32} />
                 </View>
-                <Text style={styles.quickLabel}>{action.label}</Text>
+                <Text style={[styles.quickLabel, { color: colors.textPrimary }]}>{action.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -620,6 +642,48 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
     marginBottom: 20,
+  },
+  xpCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 14,
+  },
+  xpTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  xpLevelLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  xpCrownBox: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  xpLevelText: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 13,
+  },
+  xpValueText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12,
+  },
+  xpTrack: {
+    height: 8,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  xpFill: {
+    height: '100%',
+    borderRadius: 4,
   },
   upNextCard: {
     width: '48%',

@@ -68,8 +68,9 @@ const Tab = createBottomTabNavigator<TabParamList>();
 // Bottom tab navigator matching the design exactly:
 // Home | Challenges | Play (center) | Leaderboard | Profile
 function MainTabs() {
-  const activeColor = '#6C3AE0';
-  const inactiveColor = '#9890B8';
+  const { colors, isDarkMode } = useTheme();
+  const activeColor = colors.primary;
+  const inactiveColor = colors.textSecondary;
 
   return (
     <Tab.Navigator
@@ -83,7 +84,13 @@ function MainTabs() {
           fontSize: 10,
           marginBottom: Platform.OS === 'ios' ? 0 : 6,
         },
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [
+          styles.tabBar,
+          {
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+          },
+        ],
         tabBarIcon: ({ focused, color }) => {
           // Exact icons matching the design mockup
           const iconMap: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> = {
@@ -99,12 +106,12 @@ function MainTabs() {
             return (
               <View style={[
                 styles.playTabIcon,
-                { backgroundColor: focused ? '#6C3AE0' : '#EAE6FF' }
+                { backgroundColor: focused ? colors.primary : (isDarkMode ? colors.border : '#EAE6FF') }
               ]}>
                 <MaterialCommunityIcons
                   name={focused ? 'gamepad-variant' : 'gamepad-variant-outline'}
                   size={28}
-                  color={focused ? '#FFFFFF' : '#6C3AE0'}
+                  color={focused ? '#FFFFFF' : colors.primary}
                 />
               </View>
             );

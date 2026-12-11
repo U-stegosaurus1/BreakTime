@@ -6,7 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.breaktime.app",
@@ -35,7 +37,9 @@
         {
           "iosUrlScheme": "com.googleusercontent.apps.462203715552-l8d631ao5tdfpa3gul9pi3eucqub3bhs"
         }
-      ]
+      ],
+      "expo-font",
+      "expo-web-browser"
     ]
   }
 }

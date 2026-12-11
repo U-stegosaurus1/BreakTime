@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -6,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  SafeAreaView,
   TextInput,
   Image,
 } from 'react-native';
@@ -53,7 +53,7 @@ export default function PlayScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
       <View style={styles.header}>
@@ -132,8 +132,8 @@ export default function PlayScreen() {
                 style={[
                   styles.categoryPill,
                   {
-                    backgroundColor: isLvlActive ? '#1A1A2E' : isDarkMode ? colors.card : '#ECEAF8',
-                    borderColor: isLvlActive ? '#1A1A2E' : 'transparent',
+                    backgroundColor: isLvlActive ? (isDarkMode ? colors.primary : '#1A1A2E') : isDarkMode ? colors.card : '#ECEAF8',
+                    borderColor: isLvlActive ? (isDarkMode ? colors.primary : '#1A1A2E') : 'transparent',
                     paddingVertical: 6,
                   },
                 ]}
@@ -179,7 +179,7 @@ export default function PlayScreen() {
                   !isSelected && { borderColor: 'transparent', borderWidth: 2 },
                 ]}
               >
-                <View style={[styles.photoThumbContainer, { borderColor: isSelected ? colors.primary : '#E5E7EB' }]}>
+                <View style={[styles.photoThumbContainer, { borderColor: isSelected ? colors.primary : (isDarkMode ? colors.border : '#E5E7EB') }]}>
                   <Image
                     source={getExercisePhoto(opt.id)}
                     style={styles.photoThumbImage}
@@ -208,8 +208,8 @@ export default function PlayScreen() {
                       <Ionicons name="time-outline" size={13} color={colors.textSecondary} />
                       <Text style={[styles.metaText, { color: colors.textSecondary }]}>{opt.recommendedDuration}</Text>
                     </View>
-                    <View style={[styles.difficultyBadge, { backgroundColor: opt.difficulty === 'Intermediate' ? '#FEF3C7' : '#DCFCE7' }]}>
-                      <Text style={[styles.difficultyText, { color: opt.difficulty === 'Intermediate' ? '#D97706' : '#15803D' }]}>
+                    <View style={[styles.difficultyBadge, { backgroundColor: opt.difficulty === 'Intermediate' ? (isDarkMode ? 'rgba(245, 158, 11, 0.18)' : '#FEF3C7') : (isDarkMode ? 'rgba(34, 197, 94, 0.18)' : '#DCFCE7') }]}>
+                      <Text style={[styles.difficultyText, { color: opt.difficulty === 'Intermediate' ? (isDarkMode ? '#FBBF24' : '#D97706') : (isDarkMode ? '#4ADE80' : '#15803D') }]}>
                         {opt.difficulty}
                       </Text>
                     </View>

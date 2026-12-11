@@ -1,15 +1,17 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Dimensions,
   FlatList,
+  Image,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useTheme } from '../../theme/useTheme';
 import {
   TrophyIllustration,
   BadgesIllustration,
@@ -50,20 +52,43 @@ function SlideIllustration({ type, size }: { type: IllustrationKey; size: number
     case 'badges':
       return <BadgesIllustration width={size} height={size} />;
     case 'active':
-      return <ActiveIllustration width={size} height={size} />;
+      return (
+        <Image
+          source={require('../../../assets/onboarding-slide-3.jpg')}
+          style={{ width: size, height: size, borderRadius: 24 }}
+          resizeMode="cover"
+        />
+      );
   }
 }
 
 // ── Single slide component ─────────────────────────────────────────────────────
-function Slide({ item }: { item: typeof SLIDES[0] }) {
+function Slide({ item, colors }: { item: typeof SLIDES[0]; colors: any }) {
   const illustrationSize = width * 0.82;
+
+  if (item.illustration === 'active') {
+    return (
+      <View style={[slideStyles.container, { paddingHorizontal: 0, justifyContent: 'flex-end', backgroundColor: '#100E19' }]}>
+        <Image
+          source={require('../../../assets/onboarding-slide-3.jpg')}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
+        <View style={{ width: '100%', paddingHorizontal: 28, paddingTop: 32, paddingBottom: 24, backgroundColor: 'rgba(19, 17, 28, 0.65)', alignItems: 'center' }}>
+          <Text style={[slideStyles.title, { color: '#FFFFFF' }]}>{item.title}</Text>
+          <Text style={[slideStyles.subtitle, { color: 'rgba(255,255,255,0.88)' }]}>{item.subtitle}</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={slideStyles.container}>
       {/* Title first — matching design layout */}
-      <Text style={slideStyles.title}>{item.title}</Text>
+      <Text style={[slideStyles.title, { color: colors.textPrimary }]}>{item.title}</Text>
 
       {/* Subtitle */}
-      <Text style={slideStyles.subtitle}>{item.subtitle}</Text>
+      <Text style={[slideStyles.subtitle, { color: colors.textSecondary }]}>{item.subtitle}</Text>
 
       {/* Visual element per slide */}
       <View style={slideStyles.illustrationArea}>
@@ -111,6 +136,7 @@ const slideStyles = StyleSheet.create({
 // ── Main Onboarding Screen ─────────────────────────────────────────────────────
 export default function OnboardingScreen() {
   const navigation  = useNavigation<any>();
+  const { colors, isDarkMode } = useTheme();
   const [current, setCurrent] = useState(0);
   const flatRef = useRef<FlatList>(null);
 
@@ -129,15 +155,15 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Slides */}
       <FlatList
         ref={flatRef}
         data={SLIDES}
         keyExtractor={item => item.id}
-        renderItem={({ item }) => <Slide item={item} />}
+        renderItem={({ item }) => <Slide item={item} colors={colors} />}
         horizontal
         pagingEnabled
         scrollEnabled={false}
@@ -153,7 +179,9 @@ export default function OnboardingScreen() {
             key={idx}
             style={[
               styles.dot,
-              idx === current ? styles.dotActive : styles.dotInactive,
+              idx === current
+                ? [styles.dotActive, { backgroundColor: colors.primary }]
+                : [styles.dotInactive, { backgroundColor: colors.border }],
             ]}
           />
         ))}
@@ -162,11 +190,11 @@ export default function OnboardingScreen() {
       {/* Bottom bar: Skip left | Next right */}
       <View style={styles.bottomBar}>
         <TouchableOpacity onPress={handleSkip} activeOpacity={0.7}>
-          <Text style={styles.skipText}>Skip</Text>
+          <Text style={[styles.skipText, { color: colors.textSecondary }]}>Skip</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.nextBtn}
+          style={[styles.nextBtn, { backgroundColor: colors.primary }]}
           activeOpacity={0.85}
           onPress={handleNext}
         >

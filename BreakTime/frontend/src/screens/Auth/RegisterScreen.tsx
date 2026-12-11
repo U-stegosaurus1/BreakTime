@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -5,17 +6,16 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   Alert,
   ActivityIndicator,
   Platform,
   TextInput,
   KeyboardAvoidingView,
+  ImageBackground,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/authStore';
 import { useTheme } from '../../theme/useTheme';
@@ -24,31 +24,46 @@ import BreakTimeLogo from '../../components/branding/BreakTimeLogo';
 type Props = { navigation: NativeStackNavigationProp<RootStackParamList, 'Register'> };
 
 export default function RegisterScreen({ navigation }: Props) {
-  const { isDarkMode } = useTheme();
+  const { colors, isDarkMode } = useTheme();
   const [form, setForm] = useState({ fullName: '', email: '', password: '', confirm: '' });
   const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { register, isLoading, googleLogin } = useAuthStore();
 
-  const bg = isDarkMode ? '#0F0D17' : '#F4F3FF';
-  const cardBg = isDarkMode ? '#1A1726' : '#FFFFFF';
-  const cardBorder = isDarkMode ? '#2D2842' : '#E8E4F8';
-  const inputBg = isDarkMode ? '#13101D' : '#F8F7FD';
-  const inputBorder = isDarkMode ? '#2D2842' : '#E4E0F5';
-  const textPrimary = isDarkMode ? '#F3F0FF' : '#1A1A2E';
-  const textSecondary = isDarkMode ? '#9E96BE' : '#736B91';
-  const labelColor = isDarkMode ? '#D4CEEE' : '#3F385C';
-
   const update = (key: string, val: string) => setForm(f => ({ ...f, [key]: val }));
+
+  const passwordStrength = useMemo(() => {
+    const pw = form.password;
+    if (!pw) {
+      return { score: 0, label: '', color: colors.border };
+    }
+    let score = 0;
+    if (pw.length >= 6) score += 1;
+    if (pw.length >= 8) score += 1;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
+    if (/[0-9]/.test(pw) || /[^A-Za-z0-9]/.test(pw)) score += 1;
+
+    if (score <= 1) return { score: 1, label: 'Weak', color: colors.error };
+    if (score === 2) return { score: 2, label: 'Fair', color: colors.streakOrange };
+    if (score === 3) return { score: 3, label: 'Good', color: colors.primary };
+    return { score: 4, label: 'Strong', color: colors.accent };
+  }, [form.password, colors]);
 
   const passwordCriteria = useMemo(() => {
     const hasMinLength = form.password.length >= 6;
     const hasMatch = form.confirm.length > 0 && form.password === form.confirm;
-    return { hasMinLength, hasMatch };
+    const hasMismatch = form.confirm.length > 0 && form.password !== form.confirm;
+    return { hasMinLength, hasMatch, hasMismatch };
   }, [form.password, form.confirm]);
 
+  const busy = isLoading || isSubmitting;
+
   const handleRegister = async () => {
+    if (busy) return;
+
     if (!form.fullName.trim() || !form.email.trim() || !form.password.trim()) {
       Alert.alert('Missing Information', 'Please fill in all required fields to continue.');
       return;
@@ -62,6 +77,7 @@ export default function RegisterScreen({ navigation }: Props) {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       await register({
         email: form.email.trim(),
@@ -83,10 +99,13 @@ export default function RegisterScreen({ navigation }: Props) {
         msg = e.message.replace(/^Firebase:\s*/, '');
       }
       Alert.alert('Registration Failed', msg);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleGoogleRegister = async () => {
+    if (busy) return;
     try {
       await googleLogin();
     } catch (e: any) {
@@ -95,11 +114,17 @@ export default function RegisterScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: bg }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={bg} />
+    <ImageBackground
+      source={require('../../../assets/auth-bg.jpg')}
+      style={{ flex: 1 }}
+      resizeMode="cover"
+    >
+      <View style={{ flex: 1, backgroundColor: 'rgba(16, 14, 25, 0.52)' }}>
+        <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]}>
+          <StatusBar barStyle="light-content" />
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.kav}
       >
         <ScrollView
@@ -107,82 +132,73 @@ export default function RegisterScreen({ navigation }: Props) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Brand Header */}
+          {/* Compact Top-Left Brand Header */}
+          <View style={styles.brandRow}>
+            <BreakTimeLogo size={36} />
+          </View>
+
+          {/* Title & Subtitle */}
           <View style={styles.headerArea}>
-            <BreakTimeLogo size={50} />
-            <Text style={[styles.title, { color: textPrimary }]}>Create Account</Text>
-            <Text style={[styles.subtitle, { color: textSecondary }]}>
-              Start building healthier daily break habits
+            <Text style={[styles.title, { color: '#FFFFFF' }]}>Create account</Text>
+            <Text style={[styles.subtitle, { color: 'rgba(255,255,255,0.78)' }]}>
+              Start building healthier habits, one break at a time
             </Text>
           </View>
 
-          {/* Segmented Switcher */}
-          <View style={[styles.tabBar, { backgroundColor: isDarkMode ? '#1A1726' : '#E9E6F8', borderColor: cardBorder }]}>
-            <TouchableOpacity
-              style={styles.tabInactive}
-              onPress={() => navigation.replace('Login')}
-              activeOpacity={0.75}
-            >
-              <Text style={[styles.tabInactiveText, { color: textSecondary }]}>Sign In</Text>
-            </TouchableOpacity>
-            <View style={[styles.tabActive, { backgroundColor: isDarkMode ? '#6C3AE0' : '#FFFFFF' }]}>
-              <Text style={[styles.tabActiveText, { color: isDarkMode ? '#FFFFFF' : '#6C3AE0' }]}>Create Account</Text>
-            </View>
-          </View>
-
-          {/* Solid Form Card */}
-          <View style={[styles.card, { backgroundColor: cardBg, borderColor: cardBorder }]}>
+          {/* Un-nested Form */}
+          <View style={styles.form}>
             {/* Full Name */}
             <View style={styles.fieldGroup}>
-              <Text style={[styles.inputLabel, { color: labelColor }]}>Full Name</Text>
+              <Text style={[styles.inputLabel, { color: 'rgba(255,255,255,0.78)' }]}>Full Name</Text>
               <View
                 style={[
                   styles.inputWrap,
                   {
-                    backgroundColor: inputBg,
-                    borderColor: focusedField === 'fullName' ? '#6C3AE0' : inputBorder,
+                    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+                    borderColor: focusedField === 'fullName' ? colors.primary : 'rgba(255, 255, 255, 0.22)',
                   },
                 ]}
               >
                 <Ionicons
                   name="person-outline"
                   size={18}
-                  color={focusedField === 'fullName' ? '#6C3AE0' : textSecondary}
+                  color={focusedField === 'fullName' ? colors.primary : colors.textSecondary}
                 />
                 <TextInput
-                  style={[styles.input, { color: textPrimary }]}
+                  style={[styles.input, { color: '#FFFFFF' }]}
                   placeholder="Alex Boateng"
-                  placeholderTextColor={isDarkMode ? '#5B5478' : '#A9A2C4'}
+                  placeholderTextColor="rgba(255, 255, 255, 0.55)"
                   value={form.fullName}
                   onChangeText={v => update('fullName', v)}
                   onFocus={() => setFocusedField('fullName')}
                   onBlur={() => setFocusedField(null)}
                   autoCapitalize="words"
+                  returnKeyType="next"
                 />
               </View>
             </View>
 
             {/* Email */}
             <View style={styles.fieldGroup}>
-              <Text style={[styles.inputLabel, { color: labelColor }]}>Email Address</Text>
+              <Text style={[styles.inputLabel, { color: 'rgba(255,255,255,0.78)' }]}>Email</Text>
               <View
                 style={[
                   styles.inputWrap,
                   {
-                    backgroundColor: inputBg,
-                    borderColor: focusedField === 'email' ? '#6C3AE0' : inputBorder,
+                    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+                    borderColor: focusedField === 'email' ? colors.primary : 'rgba(255, 255, 255, 0.22)',
                   },
                 ]}
               >
                 <Ionicons
                   name="mail-outline"
                   size={18}
-                  color={focusedField === 'email' ? '#6C3AE0' : textSecondary}
+                  color={focusedField === 'email' ? colors.primary : colors.textSecondary}
                 />
                 <TextInput
-                  style={[styles.input, { color: textPrimary }]}
+                  style={[styles.input, { color: '#FFFFFF' }]}
                   placeholder="you@campus.edu"
-                  placeholderTextColor={isDarkMode ? '#5B5478' : '#A9A2C4'}
+                  placeholderTextColor="rgba(255, 255, 255, 0.55)"
                   value={form.email}
                   onChangeText={v => update('email', v)}
                   onFocus={() => setFocusedField('email')}
@@ -190,356 +206,383 @@ export default function RegisterScreen({ navigation }: Props) {
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
+                  returnKeyType="next"
                 />
               </View>
             </View>
 
             {/* Password */}
             <View style={styles.fieldGroup}>
-              <Text style={[styles.inputLabel, { color: labelColor }]}>Password</Text>
+              <Text style={[styles.inputLabel, { color: 'rgba(255,255,255,0.78)' }]}>Password</Text>
               <View
                 style={[
                   styles.inputWrap,
                   {
-                    backgroundColor: inputBg,
-                    borderColor: focusedField === 'password' ? '#6C3AE0' : inputBorder,
+                    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+                    borderColor: focusedField === 'password' ? colors.primary : 'rgba(255, 255, 255, 0.22)',
                   },
                 ]}
               >
                 <Ionicons
                   name="lock-closed-outline"
                   size={18}
-                  color={focusedField === 'password' ? '#6C3AE0' : textSecondary}
+                  color={focusedField === 'password' ? colors.primary : colors.textSecondary}
                 />
                 <TextInput
-                  style={[styles.input, { color: textPrimary }]}
+                  style={[styles.input, { color: '#FFFFFF' }]}
                   placeholder="At least 6 characters"
-                  placeholderTextColor={isDarkMode ? '#5B5478' : '#A9A2C4'}
+                  placeholderTextColor="rgba(255, 255, 255, 0.55)"
                   value={form.password}
                   onChangeText={v => update('password', v)}
                   onFocus={() => setFocusedField('password')}
                   onBlur={() => setFocusedField(null)}
                   secureTextEntry={!showPass}
                   autoCapitalize="none"
+                  returnKeyType="next"
                 />
-                <TouchableOpacity onPress={() => setShowPass(s => !s)} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <TouchableOpacity
+                  onPress={() => setShowPass(s => !s)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
                   <Ionicons
                     name={showPass ? 'eye-off-outline' : 'eye-outline'}
                     size={19}
-                    color={textSecondary}
+                    color={colors.textSecondary}
                   />
                 </TouchableOpacity>
               </View>
+
+              {/* Compact 4-bar Strength Indicator */}
+              {form.password.length > 0 && (
+                <View style={styles.strengthContainer}>
+                  <View style={styles.strengthBars}>
+                    {[1, 2, 3, 4].map(level => (
+                      <View
+                        key={level}
+                        style={[
+                          styles.strengthBar,
+                          {
+                            backgroundColor:
+                              passwordStrength.score >= level
+                                ? passwordStrength.color
+                                : colors.border,
+                          },
+                        ]}
+                      />
+                    ))}
+                  </View>
+                  <View style={styles.strengthMeta}>
+                    <Text style={[styles.strengthLabel, { color: passwordStrength.color }]}>
+                      {passwordStrength.label}
+                    </Text>
+                    <View style={styles.feedbackInline}>
+                      <Ionicons
+                        name={passwordCriteria.hasMinLength ? 'checkmark-circle' : 'alert-circle-outline'}
+                        size={13}
+                        color={passwordCriteria.hasMinLength ? colors.accent : colors.textSecondary}
+                      />
+                      <Text
+                        style={[
+                          styles.feedbackText,
+                          {
+                            color: passwordCriteria.hasMinLength
+                              ? colors.accent
+                              : colors.textSecondary,
+                          },
+                        ]}
+                      >
+                        6+ characters
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              )}
             </View>
 
             {/* Confirm Password */}
             <View style={styles.fieldGroup}>
-              <Text style={[styles.inputLabel, { color: labelColor }]}>Confirm Password</Text>
+              <Text style={[styles.inputLabel, { color: 'rgba(255,255,255,0.78)' }]}>Confirm Password</Text>
               <View
                 style={[
                   styles.inputWrap,
                   {
-                    backgroundColor: inputBg,
-                    borderColor: focusedField === 'confirm' ? '#6C3AE0' : inputBorder,
+                    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+                    borderColor: focusedField === 'confirm' ? colors.primary : 'rgba(255, 255, 255, 0.22)',
                   },
                 ]}
               >
                 <Ionicons
                   name="shield-checkmark-outline"
                   size={18}
-                  color={focusedField === 'confirm' ? '#6C3AE0' : textSecondary}
+                  color={focusedField === 'confirm' ? colors.primary : colors.textSecondary}
                 />
                 <TextInput
-                  style={[styles.input, { color: textPrimary }]}
+                  style={[styles.input, { color: '#FFFFFF' }]}
                   placeholder="Re-enter password"
-                  placeholderTextColor={isDarkMode ? '#5B5478' : '#A9A2C4'}
+                  placeholderTextColor="rgba(255, 255, 255, 0.55)"
                   value={form.confirm}
                   onChangeText={v => update('confirm', v)}
                   onFocus={() => setFocusedField('confirm')}
                   onBlur={() => setFocusedField(null)}
-                  secureTextEntry={!showPass}
+                  secureTextEntry={!showConfirmPass}
                   autoCapitalize="none"
+                  returnKeyType="done"
                 />
+                <TouchableOpacity
+                  onPress={() => setShowConfirmPass(s => !s)}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                >
+                  <Ionicons
+                    name={showConfirmPass ? 'eye-off-outline' : 'eye-outline'}
+                    size={19}
+                    color={colors.textSecondary}
+                  />
+                </TouchableOpacity>
               </View>
+
+              {/* Match Indicator */}
+              {form.confirm.length > 0 && (
+                <View style={styles.matchFeedback}>
+                  <Ionicons
+                    name={passwordCriteria.hasMatch ? 'checkmark-circle' : 'close-circle'}
+                    size={14}
+                    color={passwordCriteria.hasMatch ? colors.accent : colors.error}
+                  />
+                  <Text
+                    style={[
+                      styles.feedbackText,
+                      { color: passwordCriteria.hasMatch ? colors.accent : colors.error },
+                    ]}
+                  >
+                    {passwordCriteria.hasMatch ? 'Passwords match' : 'Passwords do not match'}
+                  </Text>
+                </View>
+              )}
             </View>
 
-            {/* Live Password Criteria Pills */}
-            <View style={styles.criteriaRow}>
-              <View
-                style={[
-                  styles.criteriaPill,
-                  {
-                    backgroundColor: passwordCriteria.hasMinLength
-                      ? isDarkMode ? 'rgba(0, 200, 151, 0.14)' : '#ECFDF7'
-                      : inputBg,
-                    borderColor: passwordCriteria.hasMinLength ? '#00C897' : inputBorder,
-                  },
-                ]}
-              >
-                <Ionicons
-                  name={passwordCriteria.hasMinLength ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={14}
-                  color={passwordCriteria.hasMinLength ? '#00C897' : textSecondary}
-                />
-                <Text
-                  style={[
-                    styles.criteriaText,
-                    { color: passwordCriteria.hasMinLength ? '#00A87E' : textSecondary },
-                  ]}
-                >
-                  6+ characters
-                </Text>
-              </View>
-
-              <View
-                style={[
-                  styles.criteriaPill,
-                  {
-                    backgroundColor: passwordCriteria.hasMatch
-                      ? isDarkMode ? 'rgba(0, 200, 151, 0.14)' : '#ECFDF7'
-                      : inputBg,
-                    borderColor: passwordCriteria.hasMatch ? '#00C897' : inputBorder,
-                  },
-                ]}
-              >
-                <Ionicons
-                  name={passwordCriteria.hasMatch ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={14}
-                  color={passwordCriteria.hasMatch ? '#00C897' : textSecondary}
-                />
-                <Text
-                  style={[
-                    styles.criteriaText,
-                    { color: passwordCriteria.hasMatch ? '#00A87E' : textSecondary },
-                  ]}
-                >
-                  Passwords match
-                </Text>
-              </View>
-            </View>
-
-            <Text style={[styles.termsText, { color: textSecondary }]}>
+            {/* Terms & Privacy Policy Acknowledgement */}
+            <Text style={[styles.termsText, { color: 'rgba(255,255,255,0.78)' }]}>
               By creating an account you agree to our{' '}
-              <Text style={styles.termsHighlight}>Terms of Service</Text> &amp;{' '}
-              <Text style={styles.termsHighlight}>Privacy Policy</Text>.
+              <Text style={[styles.termsHighlight, { color: colors.primary }]}>Terms of Service</Text> &amp;{' '}
+              <Text style={[styles.termsHighlight, { color: colors.primary }]}>Privacy Policy</Text>.
             </Text>
 
             {/* Primary Create Account CTA */}
             <TouchableOpacity
               onPress={handleRegister}
-              disabled={isLoading}
+              disabled={busy}
               activeOpacity={0.85}
-              style={styles.primaryBtnWrap}
+              style={[
+                styles.primaryBtn,
+                { backgroundColor: colors.primary },
+                busy && styles.primaryBtnDisabled,
+              ]}
             >
-              <LinearGradient
-                colors={['#6C3AE0', '#8B5CF6']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.primaryBtn}
-              >
-                {isLoading ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.primaryBtnText}>Create Account</Text>
-                )}
-              </LinearGradient>
+              {busy ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.primaryBtnText}>Create Account</Text>
+              )}
             </TouchableOpacity>
           </View>
 
           {/* Divider */}
           <View style={styles.dividerRow}>
-            <View style={[styles.dividerLine, { backgroundColor: cardBorder }]} />
-            <Text style={[styles.dividerText, { color: textSecondary }]}>or sign up with</Text>
-            <View style={[styles.dividerLine, { backgroundColor: cardBorder }]} />
+            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.dividerText, { color: 'rgba(255,255,255,0.78)' }]}>or</Text>
+            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
           </View>
 
           {/* Social Buttons */}
           <View style={styles.socialRow}>
             <TouchableOpacity
-              style={[styles.socialBtn, { backgroundColor: cardBg, borderColor: cardBorder }]}
+              style={[
+                styles.socialBtn,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
               onPress={handleGoogleRegister}
-              disabled={isLoading}
+              disabled={busy}
               activeOpacity={0.8}
             >
               <Ionicons name="logo-google" size={18} color="#EA4335" />
-              <Text style={[styles.socialLabel, { color: textPrimary }]}>Google</Text>
+              <Text style={[styles.socialLabel, { color: colors.text }]}>Google</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.socialBtn, { backgroundColor: cardBg, borderColor: cardBorder }]}
+              style={[
+                styles.socialBtn,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
               onPress={() => Alert.alert('Apple Sign-In', 'Apple Sign-In is available on iOS devices.')}
-              disabled={isLoading}
+              disabled={busy}
               activeOpacity={0.8}
             >
-              <Ionicons name="logo-apple" size={19} color={textPrimary} />
-              <Text style={[styles.socialLabel, { color: textPrimary }]}>Apple</Text>
+              <Ionicons name="logo-apple" size={19} color={colors.text} />
+              <Text style={[styles.socialLabel, { color: colors.text }]}>Apple</Text>
             </TouchableOpacity>
           </View>
 
           {/* Footer */}
           <View style={styles.footerRow}>
-            <Text style={[styles.footerText, { color: textSecondary }]}>Already have an account? </Text>
-            <TouchableOpacity onPress={() => navigation.replace('Login')} activeOpacity={0.7}>
-              <Text style={styles.footerLink}>Sign in</Text>
+            <Text style={[styles.footerText, { color: 'rgba(255,255,255,0.78)' }]}>
+              Already have an account?{' '}
+            </Text>
+            <TouchableOpacity
+              onPress={() => navigation.replace('Login')}
+              activeOpacity={0.7}
+              disabled={busy}
+            >
+              <Text style={[styles.footerLink, { color: colors.primary }]}>Sign In</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+        </SafeAreaView>
+      </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
-  kav: { flex: 1 },
+  safeArea: {
+    flex: 1,
+  },
+  kav: {
+    flex: 1,
+  },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 22,
-    paddingTop: 18,
-    paddingBottom: 32,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
+    padding: 24,
+    paddingTop: 16,
   },
-  headerArea: {
+  brandRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    gap: 10,
+    marginBottom: 24,
   },
-  title: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 24,
-    marginTop: 8,
+  brandName: {
+    fontSize: 18,
+    fontWeight: '700',
     letterSpacing: -0.3,
   },
+  headerArea: {
+    marginBottom: 24,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    marginBottom: 6,
+  },
   subtitle: {
-    fontFamily: 'Poppins-Regular',
-    fontSize: 13,
-    marginTop: 2,
-    textAlign: 'center',
+    fontSize: 15,
+    lineHeight: 22,
   },
-  tabBar: {
-    flexDirection: 'row',
-    borderRadius: 14,
-    padding: 4,
+  form: {
+    gap: 16,
+    backgroundColor: 'rgba(16, 14, 25, 0.48)',
+    borderColor: 'rgba(255, 255, 255, 0.18)',
     borderWidth: 1,
-    marginBottom: 16,
-  },
-  tabActive: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 10,
-    alignItems: 'center',
-    shadowColor: '#6C3AE0',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  tabInactive: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  tabActiveText: {
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 13.5,
-  },
-  tabInactiveText: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 13.5,
-  },
-  card: {
     borderRadius: 22,
-    padding: 18,
-    borderWidth: 1.5,
-    shadowColor: '#1A1A2E',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.06,
-    shadowRadius: 18,
-    elevation: 3,
+    padding: 20,
+    marginTop: 24,
   },
   fieldGroup: {
-    marginBottom: 13,
+    gap: 6,
   },
   inputLabel: {
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 12.5,
-    marginBottom: 5,
+    fontSize: 13,
+    fontWeight: '600',
   },
   inputWrap: {
+    height: 52,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
-    borderWidth: 1.5,
-    paddingHorizontal: 14,
-    height: 48,
     gap: 10,
   },
   input: {
     flex: 1,
-    fontFamily: 'Poppins-Regular',
-    fontSize: 14,
-    paddingVertical: 0,
+    fontSize: 15,
+    height: '100%',
   },
-  criteriaRow: {
+  strengthContainer: {
+    marginTop: 6,
+    gap: 6,
+  },
+  strengthBars: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 12,
+    gap: 6,
   },
-  criteriaPill: {
+  strengthBar: {
+    flex: 1,
+    height: 4,
+    borderRadius: 2,
+  },
+  strengthMeta: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  strengthLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  feedbackInline: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1,
+    gap: 4,
   },
-  criteriaText: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 11.5,
+  matchFeedback: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
+  feedbackText: {
+    fontSize: 12,
+    fontWeight: '500',
   },
   termsText: {
-    fontFamily: 'Poppins-Regular',
-    fontSize: 11.5,
-    textAlign: 'center',
-    lineHeight: 17,
-    marginBottom: 14,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 2,
   },
   termsHighlight: {
-    fontFamily: 'Poppins-SemiBold',
-    color: '#6C3AE0',
-  },
-  primaryBtnWrap: {
-    borderRadius: 14,
-    overflow: 'hidden',
-    shadowColor: '#6C3AE0',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.28,
-    shadowRadius: 12,
-    elevation: 4,
+    fontWeight: '600',
   },
   primaryBtn: {
-    height: 50,
+    height: 52,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: 4,
+  },
+  primaryBtnDisabled: {
+    opacity: 0.7,
   },
   primaryBtnText: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 15.5,
     color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
   },
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 18,
     gap: 12,
+    marginVertical: 22,
   },
   dividerLine: {
     flex: 1,
     height: 1,
   },
   dividerText: {
-    fontFamily: 'Poppins-Medium',
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '500',
   },
   socialRow: {
     flexDirection: 'row',
@@ -547,30 +590,29 @@ const styles = StyleSheet.create({
   },
   socialBtn: {
     flex: 1,
-    height: 48,
+    height: 52,
     borderRadius: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   socialLabel: {
-    fontFamily: 'Poppins-SemiBold',
-    fontSize: 13.5,
+    fontSize: 15,
+    fontWeight: '600',
   },
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 18,
+    alignItems: 'center',
+    marginTop: 24,
   },
   footerText: {
-    fontFamily: 'Poppins-Regular',
-    fontSize: 13.5,
+    fontSize: 14,
   },
   footerLink: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 13.5,
-    color: '#6C3AE0',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

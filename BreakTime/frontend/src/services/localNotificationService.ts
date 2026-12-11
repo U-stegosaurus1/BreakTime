@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { userApi } from './api';
 
 const NOTIFICATION_ID_KEY = 'pending_sedentary_notification_id';
 
@@ -40,6 +41,29 @@ class LocalNotificationService {
         });
       }
 
+      if (finalStatus === 'granted') {
+        try {
+          let tokenData: unknown = null;
+          try {
+            const deviceToken = await Notifications.getDevicePushTokenAsync();
+            tokenData = deviceToken?.data;
+          } catch {
+            // Fall back to Expo push token (e.g. inside Expo Go)
+          }
+
+          if (!tokenData) {
+            const expoToken = await Notifications.getExpoPushTokenAsync();
+            tokenData = expoToken?.data;
+          }
+
+          if (tokenData) {
+            await userApi.saveFcmToken(String(tokenData));
+          }
+        } catch (tokenErr) {
+          console.warn('[LocalNotificationService] Failed to register FCM token:', tokenErr);
+        }
+      }
+
       this.isConfigured = true;
     } catch (err) {
       console.warn('[LocalNotificationService] Failed to initialize notifications:', err);
@@ -57,7 +81,10 @@ class LocalNotificationService {
       // First cancel any existing scheduled notification to avoid duplicate alerts
       await this.cancelPendingNotification();
 
-      const delaySeconds = Math.max(5, Math.round(secondsRemaining));
+      // Only schedule if there is actual remaining time before the sedentary limit is reached
+      if (secondsRemaining <= 0) return null;
+
+      const delaySeconds = Math.round(secondsRemaining);
 
       const id = await Notifications.scheduleNotificationAsync({
         content: {

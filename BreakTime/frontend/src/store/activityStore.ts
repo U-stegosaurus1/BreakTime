@@ -25,7 +25,11 @@ interface ActivityState {
   isLoading: boolean;
   fetchDashboardData: () => Promise<void>;
   recordLocalActivity: (type: 'breaks' | 'steps' | 'active_minutes' | 'water', amount: number) => Promise<void>;
+  enqueueOfflineLog: (payload: any) => Promise<void>;
+  flushOfflineQueue: () => Promise<number>;
 }
+
+const OFFLINE_QUEUE_KEY = 'breaktime_offline_log_queue';
 
 const defaultStats: TodayStats = {
   breaksTaken: 0,
@@ -63,6 +67,7 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
 
   fetchDashboardData: async () => {
     set({ isLoading: true });
+    await get().flushOfflineQueue();
     const localStats = await loadLocalStats();
 
     try {
@@ -99,5 +104,41 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
     };
     set({ todayStats: updated });
     await saveLocalStats(updated);
+  },
+
+  enqueueOfflineLog: async (payload) => {
+    try {
+      const raw = await AsyncStorage.getItem(OFFLINE_QUEUE_KEY);
+      const queue: any[] = raw ? JSON.parse(raw) : [];
+      queue.push({ ...payload, queuedAt: Date.now() });
+      await AsyncStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue.slice(-50)));
+    } catch {
+      // ignore storage error
+    }
+  },
+
+  flushOfflineQueue: async () => {
+    try {
+      const raw = await AsyncStorage.getItem(OFFLINE_QUEUE_KEY);
+      if (!raw) return 0;
+      const queue: any[] = JSON.parse(raw);
+      if (!Array.isArray(queue) || queue.length === 0) return 0;
+
+      const remaining: any[] = [];
+      let flushed = 0;
+      for (const item of queue) {
+        try {
+          const { queuedAt: _q, ...payload } = item;
+          await activityApi.log(payload);
+          flushed++;
+        } catch {
+          remaining.push(item);
+        }
+      }
+      await AsyncStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(remaining));
+      return flushed;
+    } catch {
+      return 0;
+    }
   },
 }));

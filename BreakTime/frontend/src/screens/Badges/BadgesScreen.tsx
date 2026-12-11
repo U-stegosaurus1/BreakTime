@@ -1,10 +1,10 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   TouchableOpacity,
   Alert,
@@ -17,6 +17,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { badgeApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import { useTheme } from '../../theme/useTheme';
 import {
   StarterBadge,
   StreakBadge,
@@ -60,6 +61,7 @@ const ALL_DEFINED_BADGES: { id: string; title: string; requirement: string; reqS
 ];
 
 export default function BadgesScreen() {
+  const { colors, isDarkMode } = useTheme();
   const navigation = useNavigation<any>();
   const { user } = useAuthStore();
 
@@ -113,15 +115,15 @@ export default function BadgesScreen() {
   }, [serverBadges, user]);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
-      <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
+      <View style={[styles.topBar, { borderBottomColor: colors.border }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backBtn, { backgroundColor: colors.surface }]} activeOpacity={0.7}>
+          <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.topBarTitle}>Badges & Achievements</Text>
+        <Text style={[styles.topBarTitle, { color: colors.textPrimary }]}>Badges & Achievements</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -131,25 +133,25 @@ export default function BadgesScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => refetch()}
-            colors={['#6C3AE0']}
-            tintColor="#6C3AE0"
+            onRefresh={() => { refetch(); }}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
         }
       >
         {isLoading && (
-          <ActivityIndicator size="small" color="#6C3AE0" style={{ marginVertical: 12 }} />
+          <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
         )}
 
         {/* ── MY BADGES ── */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>My Badges ({earnedList.length})</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>My Badges ({earnedList.length})</Text>
           <Text style={styles.viewAllText}>Unlocked</Text>
         </View>
 
         {earnedList.length === 0 ? (
-          <View style={styles.emptyBox}>
-            <Text style={styles.emptyText}>Complete breaks and maintain your streak to unlock your first badge!</Text>
+          <View style={[styles.emptyBox, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>Complete breaks and maintain your streak to unlock your first badge!</Text>
           </View>
         ) : (
           <View style={styles.badgeGrid}>
@@ -165,8 +167,8 @@ export default function BadgesScreen() {
                   <View style={bs.iconContainer}>
                     <BadgeComp size={BADGE_SIZE - 16} earned={true} />
                   </View>
-                  <Text style={bs.title} numberOfLines={1}>{badge.title}</Text>
-                  <Text style={bs.status}>Earned</Text>
+                  <Text style={[bs.title, { color: colors.textPrimary }]} numberOfLines={1}>{badge.title}</Text>
+                  <Text style={[bs.status, { color: colors.textSecondary }]}>Earned</Text>
                 </TouchableOpacity>
               );
             })}
@@ -175,7 +177,7 @@ export default function BadgesScreen() {
 
         {/* ── LOCKED BADGES ── */}
         <View style={[styles.sectionHeader, { marginTop: 36 }]}>
-          <Text style={styles.sectionTitle}>Locked Badges ({lockedList.length})</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Locked Badges ({lockedList.length})</Text>
         </View>
 
         <View style={styles.badgeGrid}>
@@ -191,8 +193,8 @@ export default function BadgesScreen() {
                 <View style={[bs.iconContainer, { opacity: 0.5 }]}>
                   <BadgeComp size={BADGE_SIZE - 16} earned={false} />
                 </View>
-                <Text style={bs.title} numberOfLines={1}>{badge.title}</Text>
-                <Text style={bs.status} numberOfLines={2}>{badge.status}</Text>
+                <Text style={[bs.title, { color: colors.textPrimary }]} numberOfLines={1}>{badge.title}</Text>
+                <Text style={[bs.status, { color: colors.textSecondary }]} numberOfLines={2}>{badge.status}</Text>
               </TouchableOpacity>
             );
           })}

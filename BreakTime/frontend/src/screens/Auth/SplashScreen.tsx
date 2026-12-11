@@ -12,6 +12,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Circle } from 'react-native-svg';
+import { useTheme } from '../../theme/useTheme';
 
 /* ── Stylized stretching figure brand icon with high-contrast colors ── */
 function SplashLogo({ size = 42 }: { size?: number }) {
@@ -84,6 +85,7 @@ function SplashLogo({ size = 42 }: { size?: number }) {
 
 export default function SplashScreen() {
   const navigation = useNavigation<any>();
+  const { colors, isDarkMode } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
 
@@ -113,11 +115,9 @@ export default function SplashScreen() {
   const dynamicBottomInset = Math.max(insets.bottom + (isCompact ? 8 : 16), 28);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
       <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle="dark-content"
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
       />
 
       {/* ═══════════════════════════════════════════════════════════════

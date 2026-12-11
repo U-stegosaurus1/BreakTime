@@ -1,16 +1,19 @@
 import React from 'react';
-import { Image, View, StyleSheet, ImageSourcePropType } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import { getExercisePhoto } from '../constants/exercisePhotos';
+import { useTheme } from '../theme/useTheme';
 
 /**
- * Renders the animated GIF demonstration for an exercise.
+ * Renders the exercise demonstration statically (with native GIF playback on Android & iOS).
  */
 export default function ExerciseIllustration({ exerciseId }: { exerciseId: string }) {
-  const imageSource = getExercisePhoto(exerciseId) as ImageSourcePropType;
+  const { colors } = useTheme();
+  const imageSource = getExercisePhoto(exerciseId);
 
   return (
-    <View style={styles.container}>
-      <Image source={imageSource} style={styles.photo} resizeMode="contain" />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <Image source={imageSource} style={styles.photo} contentFit="contain" />
     </View>
   );
 }
@@ -20,7 +23,8 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 16 / 9,
     overflow: 'hidden',
-    backgroundColor: '#F8FAFC',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   photo: {
     width: '100%',

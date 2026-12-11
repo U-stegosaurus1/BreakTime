@@ -160,6 +160,7 @@ class SedentaryEngine {
     this.consecutiveActiveWindows = 0;
     this.consecutiveSittingWindows = 0;
     this.status = 'monitoring';
+    notificationApi.cancelSedentaryFcm().catch(() => {});
     console.log(`[SedentaryEngine] Sedentary session reset. Reason: ${reason}`);
     this.notifySubscribers();
   }
@@ -189,8 +190,11 @@ class SedentaryEngine {
       await AsyncStorage.setItem('sedentary_background_snapshot', JSON.stringify(snapshot));
     } catch (_) {}
 
-    // Schedule OS local fallback notification
-    await localNotificationService.scheduleSedentaryFallback(remainingSeconds, this.userLimitMinutes);
+    // Schedule OS local fallback notification only if limit hasn't been reached yet and user isn't moving
+    if (this.status !== 'limit_reached' && this.status !== 'moving' && remainingSeconds > 0) {
+      await localNotificationService.scheduleSedentaryFallback(remainingSeconds, this.userLimitMinutes);
+      notificationApi.scheduleSedentaryFcm(remainingSeconds, this.userLimitMinutes).catch(() => {});
+    }
 
     // Pause 10 Hz JavaScript sensor loop during background to avoid OS process killing
     if (this.intervalTimer) {
@@ -213,8 +217,9 @@ class SedentaryEngine {
     if (!this.isEnabled) return;
     this.isBackground = false;
 
-    // 1. Cancel fallback local notification
+    // 1. Cancel fallback local notification and any scheduled remote FCM alert
     await localNotificationService.cancelPendingNotification();
+    notificationApi.cancelSedentaryFcm().catch(() => {});
 
     // 2. Reconcile elapsed background time
     try {

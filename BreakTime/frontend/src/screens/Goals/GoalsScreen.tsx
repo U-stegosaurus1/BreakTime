@@ -1,13 +1,14 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, SafeAreaView,
-  StatusBar, Modal, TextInput, Alert, Dimensions, ActivityIndicator, RefreshControl
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, StatusBar, Modal, TextInput, Alert, Dimensions, ActivityIndicator, RefreshControl
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { goalApi } from '../../services/api';
 import { useActivityStore } from '../../store/activityStore';
+import { useTheme } from '../../theme/useTheme';
 
 const { width } = Dimensions.get('window');
 
@@ -38,6 +39,7 @@ const ICON_CONFIG: Record<string, { icon: string; bg: string; color: string }> =
 };
 
 export default function GoalsScreen() {
+  const { colors, isDarkMode } = useTheme();
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
   const { todayStats, fetchDashboardData } = useActivityStore();
@@ -156,16 +158,16 @@ export default function GoalsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.iconBtn, { backgroundColor: colors.surface }]} activeOpacity={0.7}>
+          <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Goals</Text>
-        <TouchableOpacity style={styles.addBtn} onPress={() => setShowModal(true)} activeOpacity={0.85}>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>My Goals</Text>
+        <TouchableOpacity style={[styles.addBtn, { backgroundColor: colors.primary }]} onPress={() => setShowModal(true)} activeOpacity={0.85}>
           <Ionicons name="add" size={22} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
@@ -176,9 +178,9 @@ export default function GoalsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => refetch()}
-            colors={['#6C3AE0']}
-            tintColor="#6C3AE0"
+            onRefresh={() => { refetch(); }}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
         }
       >
@@ -204,10 +206,14 @@ export default function GoalsScreen() {
           {(['all', 'daily', 'weekly'] as const).map(f => (
             <TouchableOpacity
               key={f}
-              style={[styles.filterPill, activeFilter === f && styles.filterPillActive]}
+              style={[
+                styles.filterPill,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+                activeFilter === f && [styles.filterPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+              ]}
               onPress={() => setActiveFilter(f)}
             >
-              <Text style={[styles.filterText, activeFilter === f && styles.filterTextActive]}>
+              <Text style={[styles.filterText, { color: colors.textSecondary }, activeFilter === f && styles.filterTextActive]}>
                 {f.charAt(0).toUpperCase() + f.slice(1)}
               </Text>
             </TouchableOpacity>
@@ -215,11 +221,11 @@ export default function GoalsScreen() {
         </View>
 
         {isLoading && (
-          <ActivityIndicator size="small" color="#6C3AE0" style={{ marginVertical: 12 }} />
+          <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
         )}
 
         {/* Goals List */}
-        <Text style={styles.sectionTitle}>Active Goals</Text>
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Active Goals</Text>
 
         {filtered.map(goal => {
           const pct = Math.min((goal.current / goal.target) * 100, 100);
@@ -228,7 +234,7 @@ export default function GoalsScreen() {
             <TouchableOpacity
               key={goal.id}
               activeOpacity={0.85}
-              style={styles.goalCard}
+              style={[styles.goalCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
               onLongPress={() => handleDelete(goal.id)}
             >
               <View style={styles.goalTop}>
@@ -237,21 +243,21 @@ export default function GoalsScreen() {
                 </View>
                 <View style={styles.goalInfo}>
                   <View style={styles.goalTitleRow}>
-                    <Text style={styles.goalTitle}>{goal.title}</Text>
-                    <View style={[styles.typeBadge, { backgroundColor: goal.type === 'daily' ? '#EAE6FF' : '#E6F8F3' }]}>
-                      <Text style={[styles.typeBadgeText, { color: goal.type === 'daily' ? '#6C3AE0' : '#00C897' }]}>
+                    <Text style={[styles.goalTitle, { color: colors.textPrimary }]}>{goal.title}</Text>
+                    <View style={[styles.typeBadge, { backgroundColor: goal.type === 'daily' ? (isDarkMode ? '#2D2B3F' : '#EAE6FF') : (isDarkMode ? '#0D2E25' : '#E6F8F3') }]}>
+                      <Text style={[styles.typeBadgeText, { color: goal.type === 'daily' ? colors.primary : '#00C897' }]}>
                         {goal.type}
                       </Text>
                     </View>
                   </View>
-                  <Text style={styles.goalSub}>
+                  <Text style={[styles.goalSub, { color: colors.textSecondary }]}>
                     {goal.current.toLocaleString()} / {goal.target.toLocaleString()} {goal.unit}
                   </Text>
                 </View>
                 {isDone && <Ionicons name="checkmark-circle" size={24} color="#00C897" />}
               </View>
               <View style={styles.progressWrap}>
-                <View style={styles.goalProgBg}>
+                <View style={[styles.goalProgBg, { backgroundColor: isDarkMode ? colors.border : '#F0EFF5' }]}>
                   <View style={[styles.goalProgFill, { width: `${pct}%` as any, backgroundColor: isDone ? '#00C897' : goal.color }]} />
                 </View>
                 <Text style={[styles.pctText, { color: isDone ? '#00C897' : goal.color }]}>{Math.round(pct)}%</Text>
@@ -260,21 +266,21 @@ export default function GoalsScreen() {
           );
         })}
 
-        <Text style={styles.hintText}>💡 Tip: Long press any goal to remove it</Text>
+        <Text style={[styles.hintText, { color: colors.textSecondary }]}>💡 Tip: Long press any goal to remove it</Text>
       </ScrollView>
 
       {/* Add Goal Modal */}
       <Modal visible={showModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
-            <Text style={styles.modalTitle}>Set New Goal</Text>
+          <View style={[styles.modalSheet, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Set New Goal</Text>
 
-            <Text style={styles.fieldLabel}>Goal Name</Text>
-            <View style={styles.inputWrap}>
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Goal Name</Text>
+            <View style={[styles.inputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
               <TextInput
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
                 placeholder="e.g. Daily Stretch Breaks"
-                placeholderTextColor="#C4BFD8"
+                placeholderTextColor={colors.textTertiary}
                 value={newTitle}
                 onChangeText={setNewTitle}
               />
@@ -282,12 +288,12 @@ export default function GoalsScreen() {
 
             <View style={styles.row}>
               <View style={{ flex: 1 }}>
-                <Text style={styles.fieldLabel}>Target Value</Text>
-                <View style={styles.inputWrap}>
+                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Target Value</Text>
+                <View style={[styles.inputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
                   <TextInput
-                    style={styles.textInput}
+                    style={[styles.textInput, { color: colors.textPrimary }]}
                     placeholder="3"
-                    placeholderTextColor="#C4BFD8"
+                    placeholderTextColor={colors.textTertiary}
                     value={newTarget}
                     onChangeText={setNewTarget}
                     keyboardType="numeric"
@@ -298,15 +304,19 @@ export default function GoalsScreen() {
               <View style={{ width: 12 }} />
 
               <View style={{ flex: 1 }}>
-                <Text style={styles.fieldLabel}>Activity Metric</Text>
+                <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Activity Metric</Text>
                 <View style={styles.unitRow}>
                   {['breaks', 'steps', 'water'].map(u => (
                     <TouchableOpacity
                       key={u}
-                      style={[styles.unitBtn, newUnit === u && styles.unitBtnActive]}
+                      style={[
+                        styles.unitBtn,
+                        { backgroundColor: colors.background, borderColor: colors.border },
+                        newUnit === u && [styles.unitBtnActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+                      ]}
                       onPress={() => setNewUnit(u)}
                     >
-                      <Text style={[styles.unitText, newUnit === u && styles.unitTextActive]}>{u}</Text>
+                      <Text style={[styles.unitText, { color: colors.textSecondary }, newUnit === u && styles.unitTextActive]}>{u}</Text>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -314,10 +324,10 @@ export default function GoalsScreen() {
             </View>
 
             <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowModal(false)}>
-                <Text style={styles.cancelText}>Cancel</Text>
+              <TouchableOpacity style={[styles.cancelBtn, { backgroundColor: colors.background }]} onPress={() => setShowModal(false)}>
+                <Text style={[styles.cancelText, { color: colors.textSecondary }]}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.saveBtn} onPress={handleAddGoal}>
+              <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleAddGoal}>
                 <Text style={styles.saveText}>Save Goal</Text>
               </TouchableOpacity>
             </View>

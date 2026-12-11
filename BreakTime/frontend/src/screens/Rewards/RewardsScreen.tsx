@@ -1,13 +1,15 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useMemo } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
-  SafeAreaView, StatusBar, Alert, Dimensions, ActivityIndicator, RefreshControl
+  StatusBar, Alert, Dimensions, ActivityIndicator, RefreshControl
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { rewardApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
+import { useTheme } from '../../theme/useTheme';
 
 const { width } = Dimensions.get('window');
 
@@ -47,6 +49,7 @@ type Category = 'all' | 'campus' | 'digital' | 'wellness';
 
 export default function RewardsScreen() {
   const navigation = useNavigation<any>();
+  const { colors, isDarkMode } = useTheme();
   const queryClient = useQueryClient();
   const { user, updateUser } = useAuthStore();
   const [category, setCategory]       = useState<Category>('all');
@@ -141,20 +144,24 @@ export default function RewardsScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={[styles.iconBtn, { backgroundColor: colors.surface }]}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Rewards Store</Text>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Rewards Store</Text>
         <View style={{ width: 40 }} />
       </View>
 
       {/* Points Balance Banner */}
-      <View style={styles.balanceCard}>
+      <View style={[styles.balanceCard, { backgroundColor: colors.primary }]}>
         <View>
           <Text style={styles.balanceLabel}>Your Points Balance</Text>
           <View style={styles.balanceRow}>
@@ -173,18 +180,22 @@ export default function RewardsScreen() {
           {cats.map(c => (
             <TouchableOpacity
               key={c.key}
-              style={[styles.catPill, category === c.key && styles.catPillActive]}
+              style={[
+                styles.catPill,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+                category === c.key && [styles.catPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+              ]}
               onPress={() => setCategory(c.key)}
             >
-              <Ionicons name={c.ionIcon as any} size={16} color={category === c.key ? '#fff' : '#9890B8'} />
-              <Text style={[styles.catText, category === c.key && styles.catTextActive]}>{c.label}</Text>
+              <Ionicons name={c.ionIcon as any} size={16} color={category === c.key ? '#fff' : colors.textSecondary} />
+              <Text style={[styles.catText, { color: colors.textSecondary }, category === c.key && styles.catTextActive]}>{c.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
       </View>
 
       {isLoading && (
-        <ActivityIndicator size="small" color="#6C3AE0" style={{ marginVertical: 12 }} />
+        <ActivityIndicator size="small" color={colors.primary} style={{ marginVertical: 12 }} />
       )}
 
       <FlatList
@@ -195,7 +206,7 @@ export default function RewardsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => refetch()}
+            onRefresh={() => { refetch(); }}
             colors={['#6C3AE0']}
             tintColor="#6C3AE0"
           />
@@ -204,34 +215,34 @@ export default function RewardsScreen() {
           const isRedeemed = redeemedIds.has(item.id);
           const canAfford  = userPoints >= item.cost;
           return (
-            <View style={[styles.rewardCard, isRedeemed && { opacity: 0.7 }]}>
-              <View style={[styles.rewardIconWrap, { backgroundColor: item.bg }]}>
+            <View style={[styles.rewardCard, { backgroundColor: colors.surface, borderColor: colors.border }, isRedeemed && { opacity: 0.7 }]}>
+              <View style={[styles.rewardIconWrap, { backgroundColor: isDarkMode ? `${item.color}26` : item.bg }]}>
                 <MaterialCommunityIcons name={item.icon as any} size={26} color={item.color} />
               </View>
               <View style={styles.rewardInfo}>
-                <Text style={styles.rewardTitle}>{item.title}</Text>
-                <Text style={styles.rewardDesc} numberOfLines={2}>{item.description}</Text>
+                <Text style={[styles.rewardTitle, { color: colors.textPrimary }]}>{item.title}</Text>
+                <Text style={[styles.rewardDesc, { color: colors.textSecondary }]} numberOfLines={2}>{item.description}</Text>
                 <View style={styles.costRow}>
-                  <Ionicons name="star" size={14} color="#6C3AE0" />
-                  <Text style={styles.costText}>{item.cost.toLocaleString()} pts</Text>
+                  <Ionicons name="star" size={14} color={colors.primary} />
+                  <Text style={[styles.costText, { color: colors.primary }]}>{item.cost.toLocaleString()} pts</Text>
                   {!canAfford && !isRedeemed && (
-                    <Text style={styles.shortText}>· need {(item.cost - userPoints).toLocaleString()} more</Text>
+                    <Text style={[styles.shortText, { color: colors.textTertiary }]}>· need {(item.cost - userPoints).toLocaleString()} more</Text>
                   )}
                 </View>
               </View>
               <TouchableOpacity
                 style={[
                   styles.redeemBtn,
-                  isRedeemed ? { backgroundColor: '#E6F8F3' }
-                    : canAfford ? { backgroundColor: '#6C3AE0' }
-                    : { backgroundColor: '#F0EFF5' },
+                  isRedeemed ? { backgroundColor: isDarkMode ? 'rgba(0, 200, 151, 0.16)' : '#E6F8F3' }
+                    : canAfford ? { backgroundColor: colors.primary }
+                    : { backgroundColor: colors.background },
                 ]}
                 onPress={() => handleRedeem(item)}
               >
                 {isRedeemed ? (
                   <Ionicons name="checkmark-circle" size={20} color="#00C897" />
                 ) : (
-                  <Text style={[styles.redeemBtnText, { color: canAfford ? '#fff' : '#9890B8' }]}>
+                  <Text style={[styles.redeemBtnText, { color: canAfford ? '#fff' : colors.textSecondary }]}>
                     {canAfford ? 'Redeem' : 'Locked'}
                   </Text>
                 )}

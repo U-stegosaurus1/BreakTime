@@ -75,7 +75,10 @@ export const classifySensorWindow = (samples: SensorSample[]): ActivityLabel => 
   return result.activity;
 };
 
-export const analyzeSensorWindow = (samples: SensorSample[]): ClassificationResult => {
+export const analyzeSensorWindow = (
+  samples: SensorSample[],
+  stepCadenceSpm = 0
+): ClassificationResult => {
   const window = buildSensorWindow(samples);
   if (window.length < 15) {
     return {
@@ -88,6 +91,9 @@ export const analyzeSensorWindow = (samples: SensorSample[]): ClassificationResu
       averageRotation: 0,
     };
   }
+
+  // Normalize window for consistent feature preprocessing
+  normalizeWindow(window);
 
   const accelMagnitudes = window.map((s) => Math.hypot(s.ax, s.ay, s.az));
   const gyroMagnitudes = window.map((s) => Math.hypot(s.gx, s.gy, s.gz));
@@ -135,6 +141,30 @@ export const analyzeSensorWindow = (samples: SensorSample[]): ClassificationResu
       accelStdDev,
       averageAcceleration,
       averageRotation,
+    };
+  }
+
+  // Rule 1b: Pedometer cadence fusion (steps/min)
+  if (stepCadenceSpm >= 110) {
+    return {
+      activity: 'RUNNING',
+      confidence: 0.92,
+      isStationaryOnSurface: false,
+      isConfirmedSitting: false,
+      accelStdDev: 0,
+      averageAcceleration: 0,
+      averageRotation: 0,
+    };
+  }
+  if (stepCadenceSpm >= 30) {
+    return {
+      activity: 'WALKING',
+      confidence: 0.9,
+      isStationaryOnSurface: false,
+      isConfirmedSitting: false,
+      accelStdDev: 0,
+      averageAcceleration: 0,
+      averageRotation: 0,
     };
   }
 

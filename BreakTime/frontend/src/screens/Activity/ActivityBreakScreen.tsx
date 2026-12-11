@@ -1,10 +1,10 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Dimensions,
   Animated,
@@ -21,6 +21,7 @@ import { getExerciseById } from '../../constants/exercises';
 import { sedentaryEngine } from '../../services/sedentaryEngine';
 import ExerciseIllustration from '../../components/ExerciseIllustration';
 import { feedbackService } from '../../services/feedbackService';
+import { useTheme } from '../../theme/useTheme';
 
 const { width, height } = Dimensions.get('window');
 
@@ -53,6 +54,7 @@ const ring = StyleSheet.create({
 
 // ── Main screen ────────────────────────────────────────────────────────────────
 export default function ActivityBreakScreen() {
+  const { colors, isDarkMode } = useTheme();
   const route      = useRoute();
   const navigation = useNavigation<any>();
   const { awardPoints } = useAuthStore();
@@ -76,6 +78,7 @@ export default function ActivityBreakScreen() {
   const [isFinished, setIsFinished] = useState(false);
   const [rewardMessage, setRewardMessage] = useState('');
   const [badgeMessage, setBadgeMessage] = useState('');
+  const [earnedPoints, setEarnedPoints] = useState(config.points);
 
   // Reset / Restart function
   const resetActivity = (autoStart = true) => {
@@ -85,6 +88,7 @@ export default function ActivityBreakScreen() {
     setIsActive(autoStart);
     setRewardMessage('');
     setBadgeMessage('');
+    setEarnedPoints(config.points);
     if (autoStart) {
       feedbackService.playChime('start');
     }
@@ -98,6 +102,7 @@ export default function ActivityBreakScreen() {
     setTimeLeft(0);
 
     const pointsToAward = awarded ? config.points : Math.max(5, Math.round(config.points / 3));
+    setEarnedPoints(pointsToAward);
 
     // 1. Award points locally in AuthStore
     awardPoints(pointsToAward, 1);
@@ -203,27 +208,31 @@ export default function ActivityBreakScreen() {
 
   const completedSteps = totalSteps - Math.ceil(timeLeft / 60);
   const displayDone    = isFinished ? totalSteps : completedSteps;
+  const progressPct    = Math.min(
+    100,
+    Math.max(0, Math.round(((config.duration - timeLeft) / Math.max(config.duration, 1)) * 100))
+  );
 
   const mm = String(Math.floor(timeLeft / 60)).padStart(2, '0');
   const ss = String(timeLeft % 60).padStart(2, '0');
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* ── HEADER: back button | title | points pill ── */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.75}>
-          <Ionicons name="chevron-back" size={20} color="#1A1A2E" />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.backBtn, { backgroundColor: colors.surface }]} activeOpacity={0.75}>
+          <Ionicons name="chevron-back" size={20} color={colors.textPrimary} />
         </TouchableOpacity>
 
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerEmoji}>{config.emoji}</Text>
-          <Text style={styles.headerTitle} numberOfLines={1}>{config.title}</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]} numberOfLines={1}>{config.title}</Text>
         </View>
 
-        <View style={styles.pointsHeaderPill}>
-          <Text style={styles.pointsHeaderText}>+{config.points} pts</Text>
+        <View style={[styles.pointsHeaderPill, { backgroundColor: isDarkMode ? '#2D2B3F' : '#FEF3C7', borderColor: isDarkMode ? '#4C3D19' : '#FDE68A' }]}>
+          <Text style={[styles.pointsHeaderText, { color: isDarkMode ? '#FBBF24' : '#B45309' }]}>⚡ +{config.points} XP</Text>
         </View>
       </View>
 
@@ -232,16 +241,16 @@ export default function ActivityBreakScreen() {
         <Animated.View
           style={[
             styles.photoCard,
-            { transform: [{ translateY: bounceAnim }] },
+            { backgroundColor: colors.surface, borderColor: colors.border, transform: [{ translateY: bounceAnim }] },
           ]}
         >
           <View style={styles.cardTopRow}>
-            <Text style={styles.photoTagText} numberOfLines={1}>
+            <Text style={[styles.photoTagText, { color: colors.primary }]} numberOfLines={1}>
               ✨ {exercise.title}
             </Text>
             {exercise.mainBenefit ? (
-              <View style={styles.benefitPill}>
-                <Text style={styles.benefitPillText} numberOfLines={1}>
+              <View style={[styles.benefitPill, { backgroundColor: isDarkMode ? '#2D2B3F' : '#EDE9FE' }]}>
+                <Text style={[styles.benefitPillText, { color: colors.primary }]} numberOfLines={1}>
                   {exercise.mainBenefit}
                 </Text>
               </View>
@@ -257,27 +266,42 @@ export default function ActivityBreakScreen() {
       {/* ── BOTTOM SECTION: Timer Card & Controls ── */}
       <View style={styles.bottomSection}>
         {isFinished ? (
-          /* ── Completed: "Great Job!" ── */
+          /* ── Completed: Celebratory Trophy, Earned XP & Streak Boost ── */
           <View style={styles.completedBox}>
-            <Text style={styles.completedTitle}>Great Job!</Text>
-            <Text style={styles.completedSub}>{rewardMessage || 'You completed this break.'}</Text>
-            <View style={styles.badgePill}>
-              <Text style={styles.badgePillText}>{badgeMessage || `+ ${config.points} Points`}</Text>
+            <View style={[styles.trophyCircle, { backgroundColor: isDarkMode ? '#2D2B3F' : '#FEF3C7', borderColor: isDarkMode ? '#4C3D19' : '#FDE68A' }]}>
+              <Ionicons name="trophy" size={34} color="#F59E0B" />
             </View>
-            <Text style={styles.pointsText}>+ {config.points} Points</Text>
+            <Text style={[styles.completedTitle, { color: colors.textPrimary }]}>Great Job!</Text>
+            <Text style={[styles.completedSub, { color: colors.textSecondary }]}>{rewardMessage || 'You completed this break.'}</Text>
+
+            <View style={styles.earnedSummaryRow}>
+              <View style={[styles.earnedChip, { backgroundColor: isDarkMode ? '#2D2B3F' : '#FEF3C7', borderColor: isDarkMode ? '#4C3D19' : '#FDE68A' }]}>
+                <Text style={[styles.earnedChipText, { color: isDarkMode ? '#FBBF24' : '#B45309' }]}>⚡ +{earnedPoints} XP</Text>
+              </View>
+              <View style={[styles.earnedChip, { backgroundColor: isDarkMode ? '#2D2B3F' : '#EDE9FE', borderColor: isDarkMode ? '#3F3B5C' : '#DDD6FE' }]}>
+                <Text style={[styles.earnedChipText, { color: colors.primary }]}>⭐ +{earnedPoints} pts</Text>
+              </View>
+            </View>
+
+            <View style={[styles.streakBoostCard, { backgroundColor: isDarkMode ? '#1F2937' : '#ECFDF5', borderColor: isDarkMode ? '#065F46' : '#A7F3D0' }]}>
+              <Ionicons name="flame" size={16} color="#10B981" />
+              <Text style={[styles.streakBoostText, { color: isDarkMode ? '#6EE7B7' : '#047857' }]}>
+                {badgeMessage || 'Streak Boost Active! Keep your momentum going.'}
+              </Text>
+            </View>
 
             <View style={styles.completedActionsRow}>
               <TouchableOpacity
-                style={styles.restartOutlineBtn}
+                style={[styles.restartOutlineBtn, { backgroundColor: colors.surface, borderColor: colors.primary }]}
                 activeOpacity={0.8}
                 onPress={() => resetActivity(true)}
               >
-                <Ionicons name="reload" size={18} color="#6C3AE0" />
-                <Text style={styles.restartOutlineBtnText}>Restart</Text>
+                <Ionicons name="reload" size={18} color={colors.primary} />
+                <Text style={[styles.restartOutlineBtnText, { color: colors.primary }]}>Restart</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.homeBtn}
+                style={[styles.homeBtn, { backgroundColor: colors.primary }]}
                 activeOpacity={0.85}
                 onPress={() => navigation.navigate('Main')}
               >
@@ -289,16 +313,39 @@ export default function ActivityBreakScreen() {
         ) : (
           /* ── In-progress: Timer Card + 3-Button Controls ── */
           <View style={styles.timerWrapper}>
-            <View style={styles.timerCard}>
-              <Text style={styles.timerText}>{mm}:{ss}</Text>
-              <Text style={styles.timerLabel}>remaining</Text>
+            <View style={[styles.timerCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <View style={[
+                styles.liveCountdownPill,
+                {
+                  backgroundColor: isActive
+                    ? (isDarkMode ? '#1E293B' : '#EDE9FE')
+                    : (isDarkMode ? '#2D2B3F' : '#FEF3C7'),
+                  borderColor: isActive
+                    ? (isDarkMode ? '#334155' : '#DDD6FE')
+                    : (isDarkMode ? '#4C3D19' : '#FDE68A'),
+                },
+              ]}>
+                <View style={[styles.statusDot, { backgroundColor: isActive ? '#10B981' : '#F59E0B' }]} />
+                <Text style={[styles.liveCountdownText, { color: isActive ? colors.primary : (isDarkMode ? '#FBBF24' : '#B45309') }]}>
+                  {progressPct}% Complete · {timeLeft}s left
+                </Text>
+              </View>
+
+              <Text style={[styles.timerText, { color: colors.textPrimary }]}>{mm}:{ss}</Text>
+              <Text style={[styles.timerLabel, { color: colors.textSecondary }]}>
+                {isActive ? 'remaining' : 'paused'}
+              </Text>
+
+              <View style={[styles.progressTrack, { backgroundColor: isDarkMode ? '#2D2B3F' : '#EAE6FF' }]}>
+                <View style={[styles.progressFill, { width: `${progressPct}%`, backgroundColor: colors.primary }]} />
+              </View>
 
               {config.instructions && config.instructions.length > 0 && (
                 <View style={styles.instructionsBox}>
-                  <Text style={styles.instructionStepLabel}>
+                  <Text style={[styles.instructionStepLabel, { color: colors.primary }]}>
                     STEP {(completedSteps % config.instructions.length) + 1} OF {config.instructions.length}
                   </Text>
-                  <Text style={styles.instructionStepText}>
+                  <Text style={[styles.instructionStepText, { color: colors.textPrimary }]}>
                     {config.instructions[completedSteps % config.instructions.length]}
                   </Text>
                 </View>
@@ -312,14 +359,14 @@ export default function ActivityBreakScreen() {
                 activeOpacity={0.75}
                 onPress={() => resetActivity(false)}
               >
-                <View style={styles.resetCircleBtn}>
-                  <Ionicons name="refresh" size={22} color="#1A1A2E" />
+                <View style={[styles.resetCircleBtn, { backgroundColor: colors.surface }]}>
+                  <Ionicons name="refresh" size={22} color={colors.textPrimary} />
                 </View>
-                <Text style={styles.controlIconBtnLabel}>Reset</Text>
+                <Text style={[styles.controlIconBtnLabel, { color: colors.textSecondary }]}>Reset</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.playPauseCircleBtn}
+                style={[styles.playPauseCircleBtn, { backgroundColor: colors.primary }]}
                 activeOpacity={0.85}
                 onPress={() => {
                   setIsActive(prev => {
@@ -349,7 +396,7 @@ export default function ActivityBreakScreen() {
                 <View style={styles.finishCircleBtn}>
                   <Ionicons name="checkmark" size={24} color="#FFFFFF" />
                 </View>
-                <Text style={styles.controlIconBtnLabel}>Finish</Text>
+                <Text style={[styles.controlIconBtnLabel, { color: colors.textSecondary }]}>Finish</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -406,6 +453,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
   },
   pointsHeaderText: {
     fontFamily: 'Poppins-SemiBold',
@@ -533,8 +582,51 @@ const styles = StyleSheet.create({
 
   // Completed
   completedBox:   { alignItems: 'center', marginBottom: 28 },
+  trophyCircle: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
   completedTitle: { fontFamily: 'Poppins-Bold',    fontSize: 28, color: '#1A1A2E', marginBottom: 6 },
-  completedSub:   { fontFamily: 'Poppins-Regular', fontSize: 15, color: '#9890B8', marginBottom: 10, textAlign: 'center' },
+  completedSub:   { fontFamily: 'Poppins-Regular', fontSize: 15, color: '#9890B8', marginBottom: 12, textAlign: 'center' },
+  earnedSummaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+  earnedChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  earnedChipText: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 13,
+  },
+  streakBoostCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    width: '100%',
+    marginBottom: 4,
+  },
+  streakBoostText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 12.5,
+    flexShrink: 1,
+  },
   badgePill: {
     backgroundColor: '#F0EDFF',
     borderRadius: 999,
@@ -551,8 +643,33 @@ const styles = StyleSheet.create({
 
   // Timer
   timerBox:   { alignItems: 'center', marginBottom: 20 },
+  liveCountdownPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    marginBottom: 8,
+  },
+  liveCountdownText: {
+    fontFamily: 'Poppins-SemiBold',
+    fontSize: 11.5,
+  },
   timerText:  { fontFamily: 'Poppins-Bold',    fontSize: 48, color: '#1A1A2E', lineHeight: 56 },
-  timerLabel: { fontFamily: 'Poppins-Regular', fontSize: 14, color: '#9890B8', marginBottom: 12 },
+  timerLabel: { fontFamily: 'Poppins-Regular', fontSize: 14, color: '#9890B8', marginBottom: 10 },
+  progressTrack: {
+    width: '100%',
+    height: 8,
+    borderRadius: 999,
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 999,
+  },
 
   // Instructions guidance box
   instructionsBox: {

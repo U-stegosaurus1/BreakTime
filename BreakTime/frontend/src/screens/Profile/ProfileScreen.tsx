@@ -1,10 +1,10 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   TouchableOpacity,
   Image,
@@ -122,7 +122,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle="light-content" backgroundColor="#6C3AE0" />
+      <StatusBar barStyle="light-content" />
 
       {/* ── PURPLE HERO HEADER (Matches 10_Profile.png) ── */}
       <View style={styles.hero}>
@@ -192,59 +192,59 @@ export default function ProfileScreen() {
 
       {/* ── STATS STRIP ── */}
       <View style={styles.statsStripContainer}>
-        <View style={styles.statsStrip}>
+        <View style={[styles.statsStrip, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <TouchableOpacity
             style={styles.statBox}
             activeOpacity={0.8}
             onPress={() => navigation.navigate('Stats')}
           >
-            <View style={[styles.statIconWrap, { backgroundColor: '#FFF6E5' }]}>
+            <View style={[styles.statIconWrap, { backgroundColor: isDarkMode ? 'rgba(245, 158, 11, 0.16)' : '#FFF6E5' }]}>
               <MaterialCommunityIcons name="fire" size={20} color="#F59E0B" />
             </View>
-            <Text style={styles.statValue}>{streak} d</Text>
-            <Text style={styles.statLabel}>Streak</Text>
+            <Text style={[styles.statValue, { color: colors.textPrimary }]}>{streak} d</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Streak</Text>
           </TouchableOpacity>
 
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
 
           <TouchableOpacity
             style={styles.statBox}
             activeOpacity={0.8}
             onPress={() => navigation.navigate('Rewards')}
           >
-            <View style={[styles.statIconWrap, { backgroundColor: '#FFFBEB' }]}>
+            <View style={[styles.statIconWrap, { backgroundColor: isDarkMode ? 'rgba(217, 119, 6, 0.16)' : '#FFFBEB' }]}>
               <MaterialCommunityIcons name="circle-slice-8" size={18} color="#D97706" />
             </View>
-            <Text style={styles.statValue}>{points.toLocaleString()}</Text>
-            <Text style={styles.statLabel}>Points</Text>
+            <Text style={[styles.statValue, { color: colors.textPrimary }]}>{points.toLocaleString()}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Points</Text>
           </TouchableOpacity>
 
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
 
           <TouchableOpacity
             style={styles.statBox}
             activeOpacity={0.8}
             onPress={() => navigation.navigate('Badges')}
           >
-            <View style={[styles.statIconWrap, { backgroundColor: '#EAE6FF' }]}>
+            <View style={[styles.statIconWrap, { backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.16)' : '#EAE6FF' }]}>
               <Ionicons name="ribbon" size={19} color="#6C3AE0" />
             </View>
-            <Text style={styles.statValue}>{badgesEarned}/12</Text>
-            <Text style={styles.statLabel}>Badges</Text>
+            <Text style={[styles.statValue, { color: colors.textPrimary }]}>{badgesEarned}/12</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Badges</Text>
           </TouchableOpacity>
 
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
 
           <TouchableOpacity
             style={styles.statBox}
             activeOpacity={0.8}
             onPress={() => navigation.navigate('ActivityHistory')}
           >
-            <View style={[styles.statIconWrap, { backgroundColor: '#E6F8F3' }]}>
+            <View style={[styles.statIconWrap, { backgroundColor: isDarkMode ? 'rgba(0, 200, 151, 0.16)' : '#E6F8F3' }]}>
               <MaterialCommunityIcons name="run-fast" size={20} color="#00C897" />
             </View>
-            <Text style={styles.statValue}>{activitiesCount}</Text>
-            <Text style={styles.statLabel}>Breaks</Text>
+            <Text style={[styles.statValue, { color: colors.textPrimary }]}>{activitiesCount}</Text>
+            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Breaks</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -256,15 +256,15 @@ export default function ProfileScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={refetch}
+            onRefresh={() => { refetch(); }}
             colors={['#6C3AE0']}
             tintColor="#6C3AE0"
           />
         }
       >
         {/* Section 1: Wellness & Achievements */}
-        <Text style={styles.menuSectionHeader}>ACTIVITY & REWARDS</Text>
-        <View style={styles.menuCard}>
+        <Text style={[styles.menuSectionHeader, { color: colors.textSecondary }]}>ACTIVITY & REWARDS</Text>
+        <View style={[styles.menuCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <MenuRow
             icon="time-outline"
             iconColor="#3B82F6"
@@ -273,7 +273,7 @@ export default function ProfileScreen() {
             subtitle="View timeline of recent breaks"
             onPress={() => navigation.navigate('ActivityHistory')}
           />
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <MenuRow
             icon="ribbon-outline"
             iconColor="#8B5CF6"
@@ -283,7 +283,7 @@ export default function ProfileScreen() {
             value={`${badgesEarned} Earned`}
             onPress={() => navigation.navigate('Badges')}
           />
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <MenuRow
             icon="gift-outline"
             iconColor="#00C897"
@@ -293,7 +293,7 @@ export default function ProfileScreen() {
             value={`${points} pts`}
             onPress={() => navigation.navigate('Rewards')}
           />
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <MenuRow
             icon="flag-outline"
             iconColor="#F59E0B"
@@ -302,7 +302,7 @@ export default function ProfileScreen() {
             subtitle="Custom step, break & hydration goals"
             onPress={() => navigation.navigate('Goals')}
           />
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <MenuRow
             icon="people-outline"
             iconColor="#6C3AE0"
@@ -314,8 +314,8 @@ export default function ProfileScreen() {
         </View>
 
         {/* Section 2: Device & Connected Services */}
-        <Text style={styles.menuSectionHeader}>SENSORS & CONNECTED APPS</Text>
-        <View style={styles.menuCard}>
+        <Text style={[styles.menuSectionHeader, { color: colors.textSecondary }]}>SENSORS & CONNECTED APPS</Text>
+        <View style={[styles.menuCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <MenuRow
             icon="notifications-outline"
             iconColor="#6C3AE0"
@@ -325,7 +325,7 @@ export default function ProfileScreen() {
             value="30 min"
             onPress={() => navigation.navigate('Settings')}
           />
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <MenuRow
             icon="hardware-chip-outline"
             iconColor="#00C897"
@@ -338,8 +338,8 @@ export default function ProfileScreen() {
         </View>
 
         {/* Section 3: Account & Support */}
-        <Text style={styles.menuSectionHeader}>ACCOUNT & SUPPORT</Text>
-        <View style={styles.menuCard}>
+        <Text style={[styles.menuSectionHeader, { color: colors.textSecondary }]}>ACCOUNT & SUPPORT</Text>
+        <View style={[styles.menuCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <MenuRow
             icon="person-outline"
             iconColor="#6C3AE0"
@@ -348,15 +348,15 @@ export default function ProfileScreen() {
             subtitle="Update name, campus & avatar"
             onPress={() => navigation.navigate('EditProfile')}
           />
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <View style={styles.menuRow}>
             <View style={styles.menuLeft}>
               <View style={[styles.menuIconBox, { backgroundColor: '#EDE9FE' }]}>
                 <Ionicons name={isDarkMode ? 'moon' : 'sunny-outline'} size={20} color="#6C3AE0" />
               </View>
               <View style={styles.menuTextBox}>
-                <Text style={styles.menuTitle}>Dark Mode</Text>
-                <Text style={styles.menuSubtitle}>
+                <Text style={[styles.menuTitle, { color: colors.textPrimary }]}>Dark Mode</Text>
+                <Text style={[styles.menuSubtitle, { color: colors.textSecondary }]}>
                   {isDarkMode ? 'Dark theme enabled' : 'Light theme enabled'}
                 </Text>
               </View>
@@ -368,7 +368,7 @@ export default function ProfileScreen() {
               thumbColor="#FFFFFF"
             />
           </View>
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <MenuRow
             icon="settings-outline"
             iconColor="#64748B"
@@ -377,7 +377,7 @@ export default function ProfileScreen() {
             subtitle="Sounds, haptics & security"
             onPress={() => navigation.navigate('Settings')}
           />
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <MenuRow
             icon="help-circle-outline"
             iconColor="#3B82F6"
@@ -386,7 +386,7 @@ export default function ProfileScreen() {
             subtitle="Campus support & sedentary tips"
             onPress={() => setShowHelpModal(true)}
           />
-          <View style={styles.cardDivider} />
+          <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
           <MenuRow
             icon="information-circle-outline"
             iconColor="#8B5CF6"
@@ -398,7 +398,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Section 4: Log Out */}
-        <View style={[styles.menuCard, { marginTop: 14 }]}>
+        <View style={[styles.menuCard, { marginTop: 14, backgroundColor: colors.surface, borderColor: colors.border }]}>
           <TouchableOpacity
             style={styles.logoutRow}
             activeOpacity={0.7}
@@ -414,7 +414,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.versionFooter}>
+        <Text style={[styles.versionFooter, { color: colors.textTertiary }]}>
           BreakTime v1.0.0 • University Health & Wellness Game
         </Text>
       </ScrollView>
@@ -427,21 +427,21 @@ export default function ProfileScreen() {
         onRequestClose={() => setShowConnectedApps(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
-            <View style={styles.sheetHandle} />
+          <View style={[styles.modalSheet, { backgroundColor: colors.surface }]}>
+            <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
 
             <View style={styles.sheetHeader}>
               <View>
-                <Text style={styles.sheetTitle}>Connected Apps & Devices</Text>
-                <Text style={styles.sheetSubtitle}>
+                <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>Connected Apps & Devices</Text>
+                <Text style={[styles.sheetSubtitle, { color: colors.textSecondary }]}>
                   Sync steps, health metrics, and campus check-ins
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setShowConnectedApps(false)}
-                style={styles.closeBtn}
+                style={[styles.closeBtn, { backgroundColor: colors.background }]}
               >
-                <Ionicons name="close" size={22} color="#1A1A2E" />
+                <Ionicons name="close" size={22} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
@@ -506,49 +506,49 @@ export default function ProfileScreen() {
         onRequestClose={() => setShowHelpModal(false)}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
-            <View style={styles.sheetHandle} />
+          <View style={[styles.modalSheet, { backgroundColor: colors.surface }]}>
+            <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
 
             <View style={styles.sheetHeader}>
               <View>
-                <Text style={styles.sheetTitle}>Help & Campus Support</Text>
-                <Text style={styles.sheetSubtitle}>Frequently Asked Questions & Contact</Text>
+                <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>Help & Campus Support</Text>
+                <Text style={[styles.sheetSubtitle, { color: colors.textSecondary }]}>Frequently Asked Questions & Contact</Text>
               </View>
               <TouchableOpacity
                 onPress={() => setShowHelpModal(false)}
-                style={styles.closeBtn}
+                style={[styles.closeBtn, { backgroundColor: colors.background }]}
               >
-                <Ionicons name="close" size={22} color="#1A1A2E" />
+                <Ionicons name="close" size={22} color={colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              <View style={styles.faqCard}>
-                <Text style={styles.faqQ}>❓ How does BreakTime detect when I'm sitting?</Text>
-                <Text style={styles.faqA}>
+              <View style={[styles.faqCard, { backgroundColor: colors.background }]}>
+                <Text style={[styles.faqQ, { color: colors.textPrimary }]}>❓ How does BreakTime detect when I'm sitting?</Text>
+                <Text style={[styles.faqA, { color: colors.textSecondary }]}>
                   BreakTime reads your phone's accelerometer at 10 Hz to detect stationary postures versus walking or moving, prompting you when you hit your sedentary limit.
                 </Text>
               </View>
 
-              <View style={styles.faqCard}>
-                <Text style={styles.faqQ}>❓ How do I earn wellness points?</Text>
-                <Text style={styles.faqA}>
+              <View style={[styles.faqCard, { backgroundColor: colors.background }]}>
+                <Text style={[styles.faqQ, { color: colors.textPrimary }]}>❓ How do I earn wellness points?</Text>
+                <Text style={[styles.faqA, { color: colors.textSecondary }]}>
                   Complete stretch breaks (+25 pts), log hydration (+15 pts), meet step goals (+50 pts), or finish challenges (+100-300 pts).
                 </Text>
               </View>
 
-              <View style={styles.faqCard}>
-                <Text style={styles.faqQ}>❓ How do I redeem vouchers?</Text>
-                <Text style={styles.faqA}>
+              <View style={[styles.faqCard, { backgroundColor: colors.background }]}>
+                <Text style={[styles.faqQ, { color: colors.textPrimary }]}>❓ How do I redeem vouchers?</Text>
+                <Text style={[styles.faqA, { color: colors.textSecondary }]}>
                   Head to the Rewards Catalog in your Profile. Once you have enough points, tap Redeem to generate a voucher code for campus cafes, printing, or digital subscriptions.
                 </Text>
               </View>
 
-              <Text style={styles.supportLabel}>Have a question or feedback?</Text>
+              <Text style={[styles.supportLabel, { color: colors.textPrimary }]}>Have a question or feedback?</Text>
               <TextInput
-                style={styles.feedbackInput}
+                style={[styles.feedbackInput, { backgroundColor: colors.background, borderColor: colors.border, color: colors.textPrimary }]}
                 placeholder="Type your message to the campus wellness coordinator..."
-                placeholderTextColor="#A0AEC0"
+                placeholderTextColor={colors.textTertiary}
                 multiline
                 numberOfLines={3}
                 value={supportMessage}
@@ -591,6 +591,7 @@ function MenuRow({
   value?: string;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <TouchableOpacity style={styles.menuRow} activeOpacity={0.7} onPress={onPress}>
       <View style={styles.menuLeft}>
@@ -598,13 +599,13 @@ function MenuRow({
           <Ionicons name={icon as any} size={20} color={iconColor} />
         </View>
         <View style={styles.menuTextBox}>
-          <Text style={styles.menuTitle}>{title}</Text>
-          {subtitle && <Text style={styles.menuSubtitle}>{subtitle}</Text>}
+          <Text style={[styles.menuTitle, { color: colors.textPrimary }]}>{title}</Text>
+          {subtitle && <Text style={[styles.menuSubtitle, { color: colors.textSecondary }]}>{subtitle}</Text>}
         </View>
       </View>
       <View style={styles.menuRight}>
-        {value && <Text style={styles.menuValue}>{value}</Text>}
-        <Ionicons name="chevron-forward" size={17} color="#CBD5E1" />
+        {value && <Text style={[styles.menuValue, { color: colors.primary }]}>{value}</Text>}
+        <Ionicons name="chevron-forward" size={17} color={colors.textTertiary} />
       </View>
     </TouchableOpacity>
   );
@@ -626,15 +627,16 @@ function ConnectedAppItem({
   status: string;
   onToggle: () => void;
 }) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.appCard}>
-      <View style={styles.appIconWrap}>
-        <MaterialCommunityIcons name={icon} size={26} color="#6C3AE0" />
+    <View style={[styles.appCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.appIconWrap, { backgroundColor: colors.background }]}>
+        <MaterialCommunityIcons name={icon} size={26} color={colors.primary} />
       </View>
       <View style={styles.appInfo}>
-        <Text style={styles.appName}>{name}</Text>
-        <Text style={styles.appDesc}>{desc}</Text>
-        <Text style={[styles.appStatus, { color: enabled ? '#00C897' : '#94A3B8' }]}>
+        <Text style={[styles.appName, { color: colors.textPrimary }]}>{name}</Text>
+        <Text style={[styles.appDesc, { color: colors.textSecondary }]}>{desc}</Text>
+        <Text style={[styles.appStatus, { color: enabled ? '#00C897' : colors.textTertiary }]}>
           {status}
         </Text>
       </View>

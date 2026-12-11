@@ -1,12 +1,13 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useMemo } from 'react';
 import {
-  View, Text, StyleSheet, FlatList, TouchableOpacity, SafeAreaView,
-  StatusBar, TextInput, Modal, Alert, Dimensions, ActivityIndicator, RefreshControl
+  View, Text, StyleSheet, FlatList, TouchableOpacity, StatusBar, TextInput, Modal, Alert, Dimensions, ActivityIndicator, RefreshControl
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { friendApi } from '../../services/api';
+import { useTheme } from '../../theme/useTheme';
 
 const { width } = Dimensions.get('window');
 
@@ -35,6 +36,7 @@ const DEFAULT_REQUESTS: Friend[] = [
 export default function FriendsScreen() {
   const navigation = useNavigation<any>();
   const queryClient = useQueryClient();
+  const { colors, isDarkMode } = useTheme();
 
   const [tab, setTab]                 = useState<Tab>('friends');
   const [searchQuery, setSearchQuery] = useState('');
@@ -151,50 +153,50 @@ export default function FriendsScreen() {
   };
 
   const renderFriend = ({ item }: { item: Friend }) => (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.avatarWrap}>
         <View style={[styles.avatarBg, { backgroundColor: item.avatarColor + '25' }]}>
           <Text style={[styles.avatarText, { color: item.avatarColor }]}>{item.name[0]}</Text>
         </View>
-        {item.isOnline && <View style={styles.onlineDot} />}
+        {item.isOnline && <View style={[styles.onlineDot, { borderColor: colors.surface }]} />}
       </View>
 
       <View style={styles.friendInfo}>
-        <Text style={styles.friendName}>{item.name}</Text>
-        <Text style={styles.friendUni} numberOfLines={1}>{item.university}</Text>
+        <Text style={[styles.friendName, { color: colors.textPrimary }]}>{item.name}</Text>
+        <Text style={[styles.friendUni, { color: colors.textSecondary }]} numberOfLines={1}>{item.university}</Text>
         <View style={styles.statsRow}>
-          <View style={styles.statChip}>
+          <View style={[styles.statChip, { backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.16)' : '#F5F3FF' }]}>
             <Ionicons name="flame" size={13} color="#F59E0B" />
-            <Text style={styles.statText}>{item.streak}d streak</Text>
+            <Text style={[styles.statText, { color: colors.textSecondary }]}>{item.streak}d streak</Text>
           </View>
-          <View style={styles.statChip}>
-            <Ionicons name="star" size={13} color="#6C3AE0" />
-            <Text style={styles.statText}>{item.points.toLocaleString()} pts</Text>
+          <View style={[styles.statChip, { backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.16)' : '#F5F3FF' }]}>
+            <Ionicons name="star" size={13} color={colors.primary} />
+            <Text style={[styles.statText, { color: colors.textSecondary }]}>{item.points.toLocaleString()} pts</Text>
           </View>
         </View>
       </View>
 
       <TouchableOpacity
-        style={styles.challengeBtn}
+        style={[styles.challengeBtn, { backgroundColor: colors.background }]}
         onPress={() => handleChallenge(item)}
         activeOpacity={0.7}
       >
-        <Ionicons name="flash" size={14} color="#6C3AE0" />
-        <Text style={styles.challengeText}>Challenge</Text>
+        <Ionicons name="flash" size={14} color={colors.primary} />
+        <Text style={[styles.challengeText, { color: colors.primary }]}>Challenge</Text>
       </TouchableOpacity>
     </View>
   );
 
   const renderRequest = ({ item }: { item: typeof DEFAULT_REQUESTS[0] }) => (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.avatarWrap}>
         <View style={[styles.avatarBg, { backgroundColor: item.avatarColor + '25' }]}>
           <Text style={[styles.avatarText, { color: item.avatarColor }]}>{item.name[0]}</Text>
         </View>
       </View>
       <View style={styles.friendInfo}>
-        <Text style={styles.friendName}>{item.name}</Text>
-        <Text style={styles.friendUni}>{item.university}</Text>
+        <Text style={[styles.friendName, { color: colors.textPrimary }]}>{item.name}</Text>
+        <Text style={[styles.friendUni, { color: colors.textSecondary }]}>{item.university}</Text>
       </View>
       <View style={styles.requestBtns}>
         <TouchableOpacity style={styles.declineBtn} onPress={() => handleDecline(item.id)} activeOpacity={0.7}>
@@ -208,41 +210,41 @@ export default function FriendsScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={[styles.iconBtn, { backgroundColor: colors.background }]} activeOpacity={0.7}>
+          <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Friends & Peers</Text>
-        <TouchableOpacity style={styles.addBtn} onPress={() => setShowAddModal(true)} activeOpacity={0.85}>
+        <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Friends & Peers</Text>
+        <TouchableOpacity style={[styles.addBtn, { backgroundColor: colors.primary }]} onPress={() => setShowAddModal(true)} activeOpacity={0.85}>
           <Ionicons name="person-add" size={18} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
 
       {/* Tabs */}
-      <View style={styles.tabBar}>
+      <View style={[styles.tabBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <TouchableOpacity
-          style={[styles.tab, tab === 'friends' && styles.tabActive]}
+          style={[styles.tab, { backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.16)' : '#F5F3FF' }, tab === 'friends' && [styles.tabActive, { backgroundColor: colors.primary }]]}
           onPress={() => setTab('friends')}
           activeOpacity={0.7}
         >
-          <Text style={[styles.tabText, tab === 'friends' && styles.tabTextActive]}>
+          <Text style={[styles.tabText, { color: colors.textSecondary }, tab === 'friends' && styles.tabTextActive]}>
             Friends ({friends.length})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.tab, tab === 'requests' && styles.tabActive]}
+          style={[styles.tab, { backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.16)' : '#F5F3FF' }, tab === 'requests' && [styles.tabActive, { backgroundColor: colors.primary }]]}
           onPress={() => setTab('requests')}
           activeOpacity={0.7}
         >
           <View style={styles.tabInner}>
-            <Text style={[styles.tabText, tab === 'requests' && styles.tabTextActive]}>Requests</Text>
+            <Text style={[styles.tabText, { color: colors.textSecondary }, tab === 'requests' && styles.tabTextActive]}>Requests</Text>
             {requests.length > 0 && (
-              <View style={[styles.badge, tab === 'requests' ? { backgroundColor: '#FFFFFF' } : { backgroundColor: '#6C3AE0' }]}>
-                <Text style={[styles.badgeText, tab === 'requests' ? { color: '#6C3AE0' } : { color: '#FFFFFF' }]}>
+              <View style={[styles.badge, tab === 'requests' ? { backgroundColor: '#FFFFFF' } : { backgroundColor: colors.primary }]}>
+                <Text style={[styles.badgeText, tab === 'requests' ? { color: colors.primary } : { color: '#FFFFFF' }]}>
                   {requests.length}
                 </Text>
               </View>
@@ -253,12 +255,12 @@ export default function FriendsScreen() {
 
       {/* Search Bar */}
       {tab === 'friends' && (
-        <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color="#9890B8" style={{ marginRight: 8 }} />
+        <View style={[styles.searchBar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Ionicons name="search-outline" size={18} color={colors.textSecondary} style={{ marginRight: 8 }} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: colors.textPrimary }]}
             placeholder="Search friends by name or campus..."
-            placeholderTextColor="#C4BFD8"
+            placeholderTextColor={colors.textTertiary}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
@@ -277,7 +279,7 @@ export default function FriendsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => refetch()}
+            onRefresh={() => { refetch(); }}
             colors={['#6C3AE0']}
             tintColor="#6C3AE0"
           />
@@ -285,9 +287,9 @@ export default function FriendsScreen() {
         renderItem={tab === 'friends' ? renderFriend : renderRequest}
         ListEmptyComponent={
           <View style={styles.emptyWrap}>
-            <Ionicons name="people-outline" size={64} color="#D8D3F0" />
-            <Text style={styles.emptyTitle}>No peers found</Text>
-            <Text style={styles.emptyDesc}>Invite your campus classmates and study buddies to compete together!</Text>
+            <Ionicons name="people-outline" size={64} color={colors.textTertiary} />
+            <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No peers found</Text>
+            <Text style={[styles.emptyDesc, { color: colors.textSecondary }]}>Invite your campus classmates and study buddies to compete together!</Text>
           </View>
         }
       />
@@ -295,16 +297,16 @@ export default function FriendsScreen() {
       {/* Add Friend Modal */}
       <Modal visible={showAddModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
-            <Text style={styles.modalTitle}>Add a Friend</Text>
-            <Text style={styles.modalSub}>Enter your classmate's email address to send a connection invite.</Text>
+          <View style={[styles.modalSheet, { backgroundColor: colors.surface }]}>
+            <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Add a Friend</Text>
+            <Text style={[styles.modalSub, { color: colors.textSecondary }]}>Enter your classmate's email address to send a connection invite.</Text>
 
-            <View style={styles.inputWrap}>
-              <Ionicons name="mail-outline" size={18} color="#9890B8" style={{ marginRight: 8 }} />
+            <View style={[styles.inputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
+              <Ionicons name="mail-outline" size={18} color={colors.textSecondary} style={{ marginRight: 8 }} />
               <TextInput
-                style={styles.textInput}
+                style={[styles.textInput, { color: colors.textPrimary }]}
                 placeholder="classmate@university.edu"
-                placeholderTextColor="#C4BFD8"
+                placeholderTextColor={colors.textTertiary}
                 value={addEmail}
                 onChangeText={setAddEmail}
                 keyboardType="email-address"
@@ -313,10 +315,10 @@ export default function FriendsScreen() {
             </View>
 
             <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.cancelBtn} onPress={() => setShowAddModal(false)}>
-                <Text style={styles.cancelText}>Cancel</Text>
+              <TouchableOpacity style={[styles.cancelBtn, { backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.16)' : '#F5F3FF' }]} onPress={() => setShowAddModal(false)}>
+                <Text style={[styles.cancelText, { color: colors.primary }]}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.saveBtn} onPress={handleSendRequest}>
+              <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.primary }]} onPress={handleSendRequest}>
                 <Text style={styles.saveText}>Send Request</Text>
               </TouchableOpacity>
             </View>

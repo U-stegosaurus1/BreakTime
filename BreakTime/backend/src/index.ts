@@ -4,8 +4,10 @@ dotenv.config();
 import app from './app';
 import { logger } from './utils/logger';
 import { initFirebaseAdmin } from './config/firebase';
+import { restorePendingPushes } from './services/fcmService';
 
 initFirebaseAdmin();
+restorePendingPushes().catch(() => {});
 
 const PORT = process.env.PORT || 3000;
 

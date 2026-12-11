@@ -1,10 +1,10 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   TouchableOpacity,
   Dimensions,
@@ -14,6 +14,8 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { statsApi } from '../../services/api';
 import { useActivityStore } from '../../store/activityStore';
+import { sensorService } from '../../services/sensorService';
+import { useTheme } from '../../theme/useTheme';
 import {
   StepsIcon,
   TimerIcon,
@@ -25,15 +27,16 @@ const { width } = Dimensions.get('window');
 
 type TabType = 'day' | 'week' | 'month';
 
-const BAR_HEIGHT = 140;
+const BAR_HEIGHT = 150;
 
 export default function StatsScreen() {
+  const { colors, isDarkMode } = useTheme();
   const [tab, setTab] = useState<TabType>('week');
   const { todayStats } = useActivityStore();
 
   const TABS: { key: TabType; label: string }[] = [
-    { key: 'day',   label: 'Day'   },
-    { key: 'week',  label: 'Week'  },
+    { key: 'day', label: 'Day' },
+    { key: 'week', label: 'Week' },
     { key: 'month', label: 'Month' },
   ];
 
@@ -67,60 +70,143 @@ export default function StatsScreen() {
     return now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   }, [tab]);
 
-  // Compute metrics
+  // Compute realistic metrics (combining serverStats + live todayStats/pedometer)
+  const liveSteps = Math.max(todayStats.stepsWalked ?? 0, sensorService.getStatus().steps);
   const overview = useMemo(() => {
     const s = serverStats?.overview;
 
-    const stepsVal  = s ? s.totalSteps : (tab === 'day' ? todayStats.stepsWalked : todayStats.stepsWalked * 4);
-    const activeVal = s ? s.totalActiveMinutes : (tab === 'day' ? todayStats.activeMinutes : todayStats.activeMinutes * 4);
-    const breaksVal = s ? s.totalBreaks : (tab === 'day' ? todayStats.breaksTaken : todayStats.breaksTaken * 4);
-    const calVal    = s ? s.totalCalories : Math.round(stepsVal * 0.04 + activeVal * 4);
+    const stepsVal = s ? Math.max(s.totalSteps ?? 0, liveSteps) : liveSteps;
+    const activeVal = s ? Math.max(s.totalActiveMinutes ?? 0, todayStats.activeMinutes) : todayStats.activeMinutes;
+    const breaksVal = s ? Math.max(s.totalBreaks ?? 0, todayStats.breaksTaken) : todayStats.breaksTaken;
+    const calVal = s
+      ? Math.max(s.totalCalories ?? 0, Math.round(stepsVal * 0.04 + activeVal * 4))
+      : Math.round(stepsVal * 0.04 + activeVal * 4);
 
-    const stepTarget   = tab === 'day' ? '/2,000' : tab === 'week' ? '/14,000' : '/60,000';
-    const activeTarget = tab === 'day' ? '/15 mins' : tab === 'week' ? '/105 mins' : '/450 mins';
-    const breakTarget  = tab === 'day' ? '/3' : tab === 'week' ? '/21' : '/90';
+    const stepGoal = tab === 'day' ? 2000 : tab === 'week' ? 14000 : 60000;
+    const activeGoal = tab === 'day' ? 15 : tab === 'week' ? 105 : 450;
+    const breakGoal = tab === 'day' ? 3 : tab === 'week' ? 21 : 90;
+    const calGoal = tab === 'day' ? 140 : tab === 'week' ? 980 : 4200;
+
+    const stepsRatio = Math.min(1, Math.max(0, stepsVal / stepGoal));
+    const activeRatio = Math.min(1, Math.max(0, activeVal / activeGoal));
+    const breaksRatio = Math.min(1, Math.max(0, breaksVal / breakGoal));
+    const caloriesRatio = Math.min(1, Math.max(0, calVal / calGoal));
+
+    const goalCompletion = Math.round(((stepsRatio + activeRatio + breaksRatio) / 3) * 100);
 
     return {
       steps: stepsVal.toLocaleString(),
-      stepsTarget: stepTarget,
+      stepsTarget: `/${stepGoal.toLocaleString()}`,
+      stepsRatio,
       activeTime: String(activeVal),
-      activeTarget: activeTarget,
+      activeTarget: `/${activeGoal} mins`,
+      activeRatio,
       breaks: String(breaksVal),
-      breaksTarget: breakTarget,
+      breaksTarget: `/${breakGoal}`,
+      breaksRatio,
       calories: String(calVal),
+      caloriesTarget: `/${calGoal} kcal`,
+      caloriesRatio,
+      goalCompletion,
     };
-  }, [serverStats, tab, todayStats]);
+  }, [serverStats, tab, todayStats, liveSteps]);
 
-  // Bar chart bars
+  // Real-life bar chart bars (uses server chart if available, otherwise maps real todayStats/liveSteps to current time/day/week)
   const bars = useMemo(() => {
+    const chartData: Array<{ label: string; value: number }> | undefined = serverStats?.chart;
+    if (Array.isArray(chartData) && chartData.length > 0) {
+      const maxVal = Math.max(1, ...chartData.map((c) => c.value));
+      return chartData.map((c, idx) => ({
+        label: c.label,
+        value: Math.min(1, Math.max(0.06, c.value / maxVal)),
+        isActive: idx === chartData.length - 1,
+      }));
+    }
+
+    const todayRatio = Math.min(1, Math.max(0.08, (todayStats.breaksTaken / 3) * 0.6 + (liveSteps / 2000) * 0.4));
+
     if (tab === 'day') {
-      return [
-        { label: '6am', value: 0.1 },
-        { label: '9am', value: 0.4 },
-        { label: '12pm', value: 0.8 },
-        { label: '3pm', value: 0.6 },
-        { label: '6pm', value: 0.3 },
-        { label: '9pm', value: 0.2 },
+      const hour = new Date().getHours();
+      const buckets = [
+        { label: '6am', minH: 6, maxH: 9 },
+        { label: '9am', minH: 9, maxH: 12 },
+        { label: '12pm', minH: 12, maxH: 15 },
+        { label: '3pm', minH: 15, maxH: 18 },
+        { label: '6pm', minH: 18, maxH: 21 },
+        { label: '9pm', minH: 21, maxH: 24 },
       ];
+      return buckets.map((b) => {
+        const isCurrent = hour >= b.minH && hour < b.maxH;
+        return {
+          label: b.label,
+          value: isCurrent ? todayRatio : 0.06,
+          isActive: isCurrent,
+        };
+      });
     }
     if (tab === 'week') {
       const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-      return days.map((d, i) => {
-        const val = i === 2 ? 0.9 : i === 4 ? 0.7 : Math.min(0.3 + (i * 0.08), 1);
-        return { label: d, value: val };
-      });
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      return days.map((d, i) => ({
+        label: d,
+        value: i === todayIdx ? todayRatio : 0.06,
+        isActive: i === todayIdx,
+      }));
     }
-    return [
-      { label: 'W1', value: 0.6 },
-      { label: 'W2', value: 0.85 },
-      { label: 'W3', value: 0.5 },
-      { label: 'W4', value: 0.9 },
-    ];
-  }, [tab]);
+    const weekIdx = Math.min(3, Math.floor((new Date().getDate() - 1) / 7));
+    return ['W1', 'W2', 'W3', 'W4'].map((w, i) => ({
+      label: w,
+      value: i === weekIdx ? todayRatio : 0.06,
+      isActive: i === weekIdx,
+    }));
+  }, [serverStats, tab, todayStats.breaksTaken, liveSteps]);
+
+  const statCards = [
+    {
+      key: 'steps',
+      label: 'Steps',
+      value: overview.steps,
+      target: overview.stepsTarget,
+      ratio: overview.stepsRatio,
+      accent: colors.primary,
+      iconBg: isDarkMode ? 'rgba(108, 58, 224, 0.18)' : '#EAE6FF',
+      icon: <StepsIcon size={20} />,
+    },
+    {
+      key: 'active',
+      label: 'Active Time',
+      value: overview.activeTime,
+      target: overview.activeTarget,
+      ratio: overview.activeRatio,
+      accent: '#8B5CF6',
+      iconBg: isDarkMode ? 'rgba(139, 92, 246, 0.18)' : '#F5F3FF',
+      icon: <TimerIcon size={20} />,
+    },
+    {
+      key: 'breaks',
+      label: 'Breaks',
+      value: overview.breaks,
+      target: overview.breaksTarget,
+      ratio: overview.breaksRatio,
+      accent: '#00C897',
+      iconBg: isDarkMode ? 'rgba(0, 200, 151, 0.18)' : '#E6F8F3',
+      icon: <BreaksIcon size={20} />,
+    },
+    {
+      key: 'calories',
+      label: 'Calories',
+      value: overview.calories,
+      target: overview.caloriesTarget,
+      ratio: overview.caloriesRatio,
+      accent: '#F59E0B',
+      iconBg: isDarkMode ? 'rgba(245, 158, 11, 0.18)' : '#FFF6E5',
+      icon: <CaloriesIcon size={20} />,
+    },
+  ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -128,24 +214,41 @@ export default function StatsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => refetch()}
-            colors={['#6C3AE0']}
-            tintColor="#6C3AE0"
+            onRefresh={() => {
+              refetch();
+            }}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
         }
       >
-        {/* ── TAB BAR ── */}
-        <View style={styles.tabRow}>
-          {TABS.map(t => {
+        {/* ── HEADER ── */}
+        <View style={styles.headerRow}>
+          <Text style={[styles.screenTitle, { color: colors.textPrimary }]}>Analytics</Text>
+          {isLoading && <ActivityIndicator size="small" color={colors.primary} />}
+        </View>
+
+        {/* ── SEGMENTED PILL SWITCHER ── */}
+        <View style={[styles.segmentedWrap, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          {TABS.map((t) => {
             const active = tab === t.key;
             return (
               <TouchableOpacity
                 key={t.key}
-                style={[styles.tabPill, active && styles.tabPillActive]}
-                activeOpacity={0.8}
+                style={[
+                  styles.segmentPill,
+                  active && { backgroundColor: colors.primary },
+                ]}
+                activeOpacity={0.85}
                 onPress={() => setTab(t.key)}
               >
-                <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                <Text
+                  style={[
+                    styles.segmentLabel,
+                    { color: colors.textSecondary },
+                    active && styles.segmentLabelActive,
+                  ]}
+                >
                   {t.label}
                 </Text>
               </TouchableOpacity>
@@ -153,164 +256,245 @@ export default function StatsScreen() {
           })}
         </View>
 
-        {/* ── OVERVIEW HEADER ── */}
-        <View style={styles.overviewHeader}>
-          <Text style={styles.overviewTitle}>Activity Overview</Text>
-          <Text style={styles.dateRange}>{dateRangeStr}</Text>
-        </View>
+        {/* ── HERO SUMMARY CARD ── */}
+        <View style={[styles.heroCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={styles.heroTopRow}>
+            <View>
+              <Text style={[styles.heroEyebrow, { color: colors.textSecondary }]}>
+                {dateRangeStr}
+              </Text>
+              <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
+                {overview.activeTime} <Text style={[styles.heroUnit, { color: colors.textSecondary }]}>active mins</Text>
+              </Text>
+            </View>
+            <View style={[styles.goalBadge, { backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.2)' : '#EAE6FF' }]}>
+              <Text style={[styles.goalBadgeText, { color: colors.primary }]}>
+                {overview.goalCompletion}% Goal
+              </Text>
+            </View>
+          </View>
 
-        {isLoading && (
-          <ActivityIndicator size="small" color="#6C3AE0" style={{ marginVertical: 8 }} />
-        )}
+          <View style={[styles.heroProgressTrack, { backgroundColor: colors.border }]}>
+            <View
+              style={[
+                styles.heroProgressFill,
+                {
+                  width: `${Math.min(100, Math.max(4, overview.goalCompletion))}%`,
+                  backgroundColor: colors.primary,
+                },
+              ]}
+            />
+          </View>
+        </View>
 
         {/* ── 2×2 STATS GRID ── */}
         <View style={styles.grid}>
-          {/* Steps */}
-          <View style={styles.gridCard}>
-            <View style={styles.cardIconRow}>
-              <View style={[styles.cardIconBg, { backgroundColor: '#EAE6FF' }]}>
-                <StepsIcon size={20} />
+          {statCards.map((card) => (
+            <View
+              key={card.key}
+              style={[styles.gridCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            >
+              <View style={styles.cardIconRow}>
+                <View style={[styles.cardIconBg, { backgroundColor: card.iconBg }]}>
+                  {card.icon}
+                </View>
+                <Text style={[styles.cardLabel, { color: colors.textSecondary }]}>
+                  {card.label}
+                </Text>
               </View>
-              <Text style={styles.cardLabel}>Steps</Text>
-            </View>
-            <View style={styles.cardValueRow}>
-              <Text style={styles.cardValue}>{overview.steps}</Text>
-              <Text style={styles.cardTarget}>{overview.stepsTarget}</Text>
-            </View>
-          </View>
 
-          {/* Active Time */}
-          <View style={styles.gridCard}>
-            <View style={styles.cardIconRow}>
-              <View style={[styles.cardIconBg, { backgroundColor: '#F5F3FF' }]}>
-                <TimerIcon size={20} />
+              <View style={styles.cardValueRow}>
+                <Text style={[styles.cardValue, { color: colors.textPrimary }]}>
+                  {card.value}
+                </Text>
+                <Text style={[styles.cardTarget, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {card.target}
+                </Text>
               </View>
-              <Text style={styles.cardLabel}>Active Time</Text>
-            </View>
-            <View style={styles.cardValueRow}>
-              <Text style={styles.cardValue}>{overview.activeTime}</Text>
-              <Text style={styles.cardTarget}>{overview.activeTarget}</Text>
-            </View>
-          </View>
 
-          {/* Breaks */}
-          <View style={styles.gridCard}>
-            <View style={styles.cardIconRow}>
-              <View style={[styles.cardIconBg, { backgroundColor: '#E6F8F3' }]}>
-                <BreaksIcon size={20} />
+              <View style={[styles.miniProgressTrack, { backgroundColor: colors.border }]}>
+                <View
+                  style={[
+                    styles.miniProgressFill,
+                    {
+                      width: `${Math.min(100, Math.max(4, Math.round(card.ratio * 100)))}%`,
+                      backgroundColor: card.accent,
+                    },
+                  ]}
+                />
               </View>
-              <Text style={styles.cardLabel}>Breaks</Text>
             </View>
-            <View style={styles.cardValueRow}>
-              <Text style={styles.cardValue}>{overview.breaks}</Text>
-              <Text style={styles.cardTarget}>{overview.breaksTarget}</Text>
-            </View>
-          </View>
-
-          {/* Calories */}
-          <View style={styles.gridCard}>
-            <View style={styles.cardIconRow}>
-              <View style={[styles.cardIconBg, { backgroundColor: '#FFF6E5' }]}>
-                <CaloriesIcon size={20} />
-              </View>
-              <Text style={styles.cardLabel}>Calories</Text>
-            </View>
-            <View style={styles.cardValueRow}>
-              <Text style={styles.cardValue}>{overview.calories}</Text>
-              <Text style={styles.cardTarget}> kcal</Text>
-            </View>
-          </View>
+          ))}
         </View>
 
-        {/* ── BAR CHART ── */}
-        <Text style={styles.activityTitle}>Activity Trend</Text>
-        <View style={styles.chartWrap}>
-          {/* Y-axis labels */}
-          <View style={styles.yAxis}>
-            {['100%', '75%', '50%', '25%', '0%'].map(l => (
-              <Text key={l} style={styles.yLabel}>{l}</Text>
-            ))}
+        {/* ── MODERN BAR CHART CARD ── */}
+        <View style={[styles.chartCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={styles.chartHeader}>
+            <Text style={[styles.chartTitle, { color: colors.textPrimary }]}>Activity Trend</Text>
+            <Text style={[styles.chartSubtitle, { color: colors.textSecondary }]}>
+              {tab === 'day' ? 'Hourly' : tab === 'week' ? 'Daily' : 'Weekly'}
+            </Text>
           </View>
 
-          {/* Bars */}
-          <View style={styles.barsArea}>
-            <View style={styles.barColumns}>
-              {bars.map((bar, idx) => (
-                <View key={idx} style={styles.barCol}>
-                  <View style={styles.barTrack}>
-                    <View style={[styles.barFill, { height: `${bar.value * 100}%` }]} />
-                  </View>
-                  <Text style={styles.barXLabel}>{bar.label}</Text>
-                </View>
+          <View style={styles.chartBody}>
+            {/* Y-axis labels */}
+            <View style={styles.yAxis}>
+              {['100%', '75%', '50%', '25%', '0%'].map((l) => (
+                <Text key={l} style={[styles.yLabel, { color: colors.textSecondary }]}>
+                  {l}
+                </Text>
               ))}
             </View>
+
+            {/* Grid lines + Bars */}
+            <View style={styles.barsArea}>
+              <View style={styles.gridLines} pointerEvents="none">
+                {[0, 1, 2, 3, 4].map((idx) => (
+                  <View
+                    key={idx}
+                    style={[styles.gridLine, { backgroundColor: colors.border }]}
+                  />
+                ))}
+              </View>
+
+              <View style={styles.barColumns}>
+                {bars.map((bar, idx) => (
+                  <View key={idx} style={styles.barCol}>
+                    <View style={styles.barTrack}>
+                      <View
+                        style={[
+                          styles.barFill,
+                          {
+                            height: `${bar.value * 100}%`,
+                            backgroundColor: bar.isActive ? colors.primary : colors.border,
+                          },
+                        ]}
+                      />
+                    </View>
+                    <Text
+                      style={[
+                        styles.barXLabel,
+                        { color: bar.isActive ? colors.textPrimary : colors.textSecondary },
+                        bar.isActive && styles.barXLabelActive,
+                      ]}
+                    >
+                      {bar.label}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
           </View>
         </View>
-
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FFFFFF' },
-  content:  { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 120 },
-
-  tabRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 20,
-  },
-  tabPill: {
+  safeArea: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: '#F5F3FF',
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 120,
+  },
+  headerRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
   },
-  tabPillActive: {
-    backgroundColor: '#6C3AE0',
+  screenTitle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 24,
   },
-  tabLabel: {
+
+  segmentedWrap: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: 18,
+  },
+  segmentPill: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentLabel: {
     fontFamily: 'Poppins-Medium',
     fontSize: 13,
-    color: '#9890B8',
   },
-  tabLabelActive: {
+  segmentLabelActive: {
     fontFamily: 'Poppins-Bold',
     color: '#FFFFFF',
   },
 
-  overviewHeader: {
+  heroCard: {
+    borderRadius: 20,
+    padding: 18,
+    borderWidth: 1,
+    marginBottom: 18,
+    shadowColor: '#1A1A2E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  heroTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
+    alignItems: 'flex-start',
+    marginBottom: 14,
   },
-  overviewTitle: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 20,
-    color: '#1A1A2E',
-  },
-  dateRange: {
+  heroEyebrow: {
     fontFamily: 'Poppins-Medium',
     fontSize: 12,
-    color: '#9890B8',
+    marginBottom: 4,
+  },
+  heroTitle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 26,
+    lineHeight: 32,
+  },
+  heroUnit: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 14,
+  },
+  goalBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+  goalBadgeText: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 12,
+  },
+  heroProgressTrack: {
+    height: 8,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  heroProgressFill: {
+    height: '100%',
+    borderRadius: 4,
   },
 
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
-    marginBottom: 28,
+    marginBottom: 20,
   },
   gridCard: {
     width: (width - 52) / 2,
     padding: 16,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#F0EFF5',
     shadowColor: '#1A1A2E',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -323,62 +507,97 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardIconBg: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,
   },
   cardLabel: {
     fontFamily: 'Poppins-Medium',
-    fontSize: 13,
-    color: '#9890B8',
+    fontSize: 12,
   },
   cardValueRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
+    marginBottom: 10,
   },
   cardValue: {
     fontFamily: 'Poppins-Bold',
-    fontSize: 22,
-    color: '#1A1A2E',
+    fontSize: 21,
   },
   cardTarget: {
     fontFamily: 'Poppins-Regular',
-    fontSize: 12,
-    color: '#9890B8',
+    fontSize: 11,
     marginLeft: 4,
+    flexShrink: 1,
+  },
+  miniProgressTrack: {
+    height: 5,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  miniProgressFill: {
+    height: '100%',
+    borderRadius: 3,
   },
 
-  activityTitle: {
-    fontFamily: 'Poppins-Bold',
-    fontSize: 18,
-    color: '#1A1A2E',
+  chartCard: {
+    borderRadius: 20,
+    padding: 18,
+    borderWidth: 1,
+    shadowColor: '#1A1A2E',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  chartHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 16,
   },
-  chartWrap: {
+  chartTitle: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 16,
+  },
+  chartSubtitle: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 12,
+  },
+  chartBody: {
     flexDirection: 'row',
-    backgroundColor: '#FAFAFD',
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#F0EFF5',
+    alignItems: 'flex-end',
   },
   yAxis: {
+    height: BAR_HEIGHT,
     justifyContent: 'space-between',
-    paddingBottom: 24,
     marginRight: 10,
+    marginBottom: 24,
   },
   yLabel: {
     fontFamily: 'Poppins-Regular',
     fontSize: 10,
-    color: '#C0BDCC',
   },
   barsArea: {
     flex: 1,
-    height: BAR_HEIGHT + 30,
-    justifyContent: 'flex-end',
+    height: BAR_HEIGHT + 24,
+    position: 'relative',
+  },
+  gridLines: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: BAR_HEIGHT,
+    justifyContent: 'space-between',
+  },
+  gridLine: {
+    height: 1,
+    width: '100%',
+    opacity: 0.55,
   },
   barColumns: {
     flexDirection: 'row',
@@ -392,22 +611,21 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   barTrack: {
-    width: 16,
+    width: 18,
     height: BAR_HEIGHT,
-    backgroundColor: '#EAE6FF',
-    borderRadius: 8,
     justifyContent: 'flex-end',
-    overflow: 'hidden',
     marginBottom: 6,
   },
   barFill: {
     width: '100%',
-    backgroundColor: '#6C3AE0',
-    borderRadius: 8,
+    borderRadius: 9,
   },
   barXLabel: {
     fontFamily: 'Poppins-Medium',
     fontSize: 11,
-    color: '#9890B8',
+    height: 18,
+  },
+  barXLabelActive: {
+    fontFamily: 'Poppins-Bold',
   },
 });

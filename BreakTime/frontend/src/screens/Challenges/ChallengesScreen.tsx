@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -5,7 +6,6 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Alert,
   ActivityIndicator,
@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 import { challengeApi } from '../../services/api';
 import { useActivityStore } from '../../store/activityStore';
+import { useTheme } from '../../theme/useTheme';
 
 type TabType = 'daily' | 'weekly' | 'monthly';
 
@@ -68,6 +69,7 @@ export default function ChallengesScreen() {
   const navigation = useNavigation<any>();
   const [activeTab, setActiveTab] = useState<TabType>('daily');
   const { todayStats } = useActivityStore();
+  const { colors, isDarkMode } = useTheme();
 
   const TABS: { key: TabType; label: string }[] = [
     { key: 'daily', label: 'Daily' },
@@ -170,8 +172,8 @@ export default function ChallengesScreen() {
     : 0;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F4F3FF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       <FlatList
         data={listItems}
@@ -181,7 +183,7 @@ export default function ChallengesScreen() {
         refreshControl={
           <RefreshControl
             refreshing={isRefetching}
-            onRefresh={() => refetch()}
+            onRefresh={() => { refetch(); }}
             colors={['#6C3AE0']}
             tintColor="#6C3AE0"
           />
@@ -191,11 +193,11 @@ export default function ChallengesScreen() {
             {/* Header */}
             <View style={styles.headerRow}>
               <View>
-                <Text style={styles.headerTitle}>Challenges</Text>
-                <Text style={styles.headerSub}>Compete &amp; earn bonus rewards</Text>
+                <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Challenges</Text>
+                <Text style={[styles.headerSub, { color: colors.textSecondary }]}>Compete &amp; earn bonus rewards</Text>
               </View>
-              <View style={styles.activePill}>
-                <Text style={styles.activePillText}>{activeCount} Active</Text>
+              <View style={[styles.activePill, { backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.22)' : '#EDE9FE' }]}>
+                <Text style={[styles.activePillText, { color: colors.primary }]}>{activeCount} Active</Text>
               </View>
             </View>
 
@@ -235,11 +237,15 @@ export default function ChallengesScreen() {
                 return (
                   <TouchableOpacity
                     key={tab.key}
-                    style={[styles.tabPill, active && styles.tabPillActive]}
+                    style={[
+                      styles.tabPill,
+                      !active && { backgroundColor: colors.surface, borderColor: colors.border },
+                      active && [styles.tabPillActive, { backgroundColor: colors.primary }],
+                    ]}
                     activeOpacity={0.8}
                     onPress={() => setActiveTab(tab.key)}
                   >
-                    <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                    <Text style={[styles.tabLabel, { color: colors.textSecondary }, active && styles.tabLabelActive]}>
                       {tab.label}
                     </Text>
                   </TouchableOpacity>
@@ -256,12 +262,12 @@ export default function ChallengesScreen() {
           const pct = Math.min(100, Math.round((item.progress / Math.max(1, item.target)) * 100));
           return (
             <TouchableOpacity
-              style={styles.card}
+              style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
               activeOpacity={0.8}
               onPress={() => handleChallengePress(item)}
             >
               <View style={styles.cardTop}>
-                <Text style={styles.cardTitle} numberOfLines={1}>
+                <Text style={[styles.cardTitle, { color: colors.textPrimary }]} numberOfLines={1}>
                   {item.emoji}  {item.title}
                 </Text>
                 <View style={[styles.ptsPill, { backgroundColor: `${item.accentColor}18` }]}>
@@ -271,14 +277,14 @@ export default function ChallengesScreen() {
                 </View>
               </View>
 
-              <Text style={styles.cardSub}>
+              <Text style={[styles.cardSub, { color: colors.textSecondary }]}>
                 {item.description} •{' '}
-                <Text style={styles.cardSubBold}>
+                <Text style={[styles.cardSubBold, { color: colors.textPrimary }]}>
                   {item.progress.toLocaleString()} / {item.target.toLocaleString()}
                 </Text>
               </Text>
 
-              <View style={styles.progressTrack}>
+              <View style={[styles.progressTrack, { backgroundColor: colors.border }]}>
                 <View
                   style={[
                     styles.progressFill,

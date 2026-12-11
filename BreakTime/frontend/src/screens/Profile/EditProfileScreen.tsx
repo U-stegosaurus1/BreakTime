@@ -1,7 +1,8 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TextInput,
-  TouchableOpacity, SafeAreaView, StatusBar, Alert, Image
+  TouchableOpacity, StatusBar, Alert, Image
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -111,7 +112,7 @@ export default function EditProfileScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
@@ -141,11 +142,11 @@ export default function EditProfileScreen({ navigation }: Props) {
                 <Text style={styles.avatarInitial}>{initial}</Text>
               </View>
             )}
-            <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 13, color: '#6C3AE0', marginTop: 8 }}>
+            <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 13, color: colors.primary, marginTop: 8 }}>
               Change Profile Photo
             </Text>
           </TouchableOpacity>
-          <Text style={styles.avatarHint}>Or choose avatar colour</Text>
+          <Text style={[styles.avatarHint, { color: colors.textSecondary }]}>Or choose avatar colour</Text>
           <View style={styles.colorRow}>
             {AVATAR_COLORS.map(c => (
               <TouchableOpacity
@@ -160,92 +161,92 @@ export default function EditProfileScreen({ navigation }: Props) {
         </View>
 
         {/* Form Card */}
-        <View style={styles.formCard}>
+        <View style={[styles.formCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {/* Full Name */}
           <View style={styles.field}>
-            <Text style={styles.label}>Full Name</Text>
-            <View style={styles.inputWrap}>
-              <Ionicons name="person-outline" size={18} color="#9890B8" style={styles.fieldIcon} />
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Full Name</Text>
+            <View style={[styles.inputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
+              <Ionicons name="person-outline" size={18} color={colors.textSecondary} style={styles.fieldIcon} />
               <TextInput
-                style={styles.input}
+                style={[styles.input, { color: colors.textPrimary }]}
                 value={fullName}
                 onChangeText={setFullName}
                 placeholder="Your full name"
-                placeholderTextColor="#C4BFD8"
+                placeholderTextColor={colors.textTertiary}
               />
             </View>
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
           {/* Email */}
           <View style={styles.field}>
-            <Text style={styles.label}>Email Address</Text>
-            <View style={styles.inputWrap}>
-              <Ionicons name="mail-outline" size={18} color="#9890B8" style={styles.fieldIcon} />
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Email Address</Text>
+            <View style={[styles.inputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
+              <Ionicons name="mail-outline" size={18} color={colors.textSecondary} style={styles.fieldIcon} />
               <TextInput
-                style={styles.input}
+                style={[styles.input, { color: colors.textPrimary }]}
                 value={email}
                 onChangeText={setEmail}
                 placeholder="your@email.com"
-                placeholderTextColor="#C4BFD8"
+                placeholderTextColor={colors.textTertiary}
                 keyboardType="email-address"
                 autoCapitalize="none"
               />
             </View>
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
           {/* University */}
           <View style={styles.field}>
-            <Text style={styles.label}>University / Institution</Text>
-            <View style={styles.inputWrap}>
-              <Ionicons name="school-outline" size={18} color="#9890B8" style={styles.fieldIcon} />
+            <Text style={[styles.label, { color: colors.textSecondary }]}>University / Institution</Text>
+            <View style={[styles.inputWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
+              <Ionicons name="school-outline" size={18} color={colors.textSecondary} style={styles.fieldIcon} />
               <TextInput
-                style={styles.input}
+                style={[styles.input, { color: colors.textPrimary }]}
                 value={university}
                 onChangeText={setUniversity}
                 placeholder="Your university"
-                placeholderTextColor="#C4BFD8"
+                placeholderTextColor={colors.textTertiary}
               />
             </View>
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
           {/* Bio */}
           <View style={styles.field}>
-            <Text style={styles.label}>Bio</Text>
-            <View style={[styles.inputWrap, styles.bioWrap]}>
+            <Text style={[styles.label, { color: colors.textSecondary }]}>Bio</Text>
+            <View style={[styles.inputWrap, styles.bioWrap, { backgroundColor: colors.background, borderColor: colors.border }]}>
               <TextInput
-                style={[styles.input, styles.bioInput]}
+                style={[styles.input, styles.bioInput, { color: colors.textPrimary }]}
                 value={bio}
                 onChangeText={setBio}
                 placeholder="Write a short bio..."
-                placeholderTextColor="#C4BFD8"
+                placeholderTextColor={colors.textTertiary}
                 multiline
                 numberOfLines={3}
                 maxLength={150}
               />
             </View>
-            <Text style={styles.charCount}>{bio.length}/150</Text>
+            <Text style={[styles.charCount, { color: colors.textSecondary }]}>{bio.length}/150</Text>
           </View>
         </View>
 
         {/* Stats (read-only) */}
-        <Text style={styles.sectionTitle}>YOUR STATS</Text>
-        <View style={styles.statsCard}>
+        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>YOUR STATS</Text>
+        <View style={[styles.statsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {[
             { label: 'Level',       value: String(user?.level        ?? 1),          icon: 'flash',         iconColor: '#F59E0B' },
-            { label: 'Total XP',    value: String(user?.xp           ?? 0),          icon: 'star',          iconColor: '#6C3AE0' },
+            { label: 'Total XP',    value: String(user?.xp           ?? 0),          icon: 'star',          iconColor: colors.primary },
             { label: 'Total Points',value: String(user?.totalPoints  ?? 0),          icon: 'medal-outline', iconColor: '#00C897' },
             { label: 'Best Streak', value: `${user?.longestStreak   ?? 0} days`,     icon: 'flame',         iconColor: '#F59E0B' },
           ].map((s, i) => (
-            <View key={i} style={[styles.statRow, i < 3 && styles.statRowBorder]}>
+            <View key={i} style={[styles.statRow, i < 3 && [styles.statRowBorder, { borderBottomColor: colors.border }]]}>
               <View style={styles.statLeft}>
                 <Ionicons name={s.icon as any} size={18} color={s.iconColor} />
-                <Text style={styles.statLabel}>{s.label}</Text>
+                <Text style={[styles.statLabel, { color: colors.textPrimary }]}>{s.label}</Text>
               </View>
               <Text style={[styles.statValue, { color: s.iconColor }]}>{s.value}</Text>
             </View>

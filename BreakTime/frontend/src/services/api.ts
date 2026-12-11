@@ -50,6 +50,7 @@ export const authApi = {
 export const userApi = {
   getProfile: () => api.get('/users/profile'),
   updateProfile: (data: object) => api.put('/users/profile', data),
+  saveFcmToken: (fcmToken: string) => api.put('/users/fcm-token', { fcmToken }),
   deleteAccount: () => api.delete('/users/account'),
 };
 
@@ -99,6 +100,9 @@ export const notificationApi = {
     api.post('/notifications', data),
   markRead: (id: string) => api.put(`/notifications/${id}/read`),
   markAllRead: () => api.put('/notifications/read-all'),
+  scheduleSedentaryFcm: (delaySeconds: number, limitMinutes: number) =>
+    api.post('/notifications/schedule-sedentary', { delaySeconds, limitMinutes }),
+  cancelSedentaryFcm: () => api.post('/notifications/cancel-sedentary'),
 };
 
 // Goals

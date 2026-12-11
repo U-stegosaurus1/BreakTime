@@ -1,6 +1,7 @@
 import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth.middleware';
 import { db } from '../config/firebase';
+import { scheduleSedentaryPush, cancelSedentaryPush } from '../services/fcmService';
 
 export const getNotifications = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -73,6 +74,37 @@ export const createNotification = async (req: AuthRequest, res: Response, next: 
       success: true,
       data: { id: notifRef.id, message: 'Notification created' },
     });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const scheduleSedentary = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const uid = req.user!.userId;
+    const delaySeconds = Number(req.body?.delaySeconds);
+    const limitMinutes = Number(req.body?.limitMinutes);
+
+    if (!Number.isFinite(delaySeconds) || delaySeconds < 0 || !Number.isFinite(limitMinutes) || limitMinutes <= 0) {
+      res.status(400).json({
+        success: false,
+        message: 'delaySeconds (>= 0) and limitMinutes (> 0) are required numbers',
+      });
+      return;
+    }
+
+    scheduleSedentaryPush(uid, delaySeconds, limitMinutes);
+    res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const cancelSedentary = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const uid = req.user!.userId;
+    cancelSedentaryPush(uid);
+    res.json({ success: true });
   } catch (err) {
     next(err);
   }

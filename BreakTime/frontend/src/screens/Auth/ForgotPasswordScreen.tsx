@@ -1,18 +1,44 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet,
-  SafeAreaView, StatusBar, Alert, ActivityIndicator, Platform,
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+  Alert,
+  ActivityIndicator,
+  Platform,
+  KeyboardAvoidingView,
+  ScrollView,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuthStore } from '../../store/authStore';
+import { useTheme } from '../../theme/useTheme';
+
+const COLORS = {
+  primary: '#713CE5',
+  secondary: '#8B5CF6',
+  accent: '#A78BFA',
+  background: '#100E19',
+  card: '#1B1828',
+  input: '#151320',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#AAA4BD',
+  border: '#302A42',
+};
 
 export default function ForgotPasswordScreen() {
   const navigation = useNavigation<any>();
-  const [email, setEmail]     = useState('');
+  useTheme();
+  const [email, setEmail] = useState('');
+  const [emailFocused, setEmailFocused] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [sent, setSent]       = useState(false);
-  const { forgotPassword }    = useAuthStore();
+  const [sent, setSent] = useState(false);
+  const { forgotPassword } = useAuthStore();
 
   const handleReset = async () => {
     const cleanEmail = email.trim();
@@ -43,135 +69,300 @@ export default function ForgotPasswordScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F5F3FF" />
+      <StatusBar barStyle="light-content" />
 
-      <View style={styles.content}>
-        {/* Back button */}
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={22} color="#1A1A2E" />
-        </TouchableOpacity>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Back to Sign In navigation */}
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backBtn}
+            activeOpacity={0.75}
+          >
+            <Ionicons name="chevron-back" size={18} color={COLORS.textPrimary} />
+            <Text style={styles.backText}>Back to Sign In</Text>
+          </TouchableOpacity>
 
-        {!sent ? (
-          /* ── Request form ── */
-          <View style={styles.formWrap}>
-            <Text style={styles.title}>Forgot Password? 🔑</Text>
-            <Text style={styles.subtitle}>
-              Enter your registered email address and we'll send you instructions to reset your password.
-            </Text>
+          {/* Compact BreakTime emblem */}
+          <View style={styles.emblemRow}>
+            <LinearGradient
+              colors={[COLORS.primary, COLORS.secondary]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.emblemBox}
+            >
+              <Ionicons name="hourglass-outline" size={22} color={COLORS.textPrimary} />
+            </LinearGradient>
+            <Text style={styles.brandName}>BreakTime</Text>
+          </View>
 
-            <View style={styles.inputRow}>
-              <Ionicons name="mail-outline" size={20} color="#9890B8" style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Email Address"
-                placeholderTextColor="#C4BFD8"
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                keyboardType="email-address"
-              />
+          {!sent ? (
+            /* ── Request form ── */
+            <View style={styles.card}>
+              <Text style={styles.title}>Forgot Password?</Text>
+              <Text style={styles.subtitle}>
+                Don't worry. Enter your email address and we'll help you reset your password.
+              </Text>
+
+              <Text style={styles.inputLabel}>Email Address</Text>
+              <View
+                style={[
+                  styles.inputRow,
+                  emailFocused && styles.inputRowFocused,
+                ]}
+              >
+                <Ionicons
+                  name="mail-outline"
+                  size={20}
+                  color={emailFocused ? COLORS.accent : COLORS.textSecondary}
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder="you@example.com"
+                  placeholderTextColor={COLORS.textSecondary}
+                  value={email}
+                  onChangeText={setEmail}
+                  onFocus={() => setEmailFocused(true)}
+                  onBlur={() => setEmailFocused(false)}
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  returnKeyType="done"
+                  onSubmitEditing={handleReset}
+                />
+              </View>
+
+              <TouchableOpacity
+                onPress={handleReset}
+                disabled={loading}
+                activeOpacity={0.85}
+                style={[styles.gradientBtnWrap, loading && styles.disabledBtn]}
+              >
+                <LinearGradient
+                  colors={[COLORS.primary, COLORS.secondary]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.actionBtn}
+                >
+                  {loading ? (
+                    <ActivityIndicator color={COLORS.textPrimary} />
+                  ) : (
+                    <Text style={styles.actionBtnText}>Send Reset Link</Text>
+                  )}
+                </LinearGradient>
+              </TouchableOpacity>
             </View>
+          ) : (
+            /* ── Success state ── */
+            <View style={[styles.card, styles.successCard]}>
+              <LinearGradient
+                colors={[COLORS.primary, COLORS.secondary]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.successIconBadge}
+              >
+                <Ionicons name="mail-open-outline" size={30} color={COLORS.textPrimary} />
+              </LinearGradient>
 
-            <TouchableOpacity
-              style={[styles.actionBtn, loading && { opacity: 0.7 }]}
-              onPress={handleReset}
-              disabled={loading}
-              activeOpacity={0.85}
-            >
-              {loading
-                ? <ActivityIndicator color="#fff" />
-                : <Text style={styles.actionBtnText}>Send Instructions</Text>
-              }
-            </TouchableOpacity>
-          </View>
-        ) : (
-          /* ── Success state ── */
-          <View style={styles.successWrap}>
-            <Text style={styles.successEmoji}>📧</Text>
-            <Text style={styles.title}>Instructions Sent!</Text>
-            <Text style={styles.successSub}>
-              We've sent password reset instructions to{' '}
-              <Text style={styles.boldEmail}>{email}</Text>.{'\n'}Please check your inbox.
-            </Text>
+              <Text style={[styles.title, styles.successTitle]}>Instructions Sent!</Text>
+              <Text style={styles.successSub}>
+                We've sent password reset instructions to{' '}
+                <Text style={styles.boldEmail}>{email.trim()}</Text>.{'\n'}
+                Please check your inbox.
+              </Text>
 
-            <TouchableOpacity
-              style={styles.actionBtn}
-              onPress={() => navigation.navigate('Login')}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.actionBtnText}>Back to Login</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Login')}
+                activeOpacity={0.85}
+                style={styles.gradientBtnWrap}
+              >
+                <LinearGradient
+                  colors={[COLORS.primary, COLORS.secondary]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.actionBtn}
+                >
+                  <Text style={styles.actionBtnText}>Back to Sign In</Text>
+                </LinearGradient>
+              </TouchableOpacity>
 
-            <TouchableOpacity style={styles.resendBtn} onPress={() => setSent(false)}>
-              <Text style={styles.resendText}>Try another email address</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
+              <TouchableOpacity style={styles.resendBtn} onPress={() => setSent(false)}>
+                <Text style={styles.resendText}>Try another email address</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F3FF' },
-  content:  { flex: 1, padding: 24, paddingTop: Platform.OS === 'android' ? 16 : 12 },
-
-  backBtn: {
-    width: 40, height: 40, borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center', justifyContent: 'center',
-    marginBottom: 32,
-    shadowColor: '#1A1A2E',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+  flex: { flex: 1 },
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+    paddingTop: Platform.OS === 'android' ? 20 : 12,
+    paddingBottom: 32,
   },
 
-  formWrap: { flex: 1 },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    marginBottom: 28,
+  },
+  backText: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 13,
+    color: COLORS.textPrimary,
+    marginLeft: 4,
+  },
 
-  title:    { fontFamily: 'Poppins-Bold',    fontSize: 24, color: '#6C3AE0', marginBottom: 8 },
-  subtitle: { fontFamily: 'Poppins-Regular', fontSize: 14, color: '#9890B8', lineHeight: 22, marginBottom: 32 },
+  emblemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  emblemBox: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+  brandName: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 20,
+    color: COLORS.textPrimary,
+    letterSpacing: 0.3,
+  },
 
+  card: {
+    backgroundColor: COLORS.card,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 24,
+  },
+
+  title: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 24,
+    color: COLORS.textPrimary,
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    lineHeight: 22,
+    marginBottom: 24,
+  },
+
+  inputLabel: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    marginBottom: 8,
+  },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.input,
     borderWidth: 1.5,
-    borderColor: '#E8E4F0',
+    borderColor: COLORS.border,
     borderRadius: 12,
     paddingHorizontal: 14,
     height: 54,
-    marginBottom: 20,
-    shadowColor: '#1A1A2E',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
+    marginBottom: 22,
   },
-  inputIcon: { marginRight: 10 },
-  input: { flex: 1, fontFamily: 'Poppins-Medium', fontSize: 15, color: '#1A1A2E' },
+  inputRowFocused: {
+    borderColor: COLORS.primary,
+  },
+  inputIcon: {
+    marginRight: 10,
+  },
+  input: {
+    flex: 1,
+    fontFamily: 'Poppins-Medium',
+    fontSize: 15,
+    color: COLORS.textPrimary,
+  },
 
-  actionBtn: {
-    backgroundColor: '#6C3AE0',
+  gradientBtnWrap: {
+    width: '100%',
     borderRadius: 14,
+    overflow: 'hidden',
+  },
+  disabledBtn: {
+    opacity: 0.7,
+  },
+  actionBtn: {
     height: 54,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
-    shadowColor: '#6C3AE0',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 5,
   },
-  actionBtnText: { fontFamily: 'Poppins-Bold', fontSize: 16, color: '#FFFFFF' },
+  actionBtnText: {
+    fontFamily: 'Poppins-Bold',
+    fontSize: 16,
+    color: COLORS.textPrimary,
+  },
 
-  successWrap:  { flex: 1, alignItems: 'center', paddingTop: 20 },
-  successEmoji: { fontSize: 64, marginBottom: 24, textAlign: 'center' },
-  successSub:   { fontFamily: 'Poppins-Regular', fontSize: 15, color: '#9890B8', lineHeight: 22, textAlign: 'center', marginBottom: 32 },
-  boldEmail:    { fontFamily: 'Poppins-Bold', color: '#1A1A2E' },
+  successCard: {
+    alignItems: 'center',
+    paddingVertical: 32,
+  },
+  successIconBadge: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  successTitle: {
+    textAlign: 'center',
+  },
+  successSub: {
+    fontFamily: 'Poppins-Regular',
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    lineHeight: 22,
+    textAlign: 'center',
+    marginBottom: 28,
+  },
+  boldEmail: {
+    fontFamily: 'Poppins-Bold',
+    color: COLORS.textPrimary,
+  },
 
-  resendBtn:  { padding: 8 },
-  resendText: { fontFamily: 'Poppins-Medium', fontSize: 14, color: '#6C3AE0' },
+  resendBtn: {
+    marginTop: 16,
+    padding: 8,
+  },
+  resendText: {
+    fontFamily: 'Poppins-Medium',
+    fontSize: 14,
+    color: COLORS.accent,
+  },
 });

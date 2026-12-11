@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -5,7 +6,6 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  SafeAreaView,
   StatusBar,
   Alert,
   Dimensions,
@@ -16,6 +16,7 @@ import { useQuery } from '@tanstack/react-query';
 import { leaderboardApi } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
 import { AvatarIcon } from '../../components/icons/ActivityIcons';
+import { useTheme } from '../../theme/useTheme';
 
 const { width } = Dimensions.get('window');
 
@@ -50,6 +51,7 @@ const MEDAL: Record<number, string> = {
 export default function LeaderboardScreen() {
   const [tab, setTab] = useState<TabType>('global');
   const { user } = useAuthStore();
+  const { colors, isDarkMode } = useTheme();
 
   const TABS: { key: TabType; label: string }[] = [
     { key: 'global',     label: 'Global'     },
@@ -110,14 +112,14 @@ export default function LeaderboardScreen() {
   const restList = all.slice(3);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       <View style={styles.root}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>Leaderboard 🏆</Text>
-          <Text style={styles.headerSub}>See how your activity ranks across campus</Text>
+          <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Leaderboard 🏆</Text>
+          <Text style={[styles.headerSub, { color: colors.textSecondary }]}>See how your activity ranks across campus</Text>
         </View>
 
         {/* Tab Row */}
@@ -127,11 +129,15 @@ export default function LeaderboardScreen() {
             return (
               <TouchableOpacity
                 key={t.key}
-                style={[styles.tabPill, active && styles.tabPillActive]}
+                style={[
+                  styles.tabPill,
+                  !active && { backgroundColor: colors.surface },
+                  active && [styles.tabPillActive, { backgroundColor: colors.primary }],
+                ]}
                 activeOpacity={0.8}
                 onPress={() => setTab(t.key)}
               >
-                <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>
+                <Text style={[styles.tabLabel, { color: colors.textSecondary }, active && styles.tabLabelActive]}>
                   {t.label}
                 </Text>
               </TouchableOpacity>
@@ -151,7 +157,7 @@ export default function LeaderboardScreen() {
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={() => refetch()}
+              onRefresh={() => { refetch(); }}
               colors={['#6C3AE0']}
               tintColor="#6C3AE0"
             />
@@ -173,7 +179,7 @@ export default function LeaderboardScreen() {
                     <View style={styles.avatarWrap}>
                       <View style={[
                         styles.avatarContainer,
-                        { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 },
+                        { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, borderColor: colors.border },
                         isFirst && styles.avatarFirst,
                       ]}>
                         <AvatarIcon size={avatarSize} bgColor={podiumUser.bgColor} personColor={podiumUser.personColor} />
@@ -184,10 +190,10 @@ export default function LeaderboardScreen() {
                       </View>
                     </View>
 
-                    <Text style={[styles.podiumName, isFirst && styles.podiumNameFirst]} numberOfLines={1}>
+                    <Text style={[styles.podiumName, { color: colors.textPrimary }, isFirst && styles.podiumNameFirst]} numberOfLines={1}>
                       {podiumUser.name} {podiumUser.isMe ? '(You)' : ''}
                     </Text>
-                    <Text style={[styles.podiumPts, isFirst && styles.podiumPtsFirst]}>
+                    <Text style={[styles.podiumPts, { color: colors.textSecondary }, isFirst && styles.podiumPtsFirst]}>
                       {podiumUser.points.toLocaleString()} pts
                     </Text>
                   </TouchableOpacity>
@@ -197,18 +203,22 @@ export default function LeaderboardScreen() {
           }
           renderItem={({ item }) => (
             <TouchableOpacity
-              style={[styles.rowCard, item.isMe && styles.rowCardMe]}
+              style={[
+                styles.rowCard,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+                item.isMe && [styles.rowCardMe, { borderColor: colors.primary, backgroundColor: isDarkMode ? 'rgba(108, 58, 224, 0.14)' : '#FAF8FF' }],
+              ]}
               activeOpacity={0.75}
               onPress={() => Alert.alert(item.name, `Rank #${item.rank}\n${item.points.toLocaleString()} pts`)}
             >
-              <Text style={styles.rowRank}>#{item.rank}</Text>
+              <Text style={[styles.rowRank, { color: colors.textSecondary }]}>#{item.rank}</Text>
               <View style={styles.rowAvatar}>
                 <AvatarIcon size={38} bgColor={item.bgColor} personColor={item.personColor} />
               </View>
-              <Text style={[styles.rowName, item.isMe && styles.rowNameMe]} numberOfLines={1}>
+              <Text style={[styles.rowName, { color: colors.textPrimary }, item.isMe && [styles.rowNameMe, { color: colors.primary }]]} numberOfLines={1}>
                 {item.name} {item.isMe ? '(You)' : ''}
               </Text>
-              <Text style={styles.rowPts}>{item.points.toLocaleString()} pts</Text>
+              <Text style={[styles.rowPts, { color: colors.textSecondary }]}>{item.points.toLocaleString()} pts</Text>
             </TouchableOpacity>
           )}
         />

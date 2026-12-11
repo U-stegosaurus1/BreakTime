@@ -1,8 +1,8 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import React from 'react';
 import {
   View, Text, StyleSheet, FlatList,
-  TouchableOpacity, StatusBar, ActivityIndicator, SafeAreaView,
-} from 'react-native';
+  TouchableOpacity, StatusBar, ActivityIndicator, } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { BorderRadius, Shadow } from '../../theme';
@@ -26,12 +26,13 @@ export default function ActivityHistoryScreen({ navigation }: Props) {
     active_minutes: { icon: 'lightning-bolt', title: 'Active Time', color: '#EF4444', bgColor: isDarkMode ? '#2D1010' : '#FEE2E2' },
   };
 
-  const { data: logs = [], isLoading, refetch } = useQuery({
+  const { data: logs = [], isFetching, refetch } = useQuery({
     queryKey: ['activityHistory'],
     queryFn: async () => {
       const response = await activityApi.getHistory(14);
       return Array.isArray(response.data?.data) ? response.data.data : [];
     },
+    placeholderData: [],
   });
 
   const groupLogsByDate = (logsList: any[]) => {
@@ -59,17 +60,9 @@ export default function ActivityHistoryScreen({ navigation }: Props) {
 
   const grouped = groupLogsByDate(logs);
 
-  if (isLoading) {
-    return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-        <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 100 }} />
-      </SafeAreaView>
-    );
-  }
-
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
+      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
 
       {/* Header */}
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border }]}>
@@ -77,7 +70,11 @@ export default function ActivityHistoryScreen({ navigation }: Props) {
           <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Activity History</Text>
-        <View style={{ width: 40 }} />
+        {isFetching ? (
+          <ActivityIndicator size="small" color={colors.primary} style={{ width: 40 }} />
+        ) : (
+          <View style={{ width: 40 }} />
+        )}
       </View>
 
       <FlatList
