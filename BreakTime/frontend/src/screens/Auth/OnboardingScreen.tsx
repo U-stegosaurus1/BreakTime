@@ -68,16 +68,13 @@ function Slide({ item, colors }: { item: typeof SLIDES[0]; colors: any }) {
 
   if (item.illustration === 'active') {
     return (
-      <View style={[slideStyles.container, { paddingHorizontal: 0, justifyContent: 'flex-end', backgroundColor: '#100E19' }]}>
-        <Image
-          source={require('../../../assets/onboarding-slide-3.jpg')}
-          style={StyleSheet.absoluteFill}
-          resizeMode="cover"
-        />
-        <View style={{ width: '100%', paddingHorizontal: 28, paddingTop: 32, paddingBottom: 24, backgroundColor: 'rgba(19, 17, 28, 0.65)', alignItems: 'center' }}>
-          <Text style={[slideStyles.title, { color: '#FFFFFF' }]}>{item.title}</Text>
-          <Text style={[slideStyles.subtitle, { color: 'rgba(255,255,255,0.88)' }]}>{item.subtitle}</Text>
-        </View>
+      <View style={slideStyles.container}>
+        <Text style={[slideStyles.title, { color: '#FFFFFF', textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 }]}>
+          {item.title}
+        </Text>
+        <Text style={[slideStyles.subtitle, { color: 'rgba(255,255,255,0.92)', textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 }]}>
+          {item.subtitle}
+        </Text>
       </View>
     );
   }
@@ -154,44 +151,54 @@ export default function OnboardingScreen() {
     navigation.navigate('Login');
   }
 
+  const isFullBleed = current === 2;
+
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+    <View style={{ flex: 1, backgroundColor: isFullBleed ? '#100E19' : colors.background }}>
+      {isFullBleed && (
+        <Image
+          source={require('../../../assets/onboarding-slide-3.jpg')}
+          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
+          resizeMode="cover"
+        />
+      )}
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: 'transparent' }]}>
+        <StatusBar barStyle={isFullBleed || isDarkMode ? 'light-content' : 'dark-content'} />
 
-      {/* Slides */}
-      <FlatList
-        ref={flatRef}
-        data={SLIDES}
-        keyExtractor={item => item.id}
-        renderItem={({ item }) => <Slide item={item} colors={colors} />}
-        horizontal
-        pagingEnabled
-        scrollEnabled={false}
-        showsHorizontalScrollIndicator={false}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingTop: 48 }}
-      />
+        {/* Slides */}
+        <FlatList
+          ref={flatRef}
+          data={SLIDES}
+          keyExtractor={item => item.id}
+          renderItem={({ item }) => <Slide item={item} colors={colors} />}
+          horizontal
+          pagingEnabled
+          scrollEnabled={false}
+          showsHorizontalScrollIndicator={false}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingTop: 48 }}
+        />
 
-      {/* Dot indicators */}
-      <View style={styles.dotsRow}>
-        {SLIDES.map((_, idx) => (
-          <View
-            key={idx}
-            style={[
-              styles.dot,
-              idx === current
-                ? [styles.dotActive, { backgroundColor: colors.primary }]
-                : [styles.dotInactive, { backgroundColor: colors.border }],
-            ]}
-          />
-        ))}
-      </View>
+        {/* Dot indicators */}
+        <View style={styles.dotsRow}>
+          {SLIDES.map((_, idx) => (
+            <View
+              key={idx}
+              style={[
+                styles.dot,
+                idx === current
+                  ? [styles.dotActive, { backgroundColor: colors.primary }]
+                  : [styles.dotInactive, { backgroundColor: isFullBleed ? 'rgba(255,255,255,0.4)' : colors.border }],
+              ]}
+            />
+          ))}
+        </View>
 
-      {/* Bottom bar: Skip left | Next right */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity onPress={handleSkip} activeOpacity={0.7}>
-          <Text style={[styles.skipText, { color: colors.textSecondary }]}>Skip</Text>
-        </TouchableOpacity>
+        {/* Bottom bar: Skip left | Next right */}
+        <View style={styles.bottomBar}>
+          <TouchableOpacity onPress={handleSkip} activeOpacity={0.7}>
+            <Text style={[styles.skipText, { color: isFullBleed ? '#FFFFFF' : colors.textSecondary }]}>Skip</Text>
+          </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.nextBtn, { backgroundColor: colors.primary }]}
@@ -204,6 +211,7 @@ export default function OnboardingScreen() {
         </TouchableOpacity>
       </View>
     </SafeAreaView>
+    </View>
   );
 }
 

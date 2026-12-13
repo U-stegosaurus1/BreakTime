@@ -42,8 +42,10 @@ class SedentaryEngine {
   private intervalTimer: ReturnType<typeof setInterval> | null = null;
   private onAlertCallback: SedentaryAlertCallback | null = null;
 
-  // Sedentary session tracking
+  // Sedentary session tracking (timestamp-based)
   private accumulatedSittingSeconds = 0;
+  private sedentaryStartedAt: number | null = null;
+  private lastMovementAt: number | null = null;
   private userLimitMinutes = DEFAULT_SEDENTARY_LIMIT_MIN;
   private lastAlertTime = 0;
   private status: SedentarySessionStatus = 'idle';
@@ -156,12 +158,18 @@ class SedentaryEngine {
    * 2. User completes an exercise break session.
    */
   public resetSession(reason = 'movement_break'): void {
+    const prevElapsed = this.accumulatedSittingSeconds;
     this.accumulatedSittingSeconds = 0;
+    this.sedentaryStartedAt = null;
+    this.lastMovementAt = Date.now();
     this.consecutiveActiveWindows = 0;
     this.consecutiveSittingWindows = 0;
-    this.status = 'monitoring';
+    this.status = reason === 'confirmed_active_locomotion' ? 'moving' : 'monitoring';
+    localNotificationService.cancelPendingNotification().catch(() => {});
     notificationApi.cancelSedentaryFcm().catch(() => {});
-    console.log(`[SedentaryEngine] Sedentary session reset. Reason: ${reason}`);
+    console.log(
+      `[SEDENTARY TIMER] Reset (${reason}) | Previous Elapsed: ${prevElapsed}s | New Elapsed: 0s | Pending notifications cancelled`,
+    );
     this.notifySubscribers();
   }
 
@@ -297,17 +305,25 @@ class SedentaryEngine {
     // Prolonged inactivity/sedentary state accumulates time toward user's limit.
     if (prediction.isStationaryOnSurface || activity === 'UNKNOWN' || prediction.isConfirmedSitting || activity === 'SITTING') {
       const isDesk = prediction.isStationaryOnSurface || activity === 'UNKNOWN';
+      const wasMoving = this.status === 'moving';
       this.status = isDesk ? 'uncertain' : 'sitting';
       this.consecutiveSittingWindows += 1;
       this.consecutiveActiveWindows = 0;
 
-      // Accumulate inactive / sedentary seconds
-      this.accumulatedSittingSeconds += WINDOW_STEP_SECONDS;
+      // Start a fresh timestamped sedentary session if none is active
+      if (this.sedentaryStartedAt === null) {
+        this.sedentaryStartedAt = Date.now();
+        console.log(
+          `[BREAKTIME TIMER] ${wasMoving ? 'Movement Stopped — ' : ''}New Sedentary Session Started at ${new Date(this.sedentaryStartedAt).toLocaleTimeString()} | Configured Work Interval: ${this.userLimitMinutes} min`,
+        );
+      }
 
+      // Timestamp-based elapsed calculation (immune to setInterval drift)
+      this.accumulatedSittingSeconds = Math.max(0, Math.floor((Date.now() - this.sedentaryStartedAt) / 1000));
       const sittingMinutes = Math.floor(this.accumulatedSittingSeconds / 60);
 
-      // Check if user reached configured sedentary limit (e.g. 30 minutes)
-      if (sittingMinutes >= this.userLimitMinutes) {
+      // Check if user reached configured sedentary limit (e.g. 25 or 30 minutes)
+      if (this.accumulatedSittingSeconds >= this.userLimitMinutes * 60) {
         this.status = 'limit_reached';
         const now = Date.now();
 
@@ -331,6 +347,9 @@ class SedentaryEngine {
       // If active movement satisfies movement confirmation threshold:
       // (e.g. 4 consecutive active windows = 10 seconds of verified locomotion)
       if (this.consecutiveActiveWindows >= this.REQUIRED_ACTIVE_WINDOWS) {
+        console.log(
+          `[ACTIVITY DETECTION] State: ${activity} | Confidence: ${(prediction.confidence * 100).toFixed(0)}% | Resetting sedentary timer`,
+        );
         this.resetSession('confirmed_active_locomotion');
       } else {
         // Active movement is in progress, but not yet confirmed long enough to reset.

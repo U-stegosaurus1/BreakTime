@@ -2,7 +2,7 @@ import React from 'react';
 import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text, StyleSheet, View, Platform } from 'react-native';
+import { Text, StyleSheet, View, Platform, Image } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../theme/useTheme';
 
@@ -118,10 +118,40 @@ function MainTabs() {
           }
 
           if (route.name === 'Home') {
-            return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.8 }}>🏠</Text>;
+            return (
+              <Image
+                source={require('../../assets/icons/nav-home.png')}
+                style={{ width: 30, height: 30, opacity: focused ? 1 : 0.72 }}
+                resizeMode="contain"
+              />
+            );
           }
           if (route.name === 'Challenges') {
-            return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.8 }}>🏆</Text>;
+            return (
+              <Image
+                source={require('../../assets/icons/nav-challenges.png')}
+                style={{ width: 30, height: 30, opacity: focused ? 1 : 0.72 }}
+                resizeMode="contain"
+              />
+            );
+          }
+          if (route.name === 'Leaderboard') {
+            return (
+              <Image
+                source={require('../../assets/icons/nav-leaderboard.png')}
+                style={{ width: 30, height: 30, opacity: focused ? 1 : 0.72 }}
+                resizeMode="contain"
+              />
+            );
+          }
+          if (route.name === 'Profile') {
+            return (
+              <Image
+                source={require('../../assets/icons/nav-profile.png')}
+                style={{ width: 30, height: 30, opacity: focused ? 1 : 0.72 }}
+                resizeMode="contain"
+              />
+            );
           }
           if (route.name === 'Leaderboard') {
             return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.8 }}>📊</Text>;

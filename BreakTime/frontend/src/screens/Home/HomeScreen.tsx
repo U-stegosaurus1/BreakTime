@@ -272,7 +272,11 @@ export default function HomeScreen() {
         </View>
 
         {/* ── TODAY'S PROGRESS CARD ── */}
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <TouchableOpacity
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          activeOpacity={0.88}
+          onPress={() => navigation.navigate('Stats')}
+        >
           <View style={styles.cardHeader}>
             <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Today's Progress</Text>
             <TouchableOpacity onPress={() => navigation.navigate('Stats')}>
@@ -316,7 +320,7 @@ export default function HomeScreen() {
               </View>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
 
         {/* ── STREAK + POINTS ── */}
         <View style={styles.twoCol}>

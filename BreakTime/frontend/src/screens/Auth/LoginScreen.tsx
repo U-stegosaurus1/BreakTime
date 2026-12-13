@@ -18,6 +18,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/authStore';
 import { useTheme } from '../../theme/useTheme';
+import { GoogleLogo, AppleLogo } from '../../components/icons/SocialBrandIcons';
 import BreakTimeLogo from '../../components/branding/BreakTimeLogo';
 
 export default function LoginScreen() {
@@ -129,7 +130,7 @@ export default function LoginScreen() {
         >
           {/* Single Header */}
           <View style={styles.welcomeSection}>
-            <View style={{ marginBottom: 12 }}>
+            <View style={{ marginBottom: 40 }}>
               <BreakTimeLogo size={36} />
             </View>
             <Text style={[styles.title, { color: '#FFFFFF' }]}>Welcome back</Text>
@@ -262,7 +263,7 @@ export default function LoginScreen() {
               disabled={isLoading}
               activeOpacity={0.8}
             >
-              <Ionicons name="logo-google" size={18} color="#EA4335" />
+              <GoogleLogo size={18} />
               <Text style={[styles.socialLabel, { color: colors.textPrimary }]} numberOfLines={1}>
                 Google
               </Text>
@@ -277,7 +278,7 @@ export default function LoginScreen() {
               disabled={isLoading}
               activeOpacity={0.8}
             >
-              <Ionicons name="logo-apple" size={19} color={colors.textPrimary} />
+              <AppleLogo size={18} color="#FFFFFF" />
               <Text style={[styles.socialLabel, { color: colors.textPrimary }]} numberOfLines={1}>
                 Apple
               </Text>

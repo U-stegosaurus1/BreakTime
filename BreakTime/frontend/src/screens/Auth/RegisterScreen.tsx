@@ -19,6 +19,7 @@ import { RootStackParamList } from '../../navigation/AppNavigator';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../store/authStore';
 import { useTheme } from '../../theme/useTheme';
+import { GoogleLogo, AppleLogo } from '../../components/icons/SocialBrandIcons';
 import BreakTimeLogo from '../../components/branding/BreakTimeLogo';
 
 type Props = { navigation: NativeStackNavigationProp<RootStackParamList, 'Register'> };
@@ -404,7 +405,7 @@ export default function RegisterScreen({ navigation }: Props) {
               disabled={busy}
               activeOpacity={0.8}
             >
-              <Ionicons name="logo-google" size={18} color="#EA4335" />
+              <GoogleLogo size={18} />
               <Text style={[styles.socialLabel, { color: colors.text }]}>Google</Text>
             </TouchableOpacity>
 
@@ -417,7 +418,7 @@ export default function RegisterScreen({ navigation }: Props) {
               disabled={busy}
               activeOpacity={0.8}
             >
-              <Ionicons name="logo-apple" size={19} color={colors.text} />
+              <AppleLogo size={18} color="#FFFFFF" />
               <Text style={[styles.socialLabel, { color: colors.text }]}>Apple</Text>
             </TouchableOpacity>
           </View>

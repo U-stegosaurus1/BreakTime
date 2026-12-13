@@ -238,10 +238,10 @@ export default function ActivityBreakScreen() {
 
       {/* ── EXERCISE MEDIA CARD ── */}
       <View style={styles.illustrationArea}>
-        <Animated.View
+        <View
           style={[
             styles.photoCard,
-            { backgroundColor: colors.surface, borderColor: colors.border, transform: [{ translateY: bounceAnim }] },
+            { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
           <View style={styles.cardTopRow}>
@@ -260,7 +260,17 @@ export default function ActivityBreakScreen() {
           <View style={styles.mediaClip}>
             <ExerciseIllustration exerciseId={exercise.id} />
           </View>
-        </Animated.View>
+
+          {(exercise.instructions?.length > 0 || exercise.mainBenefit) && (
+            <View style={{ paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1, borderTopColor: colors.border, gap: 4 }}>
+              {exercise.instructions?.slice(0, 2).map((step: string, idx: number) => (
+                <Text key={idx} style={{ fontFamily: 'Poppins-Regular', fontSize: 11, color: colors.textSecondary }} numberOfLines={1}>
+                  {idx + 1}. {step}
+                </Text>
+              ))}
+            </View>
+          )}
+        </View>
       </View>
 
       {/* ── BOTTOM SECTION: Timer Card & Controls ── */}

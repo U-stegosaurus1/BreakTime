@@ -40,6 +40,12 @@
       ],
       "expo-font",
       "expo-web-browser"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b4e43ec5-fab7-4027-b4d0-c3cda2d3bfc2"
+      }
+    },
+    "owner": "natjr"
   }
 }

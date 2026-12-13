@@ -1,5 +1,5 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, Switch,
   TouchableOpacity, StatusBar, Alert, Modal, TextInput,
@@ -13,6 +13,9 @@ import { useAuthStore } from '../../store/authStore';
 import { useTheme } from '../../theme/useTheme';
 import { sedentaryEngine } from '../../services/sedentaryEngine';
 import { sensorService } from '../../services/sensorService';
+import * as Notifications from 'expo-notifications';
+import { localNotificationService, BUILT_IN_TONES } from '../../services/localNotificationService';
+import { feedbackService } from '../../services/feedbackService';
 
 type Props = { navigation: NativeStackNavigationProp<any> };
 
@@ -25,6 +28,15 @@ export default function SettingsScreen({ navigation }: Props) {
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [workUnit, setWorkUnit] = useState<'min' | 'hr'>('min');
+  const [showToneModal, setShowToneModal] = useState(false);
+  const [selectedTone, setSelectedTone] = useState<{ id: string; label: string; customUri?: string }>({
+    id: 'default',
+    label: 'Default Chime',
+  });
+
+  useEffect(() => {
+    localNotificationService.getSelectedTone().then(setSelectedTone);
+  }, []);
 
   const defaultSettings = {
     notificationsEnabled:   true,
@@ -211,6 +223,12 @@ export default function SettingsScreen({ navigation }: Props) {
               onToggle={() => toggleVal('soundEnabled', settings.soundEnabled)}
             />
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
+            <ActionRow
+              icon="musical-notes-outline"
+              title="Notification Tone"
+              onPress={() => setShowToneModal(true)}
+            />
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <SettingRow
               iconName="phone-portrait-outline"
               title="Vibration"
@@ -287,6 +305,64 @@ export default function SettingsScreen({ navigation }: Props) {
 
         <Text style={[styles.version, { color: colors.textTertiary }]}>Version 1.0.0 (Production Build)</Text>
       </ScrollView>
+
+      {/* Notification Tone Picker Modal */}
+      <Modal visible={showToneModal} transparent animationType="fade">
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 20, padding: 20 }}>
+            <Text style={{ fontFamily: 'Poppins-Bold', fontSize: 17, color: colors.textPrimary, marginBottom: 4 }}>Notification Sound & Tones</Text>
+            <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 12, color: colors.textSecondary, marginBottom: 12 }}>
+              Tap any tone to preview and set it for break alerts.
+            </Text>
+            <ScrollView style={{ maxHeight: 280 }} showsVerticalScrollIndicator={false}>
+              {BUILT_IN_TONES.map((tone) => {
+                const active = selectedTone.id === tone.id;
+                return (
+                  <TouchableOpacity
+                    key={tone.id}
+                    activeOpacity={0.8}
+                    onPress={async () => {
+                      const next = { id: tone.id, label: tone.label };
+                      setSelectedTone(next);
+                      await localNotificationService.setSelectedTone(next);
+                      localNotificationService.playTonePreview(tone.id);
+                      feedbackService.sedentaryAlert();
+                    }}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      paddingVertical: 11,
+                      paddingHorizontal: 12,
+                      borderRadius: 12,
+                      marginBottom: 8,
+                      backgroundColor: active ? (isDarkMode ? 'rgba(108, 92, 231, 0.2)' : '#F5F3FF') : colors.background,
+                      borderWidth: 1,
+                      borderColor: active ? colors.primary : colors.border,
+                    }}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 13, color: colors.textPrimary }}>
+                        {tone.label}
+                      </Text>
+                      <Text style={{ fontFamily: 'Poppins-Regular', fontSize: 11, color: colors.textSecondary }}>
+                        {tone.description}
+                      </Text>
+                    </View>
+                    {active && <Ionicons name="checkmark-circle" size={20} color={colors.primary} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            <TouchableOpacity
+              style={{ backgroundColor: colors.primary, marginTop: 12, borderRadius: 12, paddingVertical: 12, alignItems: 'center' }}
+              onPress={() => setShowToneModal(false)}
+            >
+              <Text style={{ fontFamily: 'Poppins-SemiBold', fontSize: 14, color: '#FFFFFF' }}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Info / Legal Modal */}
       <Modal visible={Boolean(infoModal)} transparent animationType="fade" onRequestClose={() => setInfoModal(null)}>
